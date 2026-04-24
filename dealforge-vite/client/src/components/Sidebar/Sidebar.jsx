@@ -1,4 +1,5 @@
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
+import style from "./Sidebar.module.css"
 
 const adminNav = [
   { icon: 'bi-speedometer2', label: 'Dashboard', view: 'dashboard' },

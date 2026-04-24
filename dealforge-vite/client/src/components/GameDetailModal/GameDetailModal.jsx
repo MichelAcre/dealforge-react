@@ -1,4 +1,5 @@
-import { platformIcons } from '../data/mockData';
+import { platformIcons } from '../../data/mockData';
+import style from "./GameDetailModal.module.css"
 
 export default function GameDetailModal({ game, onClose }) {
   if (!game) return null;

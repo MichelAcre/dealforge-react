@@ -1,0 +1,102 @@
+import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import style from './Navbar.module.css';
+
+export default function Navbar({ onMenuToggle }) {
+  const { user, logout } = useAuth();
+  const [showProfile, setShowProfile] = useState(false);
+
+  return (
+    <nav className={style.navbar}>
+      <div className={style.leftGroup}>
+        <div className={style.brand}>
+          <div className={style.brandMark}>DF</div>
+          <span className={style.brandText}>
+            Deal<span className={style.brandAccent}>Forge</span>
+          </span>
+        </div>
+      </div>
+
+      <div className={style.searchArea}>
+        <div className={style.searchBox}>
+          <input
+            className={style.searchInput}
+            placeholder="Seu próximo jogo..."
+          />
+          <i className={`bi bi-search ${style.searchIcon}`} />
+        </div>
+      </div>
+
+      <div className={style.actions}>
+        {user ? (
+          <>
+            <button type="button" className={style.iconButton} aria-label="Favoritos">
+              <i className="bi bi-heart" />
+            </button>
+
+            <button type="button" className={style.iconButton} aria-label="Carrinho">
+              <i className="bi bi-cart" />
+            </button>
+
+            <button type="button" className={style.iconButton} aria-label="Notificações">
+              <i className="bi bi-bell" />
+              <span className={style.notificationDot} />
+            </button>
+
+            <div className={style.profileWrap}>
+              <button
+                type="button"
+                className={style.avatarButton}
+                onClick={() => setShowProfile(!showProfile)}
+                aria-haspopup="menu"
+                aria-expanded={showProfile}
+              >
+                {user.avatar}
+              </button>
+
+              {showProfile && (
+                <div className={style.profileMenu}>
+                  <div className={style.profileHeader}>
+                    <div className={style.profileName}>{user.name}</div>
+                    <div className={style.profileEmail}>{user.email}</div>
+
+                    <div className={style.profileBadgeRow}>
+                      <span className={`${style.badge} ${style[`badge${user.role[0].toUpperCase()}${user.role.slice(1)}`]}`}>
+                        {user.role === 'admin' ? 'Admin' : user.role === 'partner' ? 'Parceiro' : 'Usuário'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className={style.profileList}>
+                    <a href="#" className={style.profileItem}>
+                      <i className="bi bi-person" /> Meu Perfil
+                    </a>
+
+                    <a href="#" className={style.profileItem}>
+                      <i className="bi bi-coin" /> {user.points?.toLocaleString()} pontos
+                    </a>
+
+                    <a href="#" className={style.profileItem}>
+                      <i className="bi bi-gear" /> Configurações
+                    </a>
+
+                    <hr className={style.profileDivider} />
+
+                    <button type="button" onClick={logout} className={`${style.profileItem} ${style.logoutItem}`}>
+                      <i className="bi bi-box-arrow-right" /> Sair
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <button type="button" className={style.loginButton}>
+            <i className="bi bi-person" />
+            <span>Entrar</span>
+          </button>
+        )}
+      </div>
+    </nav>
+  );
+}
