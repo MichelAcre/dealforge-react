@@ -1,7 +1,7 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "Servidor de teste para projeto chamado devChat",
+  "description": "Servidor para suporte da DealForge.",
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",

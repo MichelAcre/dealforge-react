@@ -23,6 +23,7 @@ const PORT = 3001; // Porta na qual o servidor irá escutar conexões
 // EVENT LISTENER: Quando um cliente se conecta
 // =============================================
 io.on("connection", (socket) => {
+    socket.data.username = "Anônimo";
   // "socket" representa a conexão de um único cliente
   // Cada cliente que se conecta recebe um novo objeto "socket"
   // socket.id: ID único do c liente (gerado automaticamente)
@@ -33,7 +34,7 @@ io.on("connection", (socket) => {
   // ==================================
   socket.on("set_username", (username) => {
     // Armazena o nome de usuário no objeto socket para uso posterior
-    socket.data.username = username;
+    socket.data.username = username || "Anônimo";
     // Registra no console que um usuário conectou
     userName(username, socket.id);
   });

@@ -3,6 +3,9 @@ import { api } from '../services/api';
 import { mockPromoCodes } from '../data/mockData';
 import GameCard from '../components/GameCard';
 import GameDetailModal from '../components/GameDetailModal';
+import { useRef } from "react";
+import { io } from "socket.io-client";
+import Chat from '../components/Chat/Chat'
 
 const PLATFORMS = ['Todos', 'steam', 'xbox', 'playstation', 'nintendo', 'gog'];
 const GENRES = ['Todos', 'RPG', 'Ação', 'Aventura', 'Sandbox', 'Indie', 'Sci-Fi'];
@@ -41,6 +44,16 @@ export default function HomePage() {
   useEffect(() => {
     handleSearch();
   }, [platform, genre]);
+
+  const socketRef = useRef(null);
+
+useEffect(() => {
+  socketRef.current = io("http://192.168.1.171:3001/");
+
+  return () => {
+    socketRef.current.disconnect();
+  };
+}, []);
 
   const copyCode = (code) => {
     navigator.clipboard.writeText(code).catch(() => {});
@@ -90,6 +103,11 @@ export default function HomePage() {
           <div className="mb-4">
             <div className="df-section-title">🏷️ Códigos <span>Exclusivos</span></div>
             <div className="row g-3">
+{socketRef.current && (
+  <div className="col-12">
+    <Chat socket={socketRef.current} />
+  </div>
+)}
               {activePromos.map(promo => (
                 <div className="col-md-4" key={promo.id}>
                   <div className="df-promo-card">
@@ -194,3 +212,4 @@ export default function HomePage() {
     </div>
   );
 }
+
