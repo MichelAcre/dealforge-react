@@ -9,33 +9,57 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 
 const Chat = (props) => {
   const [messageList, setMessageList] = useState([]);
+  const joinedRoom = useRef(null);
 
   const messageRef = useRef();
 
   useEffect(() => {
-    // Registra o listener para o evento "receive_message"
-    // Toda vez que o servidor emitir esse evento, adiciona a mensagem na lista
+    if (!props.socket) return;
+
     props.socket.on("receive_message", (data) => {
-      // usa função callback para garantir que pega o estado mais recente
       setMessageList((current) => [...current, data]);
     });
 
+    props.socket.on("connect", () => {
+      if (props.roomId) {
+        props.socket.emit("join_room", props.roomId);
+        joinedRoom.current = props.roomId;
+      }
+    });
 
-    messageRef.current.focus();
+    messageRef.current?.focus();
 
-    // Cleanup: remover o listener quando o componente desmonta
-    // Evita vazamento de memória e listeners duplicados
-    return () => props.socket.off("receive_message");
-
-    
+    return () => {
+      props.socket.off("receive_message");
+      props.socket.off("connect");
+      if (joinedRoom.current) {
+        props.socket.emit("leave_room", joinedRoom.current);
+      }
+    };
   }, [props.socket]);
+
+  useEffect(() => {
+    if (!props.socket || !props.roomId) return;
+    if (joinedRoom.current && joinedRoom.current !== props.roomId) {
+      props.socket.emit("leave_room", joinedRoom.current);
+    }
+    props.socket.emit("join_room", props.roomId);
+    joinedRoom.current = props.roomId;
+  }, [props.socket, props.roomId]);
 
   const handleSubmit = () => {
     const message = messageRef.current.value;
 
     if (!message.trim()) return;
 
-    props.socket.emit("message", message);
+    if (props.roomId) {
+      props.socket.emit("send_message", {
+        roomId: props.roomId,
+        text: message,
+      });
+    } else {
+      props.socket.emit("message", message);
+    }
 
     messageRef.current.value = "";
     messageRef.current.focus();
@@ -63,20 +87,21 @@ const Chat = (props) => {
       </div>
       </div>
 
-        <>
       <div className={style.chat_container}>
         <div className={style.chat_body}>
-          {messageList.map((message, index) => (
-            <div
-            className={`${style.message_container} ${message.authorId === props.socket.id && style.message_mine}`}
-            key={index}
-            >
-              <div className={style.message_author}>
-                <strong>{message.author}</strong>
+          {messageList
+            .filter((message) => !props.roomId || message.roomId === props.roomId)
+            .map((message, index) => (
+              <div
+                className={`${style.message_container} ${message.authorId === props.socket.id && style.message_mine}`}
+                key={index}
+              >
+                <div className={style.message_author}>
+                  <strong>{message.author}</strong>
+                </div>
+                <div className={style.message_text}>{message.text}</div>
               </div>
-              <div className={style.message_text}>{message.text}</div>
-            </div>
-          ))}
+            ))}
         </div>
 
         <div className={style.chat_footer}>
@@ -88,16 +113,15 @@ const Chat = (props) => {
             inputProps={{ 
               className: style.meu_input_texto 
             }}
-            />
+          />
 
           <SendIcon
             sx={{ m: 1, cursor: "pointer" }}
             style={{ color: "#FFE4BA" }}
             onClick={() => handleSubmit()}
-            />
+          />
         </div>
       </div>
-            </>
 
     </div>
   </div>

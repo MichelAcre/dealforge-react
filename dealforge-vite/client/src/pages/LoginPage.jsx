@@ -1,60 +1,102 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { io } from 'socket.io-client';
 
 export default function LoginPage({ onClose }) {
-  const [mode, setMode] = useState('login'); // login | register
+  const [mode, setMode] = useState('register'); // login | register
   const [role, setRole] = useState('user');
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
+  const socketRef = useRef(null);
+
+  useEffect(() => {
+    socketRef.current = io('http://192.168.1.171:3001/');
+    return () => {
+      if (socketRef.current) {
+        socketRef.current.disconnect();
+      }
+    };
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
+    
+    const finalUsername = mode === 'register' && username.trim() ? username : 'Usuário';
+    
+    if (mode === 'register' && username.trim()) {
+      socketRef.current.emit('set_username', username);
+    }
+
+    const finalEmail = mode === 'register' && email.trim() ? email : 'Convidado';
+    
+    if (mode === 'register' && email.trim()) {
+      socketRef.current.emit('set_email', email);
+    }
+    
     await new Promise(r => setTimeout(r, 800));
-    login(role);
+    login(role, finalUsername, finalEmail);
     setLoading(false);
     onClose?.();
+
   };
 
   return (
     <div className="df-login-page" style={{ minHeight: '100vh', padding: '1rem' }}>
-      <div className="df-login-card">
-        {/* Logo */}
-        <div className="text-center mb-4">
-          <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'var(--df-orange)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--df-font-display)', fontWeight: 900, fontSize: '1.4rem', color: 'white', margin: '0 auto 0.75rem' }}>DF</div>
-          <h2 style={{ fontFamily: 'var(--df-font-display)', fontWeight: 900, fontSize: '2rem', color: 'white', margin: 0, lineHeight: 1 }}>
-            {mode === 'login' ? 'Entrar' : 'Crie sua conta'}
+      <div className="df-login-card" style={{ paddingTop: '12rem' }}>
+        {/* Header branco sobre o card */}
+        <div
+          className="text-start mb-4 bg-white w-100"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            boxSizing: 'border-box',
+            padding: '1.75rem 2rem 0rem',
+            borderTopLeftRadius: 'var(--df-radius-lg)',
+            borderTopRightRadius: 'var(--df-radius-lg)',
+            zIndex: 2,
+          }}
+        >
+          <h2 style={{ fontFamily: 'Kelvinized, sans-serif', fontWeight: 900, fontSize: 'clamp(2rem, 4vw, 4rem)', color: 'black', margin: 0, lineHeight: 1 }}>
+            {mode === 'login' ? 'Entrar' : 'DEALFORGE'}
           </h2>
-          <p style={{ color: 'var(--df-text-muted)', fontSize: '0.85rem', marginTop: '0.5rem' }}>
-            {mode === 'login' ? 'Bem-vindo de volta ao DealForge' : 'Aproveite ofertas e ganhe pontos'}
+          <p style={{ color: 'black', fontSize: 'clamp(0.75rem, 1vw, 1rem)', marginTop: '0rem' }}>
+            {mode === 'login' ? 'Bem-vindo de volta ao DealForge' : 'Preço baixo é buff permanente'}
+          </p>
+          <p className='text-end' style={{ fontFamily: 'Host-Grotesk, sans serif', fontWeight: 900, fontSize: 'clamp(1.5rem, 2vw, 2.5rem)', color: 'black', marginTop: '1rem', marginBottom: '0.5rem', lineHeight: 1 }}>
+            CADASTRE-SE
           </p>
         </div>
 
         {mode === 'register' && (
           <div className="mb-3">
-            <label className="df-form-label">Nome de usuário</label>
-            <input className="df-form-control" placeholder="Seu nome..." />
+            <label className="df-form-label" style={{ fontFamily: 'Host-Grotesk, sans serif'}}>NOME DE USUÁRIO</label>
+            <input className="df-form-control" placeholder="Seu nome..." value={username} onChange={(e) => setUsername(e.target.value)} />
           </div>
         )}
 
         <div className="mb-3">
-          <label className="df-form-label">E-mail</label>
-          <input className="df-form-control" type="email" placeholder="seu@email.com" />
+          <label className="df-form-label" style={{ fontFamily: 'Host-Grotesk, sans serif'}}>E-MAIL</label>
+          <input className="df-form-control" type="email" placeholder="seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
 
         <div className="mb-3">
-          <label className="df-form-label">Senha</label>
+          <label className="df-form-label" style={{ fontFamily: 'Host-Grotesk, sans serif'}}>SENHA</label>
           <input className="df-form-control" type="password" placeholder="••••••••" />
         </div>
 
         {mode === 'register' && (
           <>
             <div className="mb-3">
-              <label className="df-form-label">Confirmar senha</label>
+              <label className="df-form-label" style={{ fontFamily: 'Host-Grotesk, sans serif'}}>CONFIMAR SENHA</label>
               <input className="df-form-control" type="password" placeholder="••••••••" />
             </div>
             <div className="mb-3">
-              <label className="df-form-label">Data de nascimento</label>
+              <label className="df-form-label" style={{ fontFamily: 'Host-Grotesk, sans serif'}}>DATA DE NASCIMENTO</label>
               <input className="df-form-control" type="date" />
             </div>
           </>
@@ -94,6 +136,26 @@ export default function LoginPage({ onClose }) {
           ) : (
             <>Já tem conta? <button onClick={() => setMode('login')} style={{ background: 'none', border: 'none', color: 'var(--df-orange)', fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--df-font-display)' }}>Entrar</button></>
           )}
+        </div>
+
+        {/* Footer branco no fundo do card */}
+        <div
+          className="text-center bg-white w-100"
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            width: '100%',
+            boxSizing: 'border-box',
+            padding: '0.5rem 2rem',
+            borderBottomLeftRadius: 'var(--df-radius-lg)',
+            borderBottomRightRadius: 'var(--df-radius-lg)',
+            zIndex: 2,
+          }}
+        >
+          <p style={{ color: 'black', fontSize: '0.85rem', margin: 0, lineHeight: 1 }}>
+            Texto do footer aqui
+          </p>
         </div>
       </div>
     </div>

@@ -1,9 +1,9 @@
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 
 const adminNav = [
   { icon: 'bi-speedometer2', label: 'Dashboard', view: 'dashboard' },
   { icon: 'bi-controller', label: 'Jogos', view: 'games' },
-  { icon: 'bi-tag', label: 'Promoções', view: 'promotions' },
+  { icon: 'bi-tools', label: 'Suporte', view: 'support' },
   { icon: 'bi-ticket-perforated', label: 'Códigos Promo', view: 'codes' },
   { icon: 'bi-people', label: 'Usuários', view: 'users' },
   { icon: 'bi-building', label: 'Parceiros', view: 'partners' },

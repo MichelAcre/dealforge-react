@@ -4,12 +4,20 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [email, setEmail] = useState(null);
 
-  const login = (role) => {
+  const login = (role, username = 'Usuário', email = 'Convidado') => {
+    const initials = username
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+
     const profiles = {
-      admin: { id: 1, name: 'João Silva', email: 'joao@dealforge.com', role: 'admin', points: 4500, avatar: 'JS' },
-      user: { id: 2, name: 'Maria Santos', email: 'maria@email.com', role: 'user', points: 820, avatar: 'MS' },
-      partner: { id: 3, name: 'Pedro Costa', email: 'pedro@steam.com', role: 'partner', points: 12000, avatar: 'PC', company: 'Steam' },
+      admin: { id: 1, name: username, email: email, role: 'admin', points: 4500, avatar: initials },
+      user: { id: 2, name: username, email: email, role: 'user', points: 820, avatar: initials },
+      partner: { id: 3, name: username, email: email, role: 'partner', points: 12000, avatar: initials, company: 'Steam' },
     };
     setUser(profiles[role]);
   };

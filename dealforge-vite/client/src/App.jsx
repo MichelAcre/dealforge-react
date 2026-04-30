@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
-import Sidebar from './components/Sidebar';
+import Sidebar from './components/Sidebar/Sidebar';
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
 import AdminDashboard from './pages/admin/AdminDashboard';
@@ -11,6 +11,7 @@ import AdminPartners from './pages/admin/AdminPartners';
 import AdminGames from './pages/admin/AdminGames';
 import AdminReports from './pages/admin/AdminReports';
 import PartnerDashboard from './pages/partner/PartnerDashboard';
+import AdminSupport from './pages/admin/AdminSupport'
 
 function BottomNav({ user }) {
   return (
@@ -38,7 +39,7 @@ function AdminPanel({ user }) {
   const views = {
     dashboard: user.role === 'admin' ? <AdminDashboard /> : <PartnerDashboard />,
     games: <AdminGames />,
-    promotions: <AdminCodes />,
+    support: <AdminSupport />,
     codes: <AdminCodes />,
     users: <AdminUsers />,
     partners: <AdminPartners />,

@@ -5,7 +5,8 @@ import GameCard from '../components/GameCard';
 import GameDetailModal from '../components/GameDetailModal';
 import { useRef } from "react";
 import { io } from "socket.io-client";
-import Chat from '../components/Chat/Chat'
+import { useAuth } from '../context/AuthContext';
+import Chat from '../components/Chat/Chat';
 
 const PLATFORMS = ['Todos', 'steam', 'xbox', 'playstation', 'nintendo', 'gog'];
 const GENRES = ['Todos', 'RPG', 'Ação', 'Aventura', 'Sandbox', 'Indie', 'Sci-Fi'];
@@ -46,14 +47,28 @@ export default function HomePage() {
   }, [platform, genre]);
 
   const socketRef = useRef(null);
+  const { user } = useAuth();
+  const [roomId, setRoomId] = useState(null);
 
 useEffect(() => {
   socketRef.current = io("http://192.168.1.171:3001/");
 
+  if (user) {
+    socketRef.current.emit('set_username', user.name || 'Anônimo');
+  }
+
+  socketRef.current.on('connect', () => {
+    const id = `private-${socketRef.current.id}`;
+    setRoomId(id);
+  });
+
   return () => {
-    socketRef.current.disconnect();
+    if (socketRef.current) {
+      socketRef.current.off('connect');
+      socketRef.current.disconnect();
+    }
   };
-}, []);
+}, [user]);
 
   const copyCode = (code) => {
     navigator.clipboard.writeText(code).catch(() => {});
@@ -105,7 +120,7 @@ useEffect(() => {
             <div className="row g-3">
 {socketRef.current && (
   <div className="col-12">
-    <Chat socket={socketRef.current} />
+    <Chat socket={socketRef.current} roomId={roomId} />
   </div>
 )}
               {activePromos.map(promo => (

@@ -420,7 +420,7 @@ body {
 
 /* Forms */
 .df-form-control {
-  background: var(--df-surface);
+  background: rgba(131, 131, 131, 0.5);
   border: 1px solid var(--df-border);
   border-radius: var(--df-radius-sm);
   color: white;
@@ -431,12 +431,12 @@ body {
   transition: all 0.2s;
 }
 .df-form-control:focus { border-color: var(--df-orange); background: rgba(255,76,0,0.05); color: white; box-shadow: none; outline: none; }
-.df-form-control::placeholder { color: var(--df-text-muted); }
+.df-form-control::placeholder { color: white; }
 .df-form-label {
   font-family: var(--df-font-display);
   font-weight: 700;
   font-size: 0.85rem;
-  color: var(--df-text-secondary);
+  color: WHITE;
   margin-bottom: 0.4rem;
   display: block;
 }
@@ -445,7 +445,11 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 /* Login Page */
 .df-login-page {
   min-height: 100vh;
-  background: var(--df-bg-primary);
+  background-image: url('../assets/img/Cadastro\ Cliente.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   display: flex; align-items: center; justify-content: center;
   position: relative;
   overflow: hidden;
@@ -467,13 +471,13 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   border-radius: 50%;
 }
 .df-login-card {
-  background: rgba(42, 42, 42, 0.95);
+  background: rgba(255, 255, 255, 0.33);
   backdrop-filter: blur(20px);
   border-radius: var(--df-radius-lg);
   border: 1px solid var(--df-border);
   padding: 2.5rem 2rem;
   width: 100%;
-  max-width: 420px;
+  max-width: 700px;
   position: relative;
   z-index: 1;
   box-shadow: 0 20px 60px rgba(0,0,0,0.5);
@@ -667,4 +671,16 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   width: 120px; height: 120px;
   background: rgba(255,255,255,0.1);
   border-radius: 50%;
+}
+
+@font-face {
+  font-family: 'Kelvinized';
+  src: url('../assets/fonts/kelvinized/Kelvinized.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Host-Grotesk';
+  src: url('../assets/fonts/Host_Grotesk/HostGrotesk-VariableFont_wght.ttf') format('truetype');
 }
