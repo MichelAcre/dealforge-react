@@ -1,0 +1,430 @@
+/* Escurece a tela inteira e centraliza o modal */
+.overlay {
+  gap: 20px;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* Caixa principal do modal */
+.modal {
+  width: 100%;
+  max-width: 430px;
+  max-height: 92vh;
+  overflow: auto;
+  background: var(--df-bg-secondary);
+  border-radius: 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--df-border);
+}
+
+/* Parte superior com a imagem */
+.header {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+}
+
+/* Imagem do jogo */
+.cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Degradê sobre a imagem para destacar textos e botões */
+.headerOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(26, 26, 26, 0.95) 0%,
+    rgba(26, 26, 26, 0.25) 45%,
+    rgba(26, 26, 26, 0.05) 100%
+  );
+}
+
+/* Botão de fechar */
+.closeButton {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 2;
+  font-size: 1.3rem;
+}
+
+/* Botão do coração */
+.heartButton {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 2;
+  font-size: 1rem;
+}
+
+/* Badge de desconto */
+.discountBadge {
+  position: absolute;
+  top: 0px;
+  right: 28px;
+  z-index: 2;
+  background: var(--df-wine);
+  color: white;
+  font-family: var(--df-font-display);
+  font-weight: 900;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Conteúdo textual abaixo da imagem */
+.content {
+  background: linear-gradient(180deg, #300006 0%, #6f1e27 100%);
+}
+
+/* Linha com título à esquerda e plataformas à direita */
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+/* Bloco do título */
+.titleBlock {
+  margin: 10px 0 0 15px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Nome do jogo */
+.title {
+  margin: 0;
+  font-family: var(--df-font-display);
+  font-weight: 900;
+  font-size: 1.85rem;
+  line-height: 1;
+  color: white;
+  letter-spacing: -0.8px;
+}
+
+/* Nome do estúdio/desenvolvedor */
+.developer {
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 700;
+}
+
+/* Nota com estrela */
+.ratingRow {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffc107;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+/* Lista de plataformas à direita */
+.platformColumn {
+  min-width: 92px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  margin: 10px 15px 0 0;
+}
+
+/* Item de plataforma */
+.platformItem {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+/* Linha de tags */
+.tagsRow {
+  margin-top: 14px;
+  margin-left: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Tag principal */
+.tag {
+  background: var(--df-wine-mid);
+  color: white;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-family: var(--df-font-display);
+}
+
+/* Tag mais neutra */
+.tagMuted {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--df-text-secondary);
+}
+
+/* Caixa da descrição */
+.descriptionBlock {
+  width: 100%;
+  margin-top: 14px;
+  background: var(--df-bg-card);
+  padding: 14px;
+  border: 1px solid var(--df-border);
+}
+
+/* Texto da descrição */
+.description {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--df-text-secondary);
+}
+
+/* Card de preço no final */
+ .priceCard {
+  background-image: linear-gradient(90deg, #D20751 0%, #6C0024 100%);
+  margin: 5px;
+  margin-bottom: 0;
+  border-top-left-radius: 28px;
+  border-top-right-radius: 28px;
+  padding: 14px;
+  border: 1px solid #fff;
+}
+
+.priceCardHeader {
+  display: flex;
+  justify-content: space-between;
+}
+
+.priceLabel {
+  font-family: var(--df-font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  text-decoration: underline 2px;
+}
+
+.priceExpire {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.4);
+}
+
+.priceRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.priceRowOthers{
+ display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.priceValue {
+  display: flex;
+  gap: 5px;
+  font-family: var(--df-font-display);
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: white;
+  line-height: 1;
+}
+
+.priceValueOthers {
+  display: flex;
+  gap: 5px;
+  font-family: var(--df-font-display);
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: white;
+  line-height: 1;
+}
+
+.discountPercentage {
+  color: #13E300;
+  font-size: 1.4rem;
+  align-self: center;
+}
+
+.discountPercentageOthers {
+  color: #13E300;
+  font-size: 1rem;
+  align-self: center;
+}
+
+.priceMeta {
+  text-align: right;
+}
+
+.pricePlatform {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.priceOriginal {
+  margin-top: 3px;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.45);
+  text-decoration: line-through;
+} 
+
+.platformComparison {
+  background: #76001C;
+  margin: 5px;
+  margin-top: 0;
+  border-bottom-left-radius: 28px;
+  border-bottom-right-radius: 28px;
+  padding: 14px;
+  border: 1px solid #fff;
+}
+
+/*  Botões finais */
+.actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+}   
+
+.primaryButton {
+  flex: 1;
+  background: var(--df-orange);
+  border: none;
+  border-radius: 14px;
+  color: white;
+  font-family: var(--df-font-display);
+  font-weight: 800;
+  padding: 0.8rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.secondaryButton {
+  width: 46px;
+  border: 1px solid var(--df-border);
+  border-radius: 14px;
+  background: transparent;
+  color: white;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* Responsivo menor */
+@media (max-width: 480px) {
+  .modal {
+    max-width: 100%;
+  }
+
+  .title {
+    font-size: 1.55rem;
+  }
+
+  .header {
+    height: 180px;
+  }
+
+  .platformColumn {
+    min-width: 78px;
+  }
+}
+
+/* Barrinha de Arraste */
+.dragHandle {
+  position: absolute;
+  top: 0px;
+  width: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  z-index: 3;
+  cursor: grab;
+  padding: 8px 0;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(1px);
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+.dragBar {
+  width: 60px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255,0.8);
+}
+
+.modalInfo {
+  width: 100%;
+  max-width: 430px;
+  max-height: 92vh;
+  overflow: auto;
+  background: var(--df-bg-secondary);
+  border-radius: 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--df-border);
+}
+
+
+
+.redirectButton{
+  width: 100%;
+  background: rgba(255, 255, 255, 1);
+  text-decoration: none;
+  color: #fff;
+  border-radius: 100%;
+  border: 1px solid var(--df-border);
+  backdrop-filter: blur();
+}
