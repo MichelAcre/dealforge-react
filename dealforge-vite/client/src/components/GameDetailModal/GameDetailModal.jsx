@@ -1,24 +1,31 @@
-import { platformIcons } from '../../data/mockData';
-import { useReducer, useRef, useState } from 'react';
-import styles from './GameDetailModal.module.css';
-import { Icon, Input, Button } from "@mui/material";
+import { platformIcons } from "../../data/mockData";
+import { useReducer, useRef, useState } from "react";
+import styles from "./GameDetailModal.module.css";
+import { Icon, Input,} from "@mui/material";
+import { Button } from "@chakra-ui/react";
 import SendIcon from "@mui/icons-material/Send";
-import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
+import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
 
 export default function GameDetailModal({ game, onClose }) {
   // Se não houver jogo selecionado, não renderiza nada
   if (!game) return null;
-  
+
   // Converte o objeto de plataformas em array para poder ordenar e listar
   const platforms = Object.entries(game.platforms || {});
 
   // Ordena os preços da menor para a maior
-  const sortedPlatforms = [...platforms].sort((a, b) => a[1].price - b[1].price);
+  const sortedPlatforms = [...platforms].sort(
+    (a, b) => a[1].price - b[1].price,
+  );
 
   // Pega a melhor plataforma já ordenada
   const bestPlatformKey = sortedPlatforms[0]?.[0];
   const bestPlatformInfo = bestPlatformKey
-    ? platformIcons[bestPlatformKey] || { icon: 'bi-controller', label: bestPlatformKey }
+    ? platformIcons[bestPlatformKey] || {
+        icon: "bi-controller",
+        label: bestPlatformKey,
+      }
     : null;
 
   // Estado para o efeito de arrasto
@@ -82,29 +89,32 @@ export default function GameDetailModal({ game, onClose }) {
     setDragY(0);
   };
 
-
   /* variáveis para data aleatória */
-    const dataHoje = new Date();
-    const dataFinal = new Date(new Date().getFullYear(), 11, 31);
-    const inicio = Number(dataHoje);
-    const final = Number(dataFinal);
-    const randomTimeStamp = Math.round(Math.random() * (final - inicio) + inicio);
-    const dataAleatoria = new Date(randomTimeStamp);
-    const dia =  String(dataAleatoria.getDate()).padStart(2, "0");
-    const mes = String(dataAleatoria.getMonth() + 1).padStart(2, "0");
-    const ano = String(dataAleatoria.getFullYear()).padStart(2, "0");
+  const dataHoje = new Date();
+  const dataFinal = new Date(new Date().getFullYear(), 11, 31);
+  const inicio = Number(dataHoje);
+  const final = Number(dataFinal);
+  const randomTimeStamp = Math.round(Math.random() * (final - inicio) + inicio);
+  const dataAleatoria = new Date(randomTimeStamp);
+  const dia = String(dataAleatoria.getDate()).padStart(2, "0");
+  const mes = String(dataAleatoria.getMonth() + 1).padStart(2, "0");
+  const ano = String(dataAleatoria.getFullYear()).padStart(2, "0");
 
   return (
     // Camada escura por trás do modal
     // Clicar nela fecha o modal
-    <div className={styles.overlay} onClick={onClose}>
+    <div className={`${styles.overlay} d-flex flex-wrap`} onClick={onClose}>
       {/* Caixa principal do modal */}
       {/* stopPropagation impede que o clique dentro feche o modal */}
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()} style={{
-        transform: `translateY(${dragY}px)`,
-        transition: isDragging ? 'none' : 'transform 0.25s ease',
-        willChange: 'transform',
-      }}>
+      <div
+        className={styles.modal}
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          transform: `translateY(${dragY}px)`,
+          transition: isDragging ? "none" : "transform 0.25s ease",
+          willChange: "transform",
+        }}
+      >
         {/* Cabeçalho com imagem */}
         <div className={styles.header}>
           <img
@@ -124,7 +134,7 @@ export default function GameDetailModal({ game, onClose }) {
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             onClick={(e) => e.stopPropagation()}
-            style={{ touchAction: 'none' }}
+            style={{ touchAction: "none" }}
           >
             <div className={styles.dragBar} />
           </div>
@@ -141,7 +151,8 @@ export default function GameDetailModal({ game, onClose }) {
           {/* Badge de desconto, se existir */}
           {game.bestPrice?.discount > 0 && (
             <div className={styles.discountBadge}>
-              DF <ConfirmationNumberOutlinedIcon/> {game.bestPrice.discount}% OFF
+              DF <ConfirmationNumberOutlinedIcon /> {game.bestPrice.discount}%
+              OFF
             </div>
           )}
         </div>
@@ -165,7 +176,7 @@ export default function GameDetailModal({ game, onClose }) {
             <div className={styles.platformColumn}>
               {sortedPlatforms.slice(0, 4).map(([key]) => {
                 const pInfo = platformIcons[key] || {
-                  icon: 'bi-controller',
+                  icon: "bi-controller",
                   label: key,
                 };
 
@@ -200,57 +211,22 @@ export default function GameDetailModal({ game, onClose }) {
           <div className={styles.descriptionBlock}>
             <p className={styles.description}>{game.description}</p>
           </div>
-
-          {/* Área de preço / destaque no final */}
-          {game.bestPrice && (
-            <div className={styles.priceCard}>
-              <div className={styles.priceLabel}>Melhor preço</div>
-
-              <div className={styles.priceRow}>
-                <div className={styles.priceValue}>
-                  R$ {game.bestPrice.value?.toFixed(2)}
-                </div>
-
-                <div className={styles.priceMeta}>
-                  <div className={styles.pricePlatform}>
-                    {game.bestPrice.platform}
-                  </div>
-
-                  {game.bestPrice.discount > 0 && (
-                    <div className={styles.priceOriginal}>
-                      R$ {game.platforms[bestPlatformKey].originalPrice.toFixed(2)}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Botões de ação */}
-           <div className={styles.actions}>
-            <button type="button" className={styles.primaryButton}>
-              <i className="bi bi-cart-plus" />
-              Adicionar ao Carrinho
-            </button>
-
-            <button type="button" className={styles.secondaryButton}>
-              <i className="bi bi-box-arrow-up-right" />
-            </button>
-          </div>
         </div>
       </div>
-      <div className={styles.modalInfo} onClick={(e) => e.stopPropagation()} style={{
-        transform: `translateY(${dragY}px)`,
-        transition: isDragging ? 'none' : 'transform 0.25s ease',
-        willChange: 'transform',
-      }}>
+      <div
+        className={styles.modalInfo}
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          transform: `translateY(${dragY}px)`,
+          transition: isDragging ? "none" : "transform 0.25s ease",
+          willChange: "transform",
+        }}
+      >
         <div className={styles.priceCard}>
           <div className={styles.priceCardHeader}>
-            <div className={styles.priceLabel}>
-            Melhor Preço
-            </div>
+            <div className={styles.priceLabel}>Melhor Preço</div>
             <div className={styles.priceExpire}>
-           • Expira em:{dia}/{mes}/{ano} •
+              • Expira em:{dia}/{mes}/{ano} •
             </div>
           </div>
           <div className={styles.priceRow}>
@@ -258,96 +234,86 @@ export default function GameDetailModal({ game, onClose }) {
               {game.bestPrice?.discount > 0 && (
                 <div className={styles.discountPercentage}>
                   -{game.bestPrice.discount}%
-                </div> )}
-                <div>
-                  R$ {game.bestPrice.value?.toFixed(2)}
                 </div>
+              )}
+              <div>R$ {game.bestPrice.value?.toFixed(2)}</div>
             </div>
-                <div className={styles.priceMeta}>
-                  <div className={styles.pricePlatform}>
-                    {game.bestPrice.platform}
-                  </div>
+            <div className={styles.priceMeta}>
+              <div className={styles.pricePlatform}>
+                {game.bestPrice.platform}
+              </div>
 
-                  {game.bestPrice.discount > 0 && (
-                    <div className={styles.priceOriginal}>
-                      R$ {game.platforms[bestPlatformKey].originalPrice.toFixed(2)}
-                    </div>
-                  )}
+              {game.bestPrice.discount > 0 && (
+                <div className={styles.priceOriginal}>
+                  R$ {game.platforms[bestPlatformKey].originalPrice.toFixed(2)}
                 </div>
+              )}
+            </div>
           </div>
-          <Button sx={{
-            width: '100%',
-            maxHeight: '48px',
-            marginY: '10px',
-            backgroundColor: 'rgba(255,255,255,0.2)',
-            color: '#fff',
-            borderRadius: '999px',
-            border: '1px solid #fff',
-            backdropFilter: 'blur(10px)',
-            textTransform: 'none',
-            fontSize: '1.3rem',
-            justifyContent: 'space-between',
-              '&:hover': {
-                backgroundColor: 'rgba(255,255,255,0.6)',
-                color: '#000'
-              },
-              '& i': {
-                fontSize: '1.5rem',
-                m: '5px'
-              }
-            }}>
-              <i className={`bi ${bestPlatformInfo.icon}`}/> Disponível via {game.bestPrice.platform} <i className="bi bi-box-arrow-up-right"/>
-              </Button>
+          <a className={styles.platformButton} href="">
+            <i className={`bi ${bestPlatformInfo.icon}`} /> Disponível via{" "}
+            {game.bestPrice.platform} <i className="bi bi-box-arrow-up-right" />
+          </a>
         </div>
         <div className={styles.platformComparison}>
           {sortedPlatforms.slice(1).map(([key, val], index) => {
             const pInfo = platformIcons[key] || {
-              icon: 'bi-controller',
-              color: '#555',
+              icon: "bi-controller",
+              color: "#555",
               label: key,
-          };
+            };
 
             return (
               <div key={key}>
                 <div className={styles.priceRowOthers}>
-                    <div className={styles.priceValueOthers}>
-                      {val.discount > 0 && (
-                      <div className={styles.discountPercentageOthers}>-{val.discount}%</div>
-                      )}
-                      R$ {val.price.toFixed(2)}
+                  <div className={styles.priceValueOthers}>
+                    {val.discount > 0 && (
+                      <div className={styles.discountPercentageOthers}>
+                        -{val.discount}%
                       </div>
-                    <div className={styles.priceOriginal}>R$ {val.originalPrice.toFixed(2)}</div>
+                    )}
+                    R$ {val.price.toFixed(2)}
+                  </div>
+                  <div className={styles.priceOriginal}>
+                    R$ {val.originalPrice.toFixed(2)}
+                  </div>
                 </div>
 
                 <div>
-                  <Button sx={{
-                      width: '100%',
-                      maxHeight: '48px',
-                      marginY: '10px',
-                      backgroundColor: 'rgba(255,255,255,0.2)',
-                      color: '#fff',
-                      borderRadius: '999px',
-                      border: '1px solid #fff',
-                      backdropFilter: 'blur(10px)',
-                      textTransform: 'none',
-                      fontSize: '1.3rem',
-                      justifyContent: 'space-between',
-                        '&:hover': {
-                          backgroundColor: 'rgba(255,255,255,0.6)',
-                          color: '#000'
-                        },
-                        '& i': {
-                          fontSize: '1.5rem',
-                          m: '5px'
-                        }
-                    }}>
-                        <i className={`bi ${pInfo.icon}`}/> Disponível via {pInfo.label} <i className="bi bi-box-arrow-up-right"/>
-                    </Button>
+                  <a className={styles.platformButton} href="">
+                    <i className={`bi ${pInfo.icon}`} /> Disponível via{" "}
+                    {pInfo.label} <i className="bi bi-box-arrow-up-right" />
+                  </a>
                 </div>
               </div>
             );
           })}
-
+        </div>
+        <div className={styles.systemReqs}>
+          <h1>Requisitos Mínimos</h1>
+          <div className={styles.pcReqs}>
+            {game.sysReqs.os}
+            <p>Sistema</p>
+            {game.sysReqs.cpu}
+            <p>Processador</p>
+            {game.sysReqs.ram}
+            <p>Memória RAM</p>
+            {game.sysReqs.gpu}
+            <p>Placa de Vídeo</p>
+            {game.sysReqs.storage}
+            <p>Armazenamento</p>
+          </div>
+          <a className={styles.addInfo} href="">
+            <div>
+              Informações Adicionais
+              <p>acesse a página da desenvolvedora</p>
+            </div>
+            <i className="bi bi-box-arrow-up-right" />
+          </a>
+        </div>
+        <div className={styles.actionButtons}>
+          <Button rounded="xl" bg="blue.500">Comprar</Button>
+          <Button><AddShoppingCartIcon/></Button>
         </div>
       </div>
     </div>
