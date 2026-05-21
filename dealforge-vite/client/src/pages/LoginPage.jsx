@@ -1,6 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { io } from 'socket.io-client';
+import Usuario from '@mui/icons-material/Person'
+import Email from '@mui/icons-material/Mail'
+import Senha from '@mui/icons-material/Lock'
+
+
 
 export default function LoginPage({ onClose }) {
   const [mode, setMode] = useState('register'); // login | register
@@ -45,32 +50,33 @@ export default function LoginPage({ onClose }) {
 
   return (
     <div className="df-login-page" style={{ minHeight: '100vh', padding: '1rem' }}>
-      <div className="df-login-card" style={{ paddingTop: '12rem' }}>
-        {/* Header branco sobre o card */}
-        <div
-          className="text-start mb-4 bg-white w-100"
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            boxSizing: 'border-box',
-            padding: '1.75rem 2rem 0rem',
-            borderTopLeftRadius: 'var(--df-radius-lg)',
-            borderTopRightRadius: 'var(--df-radius-lg)',
-            zIndex: 2,
-          }}
-        >
+      <div className='img-login'>
+        
+      </div>
+      <div className="login-input" style={{ padding: '50px' }}>
           <h2 style={{ fontFamily: 'Kelvinized, sans-serif', fontWeight: 900, fontSize: 'clamp(2rem, 4vw, 4rem)', color: 'black', margin: 0, lineHeight: 1 }}>
             {mode === 'login' ? 'Entrar' : 'DEALFORGE'}
           </h2>
-          <p style={{ color: 'black', fontSize: 'clamp(0.75rem, 1vw, 1rem)', marginTop: '0rem' }}>
-            {mode === 'login' ? 'Bem-vindo de volta ao DealForge' : 'Preço baixo é buff permanente'}
+          <p className='text-center' style={{ fontFamily: 'Host-Grotesk, sans serif', fontWeight: 900, fontSize: 'clamp(1.5rem, 2vw, 2.5rem)', color: 'black', marginTop: '1rem', marginBottom: '0.5rem', lineHeight: 1 }}>
+            Crie Sua Conta
           </p>
-          <p className='text-end' style={{ fontFamily: 'Host-Grotesk, sans serif', fontWeight: 900, fontSize: 'clamp(1.5rem, 2vw, 2.5rem)', color: 'black', marginTop: '1rem', marginBottom: '0.5rem', lineHeight: 1 }}>
-            CADASTRE-SE
+            <p className='text-center' style={{ fontFamily: 'Host-Grotesk, sans serif', fontWeight: 50, fontSize: 'clamp(1rem, 1.2vw, 1.25rem)', color: 'black', marginTop: '1rem', marginBottom: '0.5rem', lineHeight: 1 }}>
+            Compare ofertas, economize e vá direto ao que realmente importa: <br /> <span style={{textDecoration: 'underline', fontWeight: 200}}>jogar mais pagando menos.</span>
           </p>
+
+          <div className='login-socials'>
+
+          </div>
+
+
+                  <div className="text-center mt-3" style={{ fontSize: '0.85rem', color: 'var(--df-text-muted)' }}>
+          {mode === 'login' ? (
+            <>Não tem conta? <button onClick={() => setMode('register')} style={{ background: 'none', border: 'none', color: 'var(--df-orange)', fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--df-font-display)' }}>Criar conta</button></>
+          ) : (
+            <>Já possui uma conta? <button onClick={() => setMode('login')} style={{ background: 'none', border: 'none', color: 'var(--df-orange)', fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--df-font-display)' }}>Faça Login</button></>
+          )}
         </div>
+
 
         {mode === 'register' && (
           <div className="mb-3">
@@ -116,13 +122,6 @@ export default function LoginPage({ onClose }) {
           {loading ? <><span className="spinner-border spinner-border-sm me-2" />{mode === 'login' ? 'Entrando...' : 'Criando conta...'}</> : (mode === 'login' ? 'Entrar' : 'Cadastrar-se')}
         </button>
 
-        <div className="df-or-divider">ou</div>
-
-        <button className="social-login-btn">
-          <div className="social-icon"><i className="bi bi-google" style={{ color: '#ea4335' }} /></div>
-          Entrar com a Conta Google
-        </button>
-
         {mode === 'login' && (
           <button className="social-login-btn" onClick={() => setMode('register')}>
             <div className="social-icon"><i className="bi bi-building" style={{ color: 'var(--df-orange)' }} /></div>
@@ -130,13 +129,6 @@ export default function LoginPage({ onClose }) {
           </button>
         )}
 
-        <div className="text-center mt-3" style={{ fontSize: '0.85rem', color: 'var(--df-text-muted)' }}>
-          {mode === 'login' ? (
-            <>Não tem conta? <button onClick={() => setMode('register')} style={{ background: 'none', border: 'none', color: 'var(--df-orange)', fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--df-font-display)' }}>Criar conta</button></>
-          ) : (
-            <>Já tem conta? <button onClick={() => setMode('login')} style={{ background: 'none', border: 'none', color: 'var(--df-orange)', fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--df-font-display)' }}>Entrar</button></>
-          )}
-        </div>
 
         {/* Footer branco no fundo do card */}
         <div
@@ -153,9 +145,6 @@ export default function LoginPage({ onClose }) {
             zIndex: 2,
           }}
         >
-          <p style={{ color: 'black', fontSize: '0.85rem', margin: 0, lineHeight: 1 }}>
-            Texto do footer aqui
-          </p>
         </div>
       </div>
     </div>

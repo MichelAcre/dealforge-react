@@ -420,56 +420,59 @@ body {
 
 /* Forms */
 .df-form-control {
-  background: rgba(131, 131, 131, 0.5);
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
   border: 1px solid var(--df-border);
   border-radius: var(--df-radius-sm);
-  color: white;
+  color: black;
   font-family: var(--df-font-body);
   padding: 0.65rem 1rem;
   width: 100%;
   outline: none;
   transition: all 0.2s;
 }
-.df-form-control:focus { border-color: var(--df-orange); background: rgba(255,76,0,0.05); color: white; box-shadow: none; outline: none; }
-.df-form-control::placeholder { color: white; }
+.df-form-control:focus { border-color: var(--df-orange); background: rgba(255,76,0,0.05); color: black; box-shadow: none; outline: none; }
+.df-form-control::placeholder { color: black; }
 .df-form-label {
   font-family: var(--df-font-display);
   font-weight: 700;
   font-size: 0.85rem;
-  color: WHITE;
+  color: black;
   margin-bottom: 0.4rem;
   display: block;
 }
 select.df-form-control option { background: #2a2a2a; color: white; }
 
+.login-socials {
+  width: 100%;
+  margin: 30px 0 30px 0
+}
+
 /* Login Page */
 .df-login-page {
-  min-height: 100vh;
-  background-image: url('../assets/img/Cadastro\ Cliente.png');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  display: flex; align-items: center; justify-content: center;
+  background-color: white;
+  flex-direction: row;
+  justify-content: space-between;
+  display: flex; align-items: stretch;
   position: relative;
   overflow: hidden;
 }
-.df-login-page::before {
-  content: '';
-  position: absolute;
-  top: -20%; left: -10%;
-  width: 500px; height: 500px;
-  background: radial-gradient(circle, rgba(255,76,0,0.15) 0%, transparent 70%);
-  border-radius: 50%;
+
+.img-login {
+  background-image: url('../assets/img/Cadastro Cliente.png');
+  width: 50%;
+  border-radius: 30px;
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
-.df-login-page::after {
-  content: '';
-  position: absolute;
-  bottom: -20%; right: -10%;
-  width: 400px; height: 400px;
-  background: radial-gradient(circle, rgba(62,1,56,0.4) 0%, transparent 70%);
-  border-radius: 50%;
+
+.login-input {
+
 }
+
+
 .df-login-card {
   background: rgba(255, 255, 255, 0.33);
   backdrop-filter: blur(20px);
@@ -683,4 +686,9 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 @font-face {
   font-family: 'Host-Grotesk';
   src: url('../assets/fonts/Host_Grotesk/HostGrotesk-VariableFont_wght.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Unown';
+  src: url(../assets/fonts/annon/unown.ttf) format('truetype');
 }
