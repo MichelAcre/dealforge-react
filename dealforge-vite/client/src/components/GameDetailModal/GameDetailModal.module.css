@@ -9,13 +9,18 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
+  max-height: 100vh;
+  overflow: auto;
+  
+  &::-webkit-scrollbar {
+  display: none;
+}
 }
 
 /* Caixa principal do modal */
 .modal {
   width: 100%;
-  max-width: 430px;
-  max-height: 92vh;
+  max-width: 500px;
   overflow: auto;
   background: var(--df-bg-secondary);
   border-radius: 28px;
@@ -191,7 +196,7 @@
   color: white;
   border-radius: 999px;
   padding: 6px 10px;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   font-weight: 800;
   font-family: var(--df-font-display);
 }
@@ -207,14 +212,14 @@
   width: 100%;
   margin-top: 14px;
   background: var(--df-bg-card);
-  padding: 14px;
+  padding: 15px;
   border: 1px solid var(--df-border);
 }
 
-/* Texto da descrição */
+/* Texto da descrição */ 
 .description {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 1.2rem;
   line-height: 1.6;
   color: var(--df-text-secondary);
 }
@@ -268,7 +273,7 @@
   display: flex;
   gap: 5px;
   font-family: var(--df-font-display);
-  font-size: 2.8rem;
+  font-size: 2.4rem;
   font-weight: 900;
   color: white;
   line-height: 1;
@@ -323,40 +328,6 @@
   border: 1px solid #fff;
 }
 
-/*  Botões finais */
-.actions {
-  margin-top: 16px;
-  display: flex;
-  gap: 10px;
-}   
-
-.primaryButton {
-  flex: 1;
-  background: var(--df-orange);
-  border: none;
-  border-radius: 14px;
-  color: white;
-  font-family: var(--df-font-display);
-  font-weight: 800;
-  padding: 0.8rem 1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.secondaryButton {
-  width: 46px;
-  border: 1px solid var(--df-border);
-  border-radius: 14px;
-  background: transparent;
-  color: white;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
 /* Responsivo menor */
 @media (max-width: 480px) {
   .modal {
@@ -408,13 +379,17 @@
 
 .modalInfo {
   width: 100%;
-  max-width: 430px;
-  max-height: 92vh;
-  overflow: auto;
-  background: var(--df-bg-secondary);
+  height: 92vh;
+  max-width: 360px;
+  background: #300006;
   border-radius: 28px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   border: 1px solid var(--df-border);
+  overflow: auto;
+
+  &::-webkit-scrollbar {
+  display: none;
+}
 }
 
 .platformButton{
@@ -430,7 +405,7 @@
   padding: 10px;
   text-transform: none;
   text-decoration: none;
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   justify-content: space-between;
   transition: 0.2s;
 }
@@ -490,7 +465,7 @@
   background: rgba(255, 255, 255, 0.7);
   color: #76001C;
   font-weight: 800;
-  font-size: 25px;
+  font-size: 20px ;
   text-align: start;
   border-top-left-radius: 10px;
   border-top-right-radius: 10px;
@@ -514,6 +489,13 @@
 }
 
 .actionButtons{
-  background-color: #D20751;
-  border-radius: 15px;
+  display: flex;
+  margin: 10px;
+  font-size: 30pt;
+  justify-content: center;
+}
+
+.moreBtn{
+  display: flex;
+  justify-content: center;
 }

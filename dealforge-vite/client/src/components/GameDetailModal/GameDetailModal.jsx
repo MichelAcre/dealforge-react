@@ -1,11 +1,9 @@
 import { platformIcons } from "../../data/mockData";
-import { useReducer, useRef, useState } from "react";
+import { useRef, useState, useEffect, useLayoutEffect } from "react";
 import styles from "./GameDetailModal.module.css";
-import { Icon, Input,} from "@mui/material";
 import { Button } from "@chakra-ui/react";
-import SendIcon from "@mui/icons-material/Send";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
-import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
+import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 
 export default function GameDetailModal({ game, onClose }) {
   // Se não houver jogo selecionado, não renderiza nada
@@ -27,6 +25,33 @@ export default function GameDetailModal({ game, onClose }) {
         label: bestPlatformKey,
       }
     : null;
+
+  const [showAllPlatforms, setShowAllPlatforms] = useState(false);
+  const [visiblePlatforms, setVisiblePlatforms] = useState(0);
+
+  const rightRef = useRef(null);
+  const leftRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!rightRef.current || !leftRef.current) {
+      return;
+    }
+
+    const alturaEsquerda = leftRef.current.offsetHeight;
+    const alturaDireita = rightRef.current.offsetHeight;
+
+    console.log(`${alturaEsquerda * 1.5}, ${alturaDireita}, ${visiblePlatforms}`)
+    if (
+      alturaEsquerda * 1.3 > alturaDireita &&
+      visiblePlatforms < sortedPlatforms.length - 1
+    ) {
+      setVisiblePlatforms((v) => v + 1);
+    }
+  }, [visiblePlatforms, game.id]);
+
+  useEffect(() => {
+    setShowAllPlatforms(false);
+  }, [game.id]);
 
   // Estado para o efeito de arrasto
   const [dragY, setDragY] = useState(0);
@@ -63,7 +88,6 @@ export default function GameDetailModal({ game, onClose }) {
 
     dragYRef.current = nextY;
     setDragY(nextY);
-    console.log("dragY:", dragY);
   };
 
   // Finaliza o arrasto
@@ -107,6 +131,7 @@ export default function GameDetailModal({ game, onClose }) {
       {/* Caixa principal do modal */}
       {/* stopPropagation impede que o clique dentro feche o modal */}
       <div
+        ref={leftRef}
         className={styles.modal}
         onClick={(e) => e.stopPropagation()}
         style={{
@@ -208,12 +233,13 @@ export default function GameDetailModal({ game, onClose }) {
           </div>
 
           {/* Descrição */}
-          <div className={styles.descriptionBlock}>
+          <div  className={styles.descriptionBlock} >
             <p className={styles.description}>{game.description}</p>
           </div>
         </div>
       </div>
       <div
+        ref={rightRef}
         className={styles.modalInfo}
         onClick={(e) => e.stopPropagation()}
         style={{
@@ -245,7 +271,7 @@ export default function GameDetailModal({ game, onClose }) {
 
               {game.bestPrice.discount > 0 && (
                 <div className={styles.priceOriginal}>
-                  R$ {game.platforms[bestPlatformKey].originalPrice.toFixed(2)}
+                  R$ {game.platforms?.[bestPlatformKey]?.originalPrice.toFixed(2)}
                 </div>
               )}
             </div>
@@ -256,39 +282,63 @@ export default function GameDetailModal({ game, onClose }) {
           </a>
         </div>
         <div className={styles.platformComparison}>
-          {sortedPlatforms.slice(1).map(([key, val], index) => {
-            const pInfo = platformIcons[key] || {
-              icon: "bi-controller",
-              color: "#555",
-              label: key,
-            };
+          {sortedPlatforms
+            .slice(
+              1,
+              showAllPlatforms ? sortedPlatforms.length : visiblePlatforms + 1,
+            )
+            .map(([key, val]) => {
+              const pInfo = platformIcons[key] || {
+                icon: "bi-controller",
+                color: "#555",
+                label: key,
+              };
 
-            return (
-              <div key={key}>
-                <div className={styles.priceRowOthers}>
-                  <div className={styles.priceValueOthers}>
-                    {val.discount > 0 && (
-                      <div className={styles.discountPercentageOthers}>
-                        -{val.discount}%
-                      </div>
-                    )}
-                    R$ {val.price.toFixed(2)}
+              return (
+                <div key={key}>
+                  <div className={styles.priceRowOthers}>
+                    <div className={styles.priceValueOthers}>
+                      {val.discount > 0 && (
+                        <div className={styles.discountPercentageOthers}>
+                          -{val.discount}%
+                        </div>
+                      )}
+                      R$ {val.price.toFixed(2)}
+                    </div>
+                    <div className={styles.priceOriginal}>
+                      R$ {val.originalPrice.toFixed(2)}
+                    </div>
                   </div>
-                  <div className={styles.priceOriginal}>
-                    R$ {val.originalPrice.toFixed(2)}
+
+                  <div>
+                    <a className={styles.platformButton} href="">
+                      <i className={`bi ${pInfo.icon}`} /> Disponível via{" "}
+                      {pInfo.label} <i className="bi bi-box-arrow-up-right" />
+                    </a>
                   </div>
                 </div>
-
-                <div>
-                  <a className={styles.platformButton} href="">
-                    <i className={`bi ${pInfo.icon}`} /> Disponível via{" "}
-                    {pInfo.label} <i className="bi bi-box-arrow-up-right" />
-                  </a>
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
         </div>
+          {sortedPlatforms.length - 1 > visiblePlatforms && (
+            <div className={styles.moreBtn}>
+            <Button
+            alignItems={"center"}
+              variant="plain"
+              onClick={() => setShowAllPlatforms((v) => !v)}
+              >
+              {!showAllPlatforms ? (
+                <p>
+                  outros <i className="bi bi-arrow-down-short"></i>
+                </p>
+              ) : (
+                <p>
+                  menos <i className="bi bi-arrow-up-short"></i>
+                </p>
+              )}
+            </Button>
+              </div>
+          )}
         <div className={styles.systemReqs}>
           <h1>Requisitos Mínimos</h1>
           <div className={styles.pcReqs}>
@@ -312,8 +362,28 @@ export default function GameDetailModal({ game, onClose }) {
           </a>
         </div>
         <div className={styles.actionButtons}>
-          <Button rounded="xl" bg="blue.500">Comprar</Button>
-          <Button><AddShoppingCartIcon/></Button>
+          <Button
+            roundedBottomLeft={`15px`}
+            roundedTopLeft={`15px`}
+            bg={`#D20751`}
+            color={"white"}
+            fontWeight={"800"}
+            p={{ base: "30px 40px", md: "30px 50px" }}
+          >
+            Comprar
+          </Button>
+          <div
+            style={{ height: "100%", width: "3px", background: "#300006" }}
+          ></div>
+          <Button
+            roundedBottomRight={`15px`}
+            roundedTopRight={`15px`}
+            bg={`#D20751`}
+            color={"white"}
+            p={{ base: "30px 25px", md: "30px 15px" }}
+          >
+            <AddShoppingCartIcon fontSize={"40pt"} />
+          </Button>
         </div>
       </div>
     </div>
