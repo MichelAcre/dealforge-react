@@ -4,6 +4,9 @@ import { io } from 'socket.io-client';
 import Usuario from '@mui/icons-material/Person'
 import Email from '@mui/icons-material/Mail'
 import Senha from '@mui/icons-material/Lock'
+import Google from '@mui/icons-material/Google'
+import Facebook from '@mui/icons-material/Facebook'
+import Apple from '@mui/icons-material/Apple'
 
 
 
@@ -65,7 +68,9 @@ export default function LoginPage({ onClose }) {
           </p>
 
           <div className='login-socials'>
-
+    <div className='btn-socials'><div className='icon-socials'><Google /></div>Google</div>
+    <div className='btn-socials'><div className='icon-socials'><Facebook /></div>Facebook</div>
+    <div className='btn-socials'><div className='icon-socials'><Apple /></div>Apple</div>
           </div>
 
 
