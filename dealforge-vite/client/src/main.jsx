@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 // import { BrowserRouter } from 'react-router';
 import { AuthProvider } from "./context/AuthContext";
 import { WishlistProvider } from "./context/WishlistContext" 
+import { CartProvider } from "./context/CartContext"
 import App from "./App";
 import "./index.css";
 import { Provider } from "./components/ui/provider";
@@ -12,9 +13,11 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     {/* <BrowserRouter> */}
     <AuthProvider>
       <WishlistProvider>
+        <CartProvider>
         <Provider>
           <App />
         </Provider>
+        </CartProvider>
       </WishlistProvider>
     </AuthProvider>
     {/* </BrowserRouter> */}

@@ -2,6 +2,7 @@ import { platformIcons } from "../../data/mockData";
 import { Button } from "@chakra-ui/react";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import styles from "./ModalInfo.module.css";
+import { useCart } from "../../context/CartContext";
 
 export default function ModalInfo({
   game,
@@ -13,6 +14,10 @@ export default function ModalInfo({
   expiraEm,
   dragStyle,
 }) {
+  const { cart, addToCart } = useCart();
+  const isCarted = cart.some(
+    (item) => item.game.id === game.id && item.platform === bestPlatformKey,
+  );
   return (
     <div
       className={styles.modalInfo}
@@ -155,15 +160,33 @@ export default function ModalInfo({
 
         <div style={{ height: "100%", width: "3px", background: "#300006" }} />
 
-        <Button
-          roundedBottomRight="15px"
-          roundedTopRight="15px"
-          bg="#D20751"
-          color="white"
-          p={{ base: "30px 25px", md: "30px 15px" }}
-        >
-          <AddShoppingCartIcon fontSize="40pt" />
-        </Button>
+        {isCarted ? (
+          <Button
+            roundedBottomRight="15px"
+            roundedTopRight="15px"
+            bg="#D20751"
+            color="white"
+            p={{ base: "30px 25px", md: "30px 15px" }}
+          >
+            <p>No Carrinho</p>
+          </Button>
+        ) : (
+          <Button
+            roundedBottomRight="15px"
+            roundedTopRight="15px"
+            bg="#D20751"
+            color="white"
+            p={{ base: "30px 25px", md: "30px 15px" }}
+            onClick={() =>
+              addToCart({
+                game,
+                platform: bestPlatformKey,
+              })
+            }
+          >
+            <AddShoppingCartIcon fontSize="40pt" />
+          </Button>
+        )}
       </div>
     </div>
   );

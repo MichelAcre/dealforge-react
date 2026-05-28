@@ -4,6 +4,18 @@ const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const storedCart = localStorage.getItem("dealforge_cart")
+
+    if (storedCart){
+      const parsedCart = JSON.parse(storedCart);
+
+      setCart(parsedCart)
+    }
+    setIsLoaded(true);
+  }, []);
 
   const addToCart = ({ game, platform }) => {
     const existingItem = cart.find(
@@ -79,6 +91,13 @@ export const CartProvider = ({ children }) => {
   const clearCart = () => {
     setCart([])
   };
+
+  useEffect(() => {
+    if(!isLoaded) return;
+    const stringifiedCart = JSON.stringify(cart);
+
+    localStorage.setItem("dealforge_cart", stringifiedCart)
+  }, [cart]);
 
   return (
     <CartContext.Provider
