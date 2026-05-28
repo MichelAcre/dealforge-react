@@ -1,4 +1,5 @@
 import { platformIcons } from "../../data/mockData";
+import { useWishlist } from "../../context/WishlistContext";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import styles from "./ModalGame.module.css";
 
@@ -8,6 +9,8 @@ export default function ModalGame({
   dragStyle,
   dragHandlers,
 }) {
+  const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
+  const isWishlisted = wishlist.some((item) => item.id === game.id);
   return (
     <div
       className={styles.modal}
@@ -15,11 +18,7 @@ export default function ModalGame({
       style={dragStyle}
     >
       <div className={styles.header}>
-        <img
-          src={game.coverImage}
-          alt={game.title}
-          className={styles.cover}
-        />
+        <img src={game.coverImage} alt={game.title} className={styles.cover} />
 
         <div className={styles.headerOverlay} />
 
@@ -28,17 +27,24 @@ export default function ModalGame({
         </div>
 
         <button
+          className={`${styles.wishlistBtn} ${isWishlisted ? styles.wishlistBtnActive : ""}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (isWishlisted) {
+              removeFromWishlist(game);
+            } else {
+              addToWishlist(game);
+            }
+          }}
+          title="Lista de desejo"
           type="button"
-          className={styles.heartButton}
-          aria-label="Adicionar aos favoritos"
         >
-          <i className="bi bi-heart" />
+          <i className={`bi bi-heart${isWishlisted ? "-fill" : ""}`} />
         </button>
 
         {game.bestPrice?.discount > 0 && (
           <div className={styles.discountBadge}>
-            DF <ConfirmationNumberOutlinedIcon /> {game.bestPrice.discount}%
-            OFF
+            DF <ConfirmationNumberOutlinedIcon /> {game.bestPrice.discount}% OFF
           </div>
         )}
       </div>

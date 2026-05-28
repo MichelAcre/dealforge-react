@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { mockWishlist, platformIcons } from '../../data/mockData';
-import style from './GameCard.module.css';
-import flipBg from '../../assets/GameCard-BG.png'; // ajuste o caminho se necessário
+import { useState } from "react";
+import { platformIcons } from "../../data/mockData";
+import style from "./GameCard.module.css";
+import flipBg from "../../assets/GameCard-BG.png"; // ajuste o caminho se necessário
+import { useWishlist } from "../../context/WishlistContext";
 
 export default function GameCard({
   game,
@@ -9,7 +10,9 @@ export default function GameCard({
   startFlipped = true,
   flipEnabled = true,
 }) {
-  const [wished, setWished] = useState(mockWishlist.includes(game.id));
+  const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
+  const isWishlisted = wishlist.some((item) => item.id === game.id);
+
   const [flipped, setFlipped] = useState(startFlipped);
 
   const platforms = Object.keys(game.platforms || {});
@@ -33,7 +36,7 @@ export default function GameCard({
 
   return (
     <div className={style.gameCard} onClick={handleCardClick}>
-      <div className={`${style.cardInner} ${flipped ? style.flipped : ''}`}>
+      <div className={`${style.cardInner} ${flipped ? style.flipped : ""}`}>
         <div className={`${style.cardFace} ${style.cardFront}`}>
           <div className={style.imageWrapper}>
             <img
@@ -46,19 +49,25 @@ export default function GameCard({
             />
 
             {bestPrice?.discount > 0 && (
-              <div className={style.discountBadge}>{bestPrice.discount}% OFF!</div>
+              <div className={style.discountBadge}>
+                {bestPrice.discount}% OFF!
+              </div>
             )}
 
             <button
-              className={`${style.wishlistBtn} ${wished ? style.wishlistBtnActive : ''}`}
+              className={`${style.wishlistBtn} ${isWishlisted ? style.wishlistBtnActive : ""}`}
               onClick={(e) => {
                 stopProp(e);
-                setWished(!wished);
+                if (isWishlisted) {
+                  removeFromWishlist(game);
+                } else {
+                  addToWishlist(game);
+                }
               }}
               title="Lista de desejo"
               type="button"
             >
-              <i className={`bi bi-heart${wished ? '-fill' : ''}`} />
+              <i className={`bi bi-heart${isWishlisted ? "-fill" : ""}`} />
             </button>
           </div>
 
@@ -71,7 +80,10 @@ export default function GameCard({
 
               {bestPrice?.discount > 0 && bestPrice?.value && (
                 <div className={style.priceOriginal}>
-                  R$ {(bestPrice.value / (1 - bestPrice.discount / 100)).toFixed(2)}
+                  R${" "}
+                  {(bestPrice.value / (1 - bestPrice.discount / 100)).toFixed(
+                    2,
+                  )}
                 </div>
               )}
             </div>
