@@ -57,13 +57,13 @@ export default function LoginPage({ onClose }) {
         
       </div>
       <div className="login-input" style={{ padding: '50px' }}>
-          <h2 style={{ fontFamily: 'Kelvinized, sans-serif', fontWeight: 900, fontSize: 'clamp(2rem, 4vw, 4rem)', color: 'black', margin: 0, lineHeight: 1 }}>
-            {mode === 'login' ? 'Entrar' : 'DEALFORGE'}
+          <h2 style={{ fontFamily: 'Kelvinized, sans-serif', fontWeight: 900, fontSize: 'clamp(2rem, 4vw, 4rem)',  margin: 0, lineHeight: 1, textAlign: 'center' }}>
+            DEALFORGE
           </h2>
-          <p className='text-center' style={{ fontFamily: 'Host-Grotesk, sans serif', fontWeight: 900, fontSize: 'clamp(1.5rem, 2vw, 2.5rem)', color: 'black', marginTop: '1rem', marginBottom: '0.5rem', lineHeight: 1 }}>
-            Crie Sua Conta
+          <p className='text-center' style={{ fontFamily: 'Host-Grotesk, sans serif', fontWeight: 900, fontSize: 'clamp(1.5rem, 2vw, 2.5rem)',  marginTop: '1rem', marginBottom: '0.5rem', lineHeight: 1 }}>
+            {mode === 'login' ? 'Login de conta' : 'Crie Sua Conta'}
           </p>
-            <p className='text-center' style={{ fontFamily: 'Host-Grotesk, sans serif', fontWeight: 50, fontSize: 'clamp(1rem, 1.2vw, 1.25rem)', color: 'black', marginTop: '1rem', marginBottom: '0.5rem', lineHeight: 1 }}>
+            <p className='text-center' style={{ fontFamily: 'Host-Grotesk, sans serif', fontWeight: 50, fontSize: 'clamp(1rem, 1.2vw, 1.25rem)',  marginTop: '1rem', marginBottom: '0.5rem', lineHeight: 1 }}>
             Compare ofertas, economize e vá direto ao que realmente importa: <br /> <span style={{textDecoration: 'underline', fontWeight: 200}}>jogar mais pagando menos.</span>
           </p>
 
@@ -76,11 +76,17 @@ export default function LoginPage({ onClose }) {
 
                   <div className="text-center mt-3" style={{ fontSize: '0.85rem', color: 'var(--df-text-muted)' }}>
           {mode === 'login' ? (
-            <>Não tem conta? <button onClick={() => setMode('register')} style={{ background: 'none', border: 'none', color: 'var(--df-orange)', fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--df-font-display)' }}>Criar conta</button></>
+            <>Não possui uma conta? <button onClick={() => setMode('register')} style={{ background: 'none', border: 'none', color: 'var(--df-orange)', fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--df-font-display)' }}>Cadastre-se</button></>
           ) : (
             <>Já possui uma conta? <button onClick={() => setMode('login')} style={{ background: 'none', border: 'none', color: 'var(--df-orange)', fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--df-font-display)' }}>Faça Login</button></>
           )}
         </div>
+
+        <hr style={{color: 'black', margin: '5px', opacity: 0.5}} />
+        <hr style={{color: 'black', margin: '5px', opacity: 0.5}} />
+        <hr style={{color: 'black', margin: '5px', opacity: 0.5}} />
+
+        
 
 
         {mode === 'register' && (
@@ -123,16 +129,17 @@ export default function LoginPage({ onClose }) {
           </select>
         </div>
 
-        <button className="btn-df-primary w-100 justify-content-center mb-3" style={{ borderRadius: 'var(--df-radius)' }} onClick={handleLogin} disabled={loading}>
+          <div className="btnlogin">
+        <button className="btn-df-primary w-100 justify-content-center d-flex" style={{ borderRadius: 'var(--df-radius)' }} onClick={handleLogin} disabled={loading}>
           {loading ? <><span className="spinner-border spinner-border-sm me-2" />{mode === 'login' ? 'Entrando...' : 'Criando conta...'}</> : (mode === 'login' ? 'Entrar' : 'Cadastrar-se')}
         </button>
+          <div className='dividerlogin'></div>
+        <div>
+          <p className='contactlogin'>Para informações de contato, dúvidas ou feedbacks, envie um e-mail para o nosso time em: <span>dealforge@contato.com</span> <br />Quer se tornar um parceiro DealForge? Envie um e-mail para: <span>dealforge@empresarial.com</span> para receber sua chave de acesso via login empresarial. Venha fazer parte do nosso time! </p>
+          <h4 className='stafffooter'>DealForge staff</h4>
+        </div>
+          </div>
 
-        {mode === 'login' && (
-          <button className="social-login-btn" onClick={() => setMode('register')}>
-            <div className="social-icon"><i className="bi bi-building" style={{ color: 'var(--df-orange)' }} /></div>
-            Cadastrar Empresa / Parceiro
-          </button>
-        )}
 
 
         {/* Footer branco no fundo do card */}

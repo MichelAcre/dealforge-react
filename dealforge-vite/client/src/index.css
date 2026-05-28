@@ -8,6 +8,7 @@
   --df-orange-light: #ff8000;
   --df-wine: #7c0e36;
   --df-wine-dark: #3e0138;
+  --df-wine-pink: #D20751;
   --df-wine-mid: #ba4228;
   --df-text-primary: #ffffff;
   --df-text-secondary: #bbbbbb;
@@ -271,7 +272,7 @@ body {
   color: white;
   font-family: var(--df-font-display);
   font-weight: 700;
-  padding: 0.7rem 1.5rem;
+  padding: 2rem 1.5rem;
   transition: all 0.2s;
   cursor: pointer;
   display: inline-flex; align-items: center; gap: 0.5rem;
@@ -453,6 +454,9 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   font-weight: bold;
 }
 
+
+
+/* Login Page */
 .btn-socials {
   display: flex;
   background-color: #FFE4C6;
@@ -473,11 +477,9 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   border-radius: 24px;
   font-size: 30px;
 }
-
-
-/* Login Page */
 .df-login-page {
   background-color: white;
+  color: #000;
   flex-direction: row;
   justify-content: space-between;
   display: flex; align-items: stretch;
@@ -486,7 +488,7 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 }
 
 .img-login {
-  background-image: url('../assets/img/Cadastro Cliente.png');
+  background-image: url('../assets/img/Rectangle\ 206.png');
   width: 50%;
   border-radius: 30px;
 
@@ -499,6 +501,36 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 
 }
 
+.btnlogin {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  background-color: #EEEEEE;
+  border: 3px solid #D5D5D5;
+  border-radius: 30px;
+  padding: 11px 25px 11px 25px;
+}
+
+.dividerlogin {
+  background-color: #C3C3C3;
+  width: 3px;
+  height: 75px;
+  margin: 0px 10px 0px 10px;
+}
+
+.contactlogin {
+  font-weight: bolder;
+  font-size: 10px;
+}
+
+.contactlogin span { /* Não precisa de ":" porque não é uma condição como hover, é uma tag */
+  color: #7C0E36
+}
+
+.stafffooter {
+  color: #FF4C00;
+  font-family: 'Unown', sans-serif;
+}
 
 .df-login-card {
   background: rgba(255, 255, 255, 0.33);
@@ -512,6 +544,10 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   z-index: 1;
   box-shadow: 0 20px 60px rgba(0,0,0,0.5);
 }
+
+
+
+
 .df-or-divider {
   display: flex; align-items: center; gap: 1rem;
   margin: 1.25rem 0;
