@@ -6,7 +6,7 @@
   border-radius: var(--df-radius);
   border: 1px solid var(--df-border);
   overflow: hidden;
-  background: var(--df-bg-secondary);
+  background: transparent;
   box-shadow: var(--df-shadow);
   cursor: pointer;
   transition: transform 0.25s, box-shadow 0.25s;

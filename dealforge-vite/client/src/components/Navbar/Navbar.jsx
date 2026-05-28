@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import style from './Navbar.module.css';
+import { useWishlist } from "../../context/WishlistContext";
+
 
 export default function Navbar({ onMenuToggle }) {
   const { user, logout } = useAuth();
   const [showProfile, setShowProfile] = useState(false);
+  const { wishlist } = useWishlist();
+  const gamesWishlisted = wishlist.length;
+
 
   return (
     <nav className={style.navbar}>
@@ -32,6 +37,9 @@ export default function Navbar({ onMenuToggle }) {
           <>
             <button type="button" className={style.iconButton} aria-label="Favoritos">
               <i className="bi bi-heart" />
+              {gamesWishlisted > 0 && (
+                <span className={style.wishlistCount}>{gamesWishlisted > 99 ? "99+" : gamesWishlisted}</span>
+              )}
             </button>
 
             <button type="button" className={style.iconButton} aria-label="Carrinho">
