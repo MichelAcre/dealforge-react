@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import style from "./Navbar.module.css";
 import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
+import { useTheme } from "../../context/ThemeContext"
 
 export default function Navbar({ onMenuToggle }) {
   const { user, logout } = useAuth();
@@ -11,6 +12,7 @@ export default function Navbar({ onMenuToggle }) {
   const { cart } = useCart();
   const gamesWishlisted = wishlist.length;
   const gamesCarted = cart.reduce((acc, item) => acc + item.quantity, 0);
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <nav className={style.navbar}>
@@ -36,6 +38,15 @@ export default function Navbar({ onMenuToggle }) {
       <div className={style.actions}>
         {user ? (
           <>
+            <button
+              type="button"
+              className={style.iconButton}
+              aria-label="Tema"
+              onClick={() => toggleTheme()}
+            >
+              {theme === "dark" ? "🌙" : "☀️"}
+            </button>
+
             <button
               type="button"
               className={style.iconButton}

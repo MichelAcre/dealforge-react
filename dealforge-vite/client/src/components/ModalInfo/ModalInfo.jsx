@@ -4,7 +4,6 @@ import {
   Group,
   IconButton,
   Menu,
-  Box,
   Flex,
   ButtonGroup,
 } from "@chakra-ui/react";

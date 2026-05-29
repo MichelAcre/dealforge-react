@@ -1,6 +1,6 @@
 import { mockGames, mockPromoCodes, mockUsers, mockPartners, mockStats } from '../data/mockData';
 
-// Simulates async C# API calls with artificial delay
+// Simula chamadas C# API assíncronas com delay artificial   
 const delay = (ms = 300) => new Promise(r => setTimeout(r, ms));
 
 export const api = {

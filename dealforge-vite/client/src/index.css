@@ -1,20 +1,32 @@
-/* DealForge - Design System from Figma */
-:root {
+[data-theme="dark"] {
   --df-bg-primary: #212121;
   --df-bg-secondary: #2a2a2a;
+  --df-text-primary: hsl(0, 0%, 100%);
+  --df-text-secondary: #bbbbbb;
+  --df-surface: rgba(255, 255, 255, 0.08);
+  --df-surface-hover: rgba(255, 255, 255, 0.12);
+  --df-border: rgba(255, 255, 255, 0.1);
+
+}
+
+[data-theme="light"] {
+  --df-bg-primary: #fbfbfb;
+  --df-bg-secondary: #f1f1f1;
+  --df-text-primary: #000;
+  --df-text-secondary: #444;
+  --df-surface: rgba(0, 0, 0, 0.08);
+  --df-surface-hover: rgba(0, 0, 0, 0.12);
+  --df-border: rgba(0, 0, 0, 0.1);
+}
+
+:root {
+  --df-text-muted: #888888;
   --df-bg-card: #333333;
-  --df-bg-dark: #1a1a1a;
   --df-orange: #ff4c00;
   --df-orange-light: #ff8000;
   --df-wine: #7c0e36;
   --df-wine-dark: #420018;
   --df-wine-mid: #ba4228;
-  --df-text-primary: #ffffff;
-  --df-text-secondary: #bbbbbb;
-  --df-text-muted: #888888;
-  --df-surface: rgba(255, 255, 255, 0.08);
-  --df-surface-hover: rgba(255, 255, 255, 0.12);
-  --df-border: rgba(255, 255, 255, 0.1);
   --df-radius: 20px;
   --df-radius-sm: 10px;
   --df-radius-lg: 30px;

@@ -211,7 +211,7 @@
 
 .tagMuted {
   background: rgba(255, 255, 255, 0.08);
-  color: var(--df-text-secondary);
+  color: #bbb;
 }
 
 .descriptionBlock {
@@ -226,7 +226,7 @@
   margin: 0;
   font-size: 0.88rem;
   line-height: 1.6;
-  color: var(--df-text-secondary);
+  color: #bbb;
 }
 
 @media (max-width: 480px) {

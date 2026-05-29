@@ -108,7 +108,7 @@
 .priceOriginal {
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--df-text-secondary);
+  color: #bbb;
   text-decoration: line-through;
 }
 
