@@ -1,15 +1,16 @@
-import { useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import style from './Navbar.module.css';
+import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
+import style from "./Navbar.module.css";
 import { useWishlist } from "../../context/WishlistContext";
-
+import { useCart } from "../../context/CartContext";
 
 export default function Navbar({ onMenuToggle }) {
   const { user, logout } = useAuth();
   const [showProfile, setShowProfile] = useState(false);
   const { wishlist } = useWishlist();
+  const { cart } = useCart();
   const gamesWishlisted = wishlist.length;
-
+  const gamesCarted = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
     <nav className={style.navbar}>
@@ -35,18 +36,37 @@ export default function Navbar({ onMenuToggle }) {
       <div className={style.actions}>
         {user ? (
           <>
-            <button type="button" className={style.iconButton} aria-label="Favoritos">
+            <button
+              type="button"
+              className={style.iconButton}
+              aria-label="Favoritos"
+            >
               <i className="bi bi-heart" />
               {gamesWishlisted > 0 && (
-                <span className={style.wishlistCount}>{gamesWishlisted > 99 ? "99+" : gamesWishlisted}</span>
+                <span className={style.count}>
+                  {gamesWishlisted > 99 ? "99+" : gamesWishlisted}
+                </span>
               )}
             </button>
 
-            <button type="button" className={style.iconButton} aria-label="Carrinho">
+            <button
+              type="button"
+              className={style.iconButton}
+              aria-label="Carrinho"
+            >
               <i className="bi bi-cart" />
+              {gamesCarted > 0 && (
+                <span className={style.count}>
+                  {gamesCarted > 99 ? "99+" : gamesCarted}
+                </span>
+              )}
             </button>
 
-            <button type="button" className={style.iconButton} aria-label="Notificações">
+            <button
+              type="button"
+              className={style.iconButton}
+              aria-label="Notificações"
+            >
               <i className="bi bi-bell" />
               <span className={style.notificationDot} />
             </button>
@@ -69,8 +89,14 @@ export default function Navbar({ onMenuToggle }) {
                     <div className={style.profileEmail}>{user.email}</div>
 
                     <div className={style.profileBadgeRow}>
-                      <span className={`${style.badge} ${style[`badge${user.role[0].toUpperCase()}${user.role.slice(1)}`]}`}>
-                        {user.role === 'admin' ? 'Admin' : user.role === 'partner' ? 'Parceiro' : 'Usuário'}
+                      <span
+                        className={`${style.badge} ${style[`badge${user.role[0].toUpperCase()}${user.role.slice(1)}`]}`}
+                      >
+                        {user.role === "admin"
+                          ? "Admin"
+                          : user.role === "partner"
+                            ? "Parceiro"
+                            : "Usuário"}
                       </span>
                     </div>
                   </div>
@@ -81,7 +107,8 @@ export default function Navbar({ onMenuToggle }) {
                     </a>
 
                     <a href="#" className={style.profileItem}>
-                      <i className="bi bi-coin" /> {user.points?.toLocaleString()} pontos
+                      <i className="bi bi-coin" />{" "}
+                      {user.points?.toLocaleString()} pontos
                     </a>
 
                     <a href="#" className={style.profileItem}>
@@ -90,7 +117,11 @@ export default function Navbar({ onMenuToggle }) {
 
                     <hr className={style.profileDivider} />
 
-                    <button type="button" onClick={logout} className={`${style.profileItem} ${style.logoutItem}`}>
+                    <button
+                      type="button"
+                      onClick={logout}
+                      className={`${style.profileItem} ${style.logoutItem}`}
+                    >
                       <i className="bi bi-box-arrow-right" /> Sair
                     </button>
                   </div>

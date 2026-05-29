@@ -9,7 +9,6 @@ import {
   ButtonGroup,
 } from "@chakra-ui/react";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
-import CheckIcon from "@mui/icons-material/Check";
 import styles from "./ModalInfo.module.css";
 import { useCart } from "../../context/CartContext";
 
@@ -104,9 +103,11 @@ export default function ModalInfo({
         {sortedPlatforms.length > 1 && (
           <div className={styles.moreBtn}>
             <Button
+            borderRadius="15px"
+              _hover={{ bg: "#4e0012", border: "1px solid #fff"}}
               alignItems="center"
-              p={"0"}
               variant="ghost"
+              p="5px"
               onClick={() => setShowAllPlatforms((v) => !v)}
             >
               {!showAllPlatforms ? (
@@ -210,16 +211,28 @@ export default function ModalInfo({
                     <div className="d-flex gap-2 align-items-center">
                       <i className={`bi ${pInfo.icon} fs-4 ms-1`} />
                       {isBestDeal && (
-                        <span className={styles.bestOffer}>🔥 Melhor Oferta</span>
+                        <span className={styles.bestOffer}>
+                          🔥 Melhor Oferta
+                        </span>
                       )}
-                      {pInfo.label} 
+                      {pInfo.label}
                       {" R$ "}
                       {val.price.toFixed(2)}
                     </div>
                     {isCarted ? (
-                      <ButtonGroup variant="ghost" size="xs">
+                      <ButtonGroup
+                        variant="ghost"
+                        size="xs"
+                        _hover={{ bg: "#4e0012", border: "1px solid #fff" }}
+                        borderRadius="15px"
+                      >
                         <Button
-                        _hover={{ bg: "#76001c", border: "1px solid #fff"}}
+                          borderTopLeftRadius="15px"
+                          borderBottomLeftRadius="15px"
+                          _hover={{
+                            bg: "#76001c",
+                            borderEnd: "1px solid #fff",
+                          }}
                           onClick={() =>
                             increaseQuantity({
                               game,
@@ -231,7 +244,12 @@ export default function ModalInfo({
                         </Button>
                         <span>{cartItem.quantity}</span>
                         <Button
-                        _hover={{ bg: "#76001c" }}
+                          borderTopRightRadius="15px"
+                          borderBottomRightRadius="15px"
+                          _hover={{
+                            bg: "#76001c",
+                            borderStart: "1px solid #fff",
+                          }}
                           onClick={() =>
                             decreaseQuantity({
                               game,
@@ -244,6 +262,11 @@ export default function ModalInfo({
                       </ButtonGroup>
                     ) : (
                       <Button
+                      borderRadius="15px"
+                        _hover={{
+                          bg: "#76001c",
+                          border: "1px solid #fff",
+                        }}
                         size="sm"
                         bg="transparent"
                         color="#fff"
@@ -255,7 +278,7 @@ export default function ModalInfo({
                           })
                         }
                       >
-                        <i className="bi bi-plus" />Carrinho
+                        <i className="bi bi-plus text-center lh-sm">Carrinho</i>
                       </Button>
                     )}
                   </Flex>
