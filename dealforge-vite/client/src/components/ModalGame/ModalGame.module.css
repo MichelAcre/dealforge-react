@@ -1,0 +1,249 @@
+.modal {
+  width: 100%;
+  max-width: 430px;
+  height: auto;
+  overflow: auto;
+  background: var(--df-bg-secondary);
+  border-radius: 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--df-border);
+  scrollbar-width: none;
+}
+
+.modal::-webkit-scrollbar {
+  display: none;
+}
+
+.header {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+}
+
+.cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.headerOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(26, 26, 26, 0.95) 0%,
+    rgba(26, 26, 26, 0.25) 45%,
+    rgba(26, 26, 26, 0.05) 100%
+  );
+}
+
+.closeButton {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 2;
+  font-size: 1.3rem;
+}
+
+.wishlistBtn {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--df-border);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.15);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.wishlistBtn:hover {
+  transform: scale(1.06);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.wishlistBtnActive {
+  color: #ff7a92;
+}
+
+.discountBadge {
+  position: absolute;
+  top: 0px;
+  right: 28px;
+  z-index: 2;
+  background: var(--df-wine);
+  color: white;
+  font-family: var(--df-font-display);
+  font-weight: 900;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.dragHandle {
+  position: absolute;
+  top: 0px;
+  width: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  z-index: 3;
+  cursor: grab;
+  padding: 8px 0;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(1px);
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+.dragBar {
+  width: 60px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.content {
+  background: linear-gradient(180deg, #300006 0%, #6f1e27 100%);
+}
+
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.titleBlock {
+  margin: 10px 0 0 15px;
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--df-font-display);
+  font-weight: 900;
+  font-size: 1.85rem;
+  line-height: 1;
+  color: white;
+  letter-spacing: -0.8px;
+}
+
+.developer {
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 700;
+}
+
+.ratingRow {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffc107;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.platformColumn {
+  min-width: 92px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  margin: 10px 15px 0 0;
+}
+
+.platformItem {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.tagsRow {
+  margin-top: 14px;
+  margin-left: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  background: var(--df-wine-mid);
+  color: white;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-family: var(--df-font-display);
+}
+
+.tagMuted {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--df-text-secondary);
+}
+
+.descriptionBlock {
+  width: 100%;
+  margin-top: 14px;
+  background: var(--df-bg-card);
+  padding: 14px;
+  border: 1px solid var(--df-border);
+}
+
+.description {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--df-text-secondary);
+}
+
+@media (max-width: 480px) {
+  .modal {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .title {
+    font-size: 1.55rem;
+  }
+
+  .header {
+    height: 180px;
+  }
+
+  .platformColumn {
+    min-width: 78px;
+  }
+}
