@@ -3,6 +3,7 @@ import { api } from '../services/api';
 import { mockPromoCodes } from '../data/mockData';
 import GameCard from '../components/GameCard';
 import GameDetailModal from '../components/GameDetailModal';
+import Footer from '../components/Footer/Footer';
 
 const PLATFORMS = ['Todos', 'steam', 'xbox', 'playstation', 'nintendo', 'gog'];
 const GENRES = ['Todos', 'RPG', 'Ação', 'Aventura', 'Sandbox', 'Indie', 'Sci-Fi'];
@@ -191,6 +192,7 @@ export default function HomePage() {
       {selectedGame && (
         <GameDetailModal game={selectedGame} onClose={() => setSelectedGame(null)} />
       )}
+      <Footer />
     </div>
   );
 }
