@@ -70,7 +70,7 @@ export default function ModalGame({
 
               return (
                 <div key={key} className={styles.platformItem}>
-                  <i className={`bi ${pInfo.icon}`} />
+                  <i className={`bi ${pInfo.icon}` } />
                   <span>{pInfo.label}</span>
                 </div>
               );

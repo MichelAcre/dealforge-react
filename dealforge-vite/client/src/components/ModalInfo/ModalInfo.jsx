@@ -1,6 +1,15 @@
 import { platformIcons } from "../../data/mockData";
-import { Button } from "@chakra-ui/react";
+import {
+  Button,
+  Group,
+  IconButton,
+  Menu,
+  Box,
+  Flex,
+  ButtonGroup,
+} from "@chakra-ui/react";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+import CheckIcon from "@mui/icons-material/Check";
 import styles from "./ModalInfo.module.css";
 import { useCart } from "../../context/CartContext";
 
@@ -14,10 +23,7 @@ export default function ModalInfo({
   expiraEm,
   dragStyle,
 }) {
-  const { cart, addToCart } = useCart();
-  const isCarted = cart.some(
-    (item) => item.game.id === game.id && item.platform === bestPlatformKey,
-  );
+  const { cart, addToCart, increaseQuantity, decreaseQuantity } = useCart();
   return (
     <div
       className={styles.modalInfo}
@@ -147,46 +153,117 @@ export default function ModalInfo({
       </div>
 
       <div className={styles.actionButtons}>
-        <Button
-          roundedBottomLeft="15px"
-          roundedTopLeft="15px"
-          bg="#D20751"
-          color="white"
-          fontWeight="800"
-          p={{ base: "30px 40px", md: "30px 50px" }}
-        >
-          Comprar
-        </Button>
-
-        <div style={{ height: "100%", width: "3px", background: "#300006" }} />
-
-        {isCarted ? (
-          <Button
-            roundedBottomRight="15px"
-            roundedTopRight="15px"
-            bg="#D20751"
-            color="white"
-            p={{ base: "30px 25px", md: "30px 15px" }}
-          >
-            <p>No Carrinho</p>
-          </Button>
-        ) : (
-          <Button
-            roundedBottomRight="15px"
-            roundedTopRight="15px"
-            bg="#D20751"
-            color="white"
-            p={{ base: "30px 25px", md: "30px 15px" }}
-            onClick={() =>
-              addToCart({
-                game,
-                platform: bestPlatformKey,
-              })
-            }
-          >
-            <AddShoppingCartIcon fontSize="40pt" />
-          </Button>
-        )}
+        <Menu.Root positioning={{ placement: "top-end" }}>
+          <Group attached>
+            <Button
+              roundedBottomLeft="15px"
+              roundedTopLeft="15px"
+              bg="#D20751"
+              color="white"
+              fontWeight="800"
+              p={{ base: "30px 40px", md: "30px 50px" }}
+            >
+              Comprar
+            </Button>
+            <div
+              style={{ height: "100%", width: "3px", background: "#300006" }}
+            />
+            <Menu.Trigger asChild>
+              <IconButton
+                aria-label="Adicionar ao carrinho"
+                roundedBottomRight="15px"
+                roundedTopRight="15px"
+                bg="#D20751"
+                color="white"
+                p={{ base: "30px 25px", md: "30px 15px" }}
+              >
+                <AddShoppingCartIcon fontSize="60pt" />
+              </IconButton>
+            </Menu.Trigger>
+          </Group>
+          <Menu.Positioner>
+            <Menu.Content bg="#300006" borderRadius="15px" p="6px" gap="5">
+              {sortedPlatforms.map(([key, val], index) => {
+                const pInfo = platformIcons[key] || {
+                  icon: "bi-controller",
+                  label: key,
+                };
+                const isBestDeal = index === 0;
+                const isCarted = cart.some(
+                  (item) => item.game.id === game.id && item.platform === key,
+                );
+                const cartItem = cart.find(
+                  (item) => item.game.id === game.id && item.platform === key,
+                );
+                return (
+                  <Flex
+                    bg={isBestDeal ? "#D20751" : "transparent"}
+                    border={isBestDeal ? "2px solid gold" : "2px solid silver"}
+                    borderRadius="20px"
+                    fontSize="1rem"
+                    px="5px"
+                    py="3px"
+                    gap="1"
+                    alignItems="center"
+                    justifyContent="space-between"
+                  >
+                    <div className="d-flex gap-2 align-items-center">
+                      <i className={`bi ${pInfo.icon} fs-4 ms-1`} />
+                      {isBestDeal && (
+                        <span className={styles.bestOffer}>🔥 Melhor Oferta</span>
+                      )}
+                      {pInfo.label} 
+                      {" R$ "}
+                      {val.price.toFixed(2)}
+                    </div>
+                    {isCarted ? (
+                      <ButtonGroup variant="ghost" size="xs">
+                        <Button
+                        _hover={{ bg: "#76001c", border: "1px solid #fff"}}
+                          onClick={() =>
+                            increaseQuantity({
+                              game,
+                              platform: key,
+                            })
+                          }
+                        >
+                          <i className="bi bi-plus" />
+                        </Button>
+                        <span>{cartItem.quantity}</span>
+                        <Button
+                        _hover={{ bg: "#76001c" }}
+                          onClick={() =>
+                            decreaseQuantity({
+                              game,
+                              platform: key,
+                            })
+                          }
+                        >
+                          <i class="bi bi-dash" />
+                        </Button>
+                      </ButtonGroup>
+                    ) : (
+                      <Button
+                        size="sm"
+                        bg="transparent"
+                        color="#fff"
+                        px="1"
+                        onClick={() =>
+                          addToCart({
+                            game,
+                            platform: key,
+                          })
+                        }
+                      >
+                        <i className="bi bi-plus" />Carrinho
+                      </Button>
+                    )}
+                  </Flex>
+                );
+              })}
+            </Menu.Content>
+          </Menu.Positioner>
+        </Menu.Root>
       </div>
     </div>
   );

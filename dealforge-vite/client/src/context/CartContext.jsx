@@ -31,7 +31,6 @@ export const CartProvider = ({ children }) => {
               quantity: item.quantity + 1,
             };
           }
-
           return item;
         }),
       );
@@ -39,14 +38,14 @@ export const CartProvider = ({ children }) => {
       setCart([...cart, { game, platform, quantity: 1 }]);
     }
   };
-  const removeFromCart = (game, platform) => {
+  const removeFromCart = ({game, platform}) => {
     setCart(
       cart.filter(
         (item) => item.game.id !== game.id || item.platform !== platform,
       ),
     );
   };
-  const increaseQuantity = (game, platform) => {
+  const increaseQuantity = ({game, platform}) => {
     setCart(
       cart.map((item) => {
         if (item.game.id === game.id && item.platform === platform) {
@@ -60,7 +59,7 @@ export const CartProvider = ({ children }) => {
       }),
     );
   };
-  const decreaseQuantity = (game, platform) => {
+  const decreaseQuantity = ({game, platform}) => {
     const gameCurrent = cart.find(
       (item) => item.game.id === game.id && item.platform === platform,
     );

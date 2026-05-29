@@ -150,7 +150,7 @@ export const mockStats = {
 export const mockWishlist = [1, 5];
 
 export const platformIcons = {
-  steam: { icon: "bi-pc-display", color: "#1b2838", label: "Steam" },
+  steam: { icon: "bi-steam", color: "#1b2838", label: "Steam" },
   xbox: { icon: "bi-xbox", color: "#107c10", label: "Xbox" },
   playstation: { icon: "bi-playstation", color: "#003791", label: "PlayStation" },
   nintendo: { icon: "bi-nintendo-switch", color: "#e4000f", label: "Nintendo" },
