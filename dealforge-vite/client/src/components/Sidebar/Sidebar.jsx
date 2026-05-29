@@ -30,7 +30,7 @@ const userNav = [
 
 export default function Sidebar({ isOpen, currentView, onViewChange, onClose }) {
   const { user } = useAuth();
-  const navItems = user?.role === 'admin' ? adminNav : partnerNav;
+  const navItems = user?.role === 'admin' ? adminNav : user?.role === 'partner' ? partnerNav : userNav;
 
   return (
     <>
@@ -42,7 +42,7 @@ export default function Sidebar({ isOpen, currentView, onViewChange, onClose }) 
             <div>
               <div style={{ fontFamily: 'var(--df-font-display)', fontWeight: 900, fontSize: '1rem', color: 'white', lineHeight: 1 }}>Deal<span style={{ color: 'var(--df-orange)' }}>Forge</span></div>
               <div style={{ fontSize: '0.65rem', color: 'var(--df-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: 2 }}>
-                {user?.role === 'admin' ? 'Painel Admin' : 'Painel Parceiro'}
+                {user?.role === 'admin' ? 'Painel Admin' : user?.role === 'partner' ? 'Painel Parceiro' : 'Perfil do Usuário'}
               </div>
             </div>
           </div>
@@ -54,7 +54,7 @@ export default function Sidebar({ isOpen, currentView, onViewChange, onClose }) 
             <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--df-wine)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--df-font-display)', fontWeight: 900, fontSize: '0.75rem', color: 'white', flexShrink: 0 }}>{user?.avatar}</div>
             <div style={{ overflow: 'hidden' }}>
               <div style={{ fontFamily: 'var(--df-font-display)', fontWeight: 700, fontSize: '0.82rem', color: 'white', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.name}</div>
-              <span className={`df-badge badge-${user?.role}`} style={{ fontSize: '0.6rem' }}>{user?.role === 'admin' ? 'Administrador' : 'Parceiro'}</span>
+              <span className={`df-badge badge-${user?.role}`} style={{ fontSize: '0.6rem' }}>{user?.role === 'admin' ? 'Administrador' : user?.role === 'partner' ? 'Parceiro' : 'Usuário'}</span>
             </div>
           </div>
         </div>
