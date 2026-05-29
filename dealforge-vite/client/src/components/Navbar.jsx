@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { Link } from 'react-router-dom'
 
 export default function Navbar({ onMenuToggle }) {
   const { user, logout } = useAuth();
   const [showProfile, setShowProfile] = useState(false);
+
 
   return (
     <nav className="df-navbar d-flex align-items-center gap-3">
@@ -56,9 +58,9 @@ export default function Navbar({ onMenuToggle }) {
                     </div>
                   </div>
                   <div style={{ padding: '0.5rem 0' }}>
-                    <a href="#" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 1rem', color: 'var(--df-text-secondary)', textDecoration: 'none', fontSize: '0.85rem' }}>
+                    <Link to="/panel" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 1rem', color: 'var(--df-text-secondary)', textDecoration: 'none', fontSize: '0.85rem' }}>
                       <i className="bi bi-person" /> Meu Perfil
-                    </a>
+                    </Link>
                     <a href="#" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 1rem', color: 'var(--df-text-secondary)', textDecoration: 'none', fontSize: '0.85rem' }}>
                       <i className="bi bi-coin" /> {user.points?.toLocaleString()} pontos
                     </a>

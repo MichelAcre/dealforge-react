@@ -19,6 +19,15 @@ const partnerNav = [
   { icon: 'bi-gear', label: 'Configurações', view: 'settings' },
 ];
 
+const userNav = [
+  { icon: 'bi-person', label: 'Perfil', view: 'profile'},
+  { icon: 'bi-controller', label: 'Lista de Desejos', view: 'wishlist'},
+  { icon: 'bi-cart', label: 'Carrinho', view: 'cart'},
+  { icon: 'bi-person-standing', label: 'Acessibilidade', view: 'accessibility'},
+  { icon: 'bi-bar-chart-fill', label: 'Seus Pontos', view: 'points'},
+  { icon: 'bi-gear', label: 'Configurações', view: 'settings' },
+]
+
 export default function Sidebar({ isOpen, currentView, onViewChange, onClose }) {
   const { user } = useAuth();
   const navItems = user?.role === 'admin' ? adminNav : partnerNav;

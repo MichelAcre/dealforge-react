@@ -82,9 +82,9 @@ export default function LoginPage({ onClose }) {
           )}
         </div>
 
-        <hr style={{color: 'black', margin: '5px', opacity: 0.5}} />
-        <hr style={{color: 'black', margin: '5px', opacity: 0.5}} />
-        <hr style={{color: 'black', margin: '5px', opacity: 0.5}} />
+        <hr style={{color: 'black', margin: '5px 0', opacity: 0.5}} />
+        <hr style={{color: 'black', margin: '5px 0', opacity: 0.5}} />
+        <hr style={{color: 'black', margin: '5px 0', opacity: 0.5}} />
 
         
 

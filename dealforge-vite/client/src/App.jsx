@@ -12,6 +12,11 @@ import AdminGames from './pages/admin/AdminGames';
 import AdminReports from './pages/admin/AdminReports';
 import PartnerDashboard from './pages/partner/PartnerDashboard';
 import AdminSupport from './pages/admin/AdminSupport'
+import UserAccessibility from './pages/user/UserAccessibility';
+import UserCart from './pages/user/UserCart';
+import UserWishlist from './pages/user/UserWishlist';
+import UserProfile from './pages/user/UserProfile';
+import UserPoints from './pages/user/UserPoints';
 
 function BottomNav({ user }) {
   return (
@@ -32,8 +37,9 @@ function BottomNav({ user }) {
   );
 }
 
-function AdminPanel({ user }) {
-  const [view, setView] = useState('dashboard');
+function AdminPanel() {
+  const { user } = useAuth()
+  const [view, setView] = useState(user?.role === 'user' ? 'profile' : 'dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const views = {
@@ -44,6 +50,11 @@ function AdminPanel({ user }) {
     users: <AdminUsers />,
     partners: <AdminPartners />,
     reports: <AdminReports />,
+    profile: <UserProfile />,
+    wishlist: <UserWishlist />,
+    cart: <UserCart />,
+    accessibility: <UserAccessibility />,
+    points: <UserPoints />,
     settings: (
       <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--df-text-muted)' }}>
         <i className="bi bi-gear" style={{ fontSize: '3rem', display: 'block', marginBottom: '1rem' }} />
@@ -72,12 +83,13 @@ function AdminPanel({ user }) {
 export default function App() {
   const { user } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
+  const [currentScreen, setCurrentScreen] = useState('home');
 
   if (!user) {
     return <LoginPage onClose={() => setShowLogin(false)} />;
   }
 
-  if (user.role === 'admin' || user.role === 'partner') {
+  if (user.role === 'admin' || user.role === 'partner' || currentScreen === 'panel') {
     return <AdminPanel user={user} />;
   }
 
