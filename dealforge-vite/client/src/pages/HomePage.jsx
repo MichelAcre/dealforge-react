@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { api } from '../services/api';
 import { mockPromoCodes } from '../data/mockData';
-import GameCard from '../components/GameCard';
-import GameDetailModal from '../components/GameDetailModal';
+import GameCard from "../components/GameCard/GameCard";
+import GameDetailModal from "../components/GameDetailModal/GameDetailModal";
+import PromoCard from "../components/PromoCard/PromoCard";
 
 const PLATFORMS = ['Todos', 'steam', 'xbox', 'playstation', 'nintendo', 'gog'];
 const GENRES = ['Todos', 'RPG', 'Ação', 'Aventura', 'Sandbox', 'Indie', 'Sci-Fi'];
@@ -92,22 +93,9 @@ export default function HomePage() {
             <div className="row g-3">
               {activePromos.map(promo => (
                 <div className="col-md-4" key={promo.id}>
-                  <div className="df-promo-card">
-                    <div className="d-flex justify-content-between align-items-start mb-2">
-                      <div>
-                        <div style={{ fontFamily: 'var(--df-font-display)', fontWeight: 900, fontSize: '1.1rem', color: 'var(--df-orange)' }}>{promo.discount}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.7)', marginTop: 2 }}>{promo.description}</div>
-                        <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', marginTop: 2 }}>Plataforma: {promo.platform}</div>
-                      </div>
-                      <span className="df-badge badge-partner" style={{ fontSize: '0.65rem' }}>ATIVO</span>
-                    </div>
-                    <div className="df-promo-code" onClick={() => copyCode(promo.code)}>
-                      {copiedCode === promo.code ? '✓ COPIADO!' : promo.code}
-                    </div>
-                    <div style={{ marginTop: 6, fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)' }}>
-                      Expira em: {promo.expiry} · {promo.uses}/{promo.maxUses} usos
-                    </div>
-                  </div>
+                  <div className="col-md-12" key={promo.id}>
+                    <PromoCard promo={promo} copiedCode={copiedCode === promo.code} onCopy={copyCode}/> 
+</div>
                 </div>
               ))}
             </div>
@@ -143,7 +131,7 @@ export default function HomePage() {
             <div className="row g-3">
               {featured.map(game => (
                 <div className="col-sm-6 col-lg-4 col-xl-3" key={game.id}>
-                  <GameCard game={game} onClick={setSelectedGame} />
+                  <GameCard game={game} onClick={setSelectedGame} startFlipped={true} flipEnabled={true} />
                 </div>
               ))}
             </div>
@@ -180,7 +168,7 @@ export default function HomePage() {
             <div className="row g-3">
               {games.map(game => (
                 <div className="col-sm-6 col-lg-4 col-xl-3" key={game.id}>
-                  <GameCard game={game} onClick={setSelectedGame} />
+                  <GameCard game={game} onClick={setSelectedGame} startFlipped={false} flipEnabled={false} />
                 </div>
               ))}
             </div>

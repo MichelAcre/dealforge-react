@@ -1,4 +1,10 @@
 /* DealForge - Design System from Figma */
+
+@font-face {
+  font-family: Kelvinized;
+  src: url(../src/assets/fonts/Kelvinized);
+}
+
 :root {
   --df-bg-primary: #212121;
   --df-bg-secondary: #2a2a2a;
@@ -7,7 +13,7 @@
   --df-orange: #ff4c00;
   --df-orange-light: #ff8000;
   --df-wine: #7c0e36;
-  --df-wine-dark: #3e0138;
+  --df-wine-dark: #420018;
   --df-wine-mid: #ba4228;
   --df-text-primary: #ffffff;
   --df-text-secondary: #bbbbbb;
@@ -21,6 +27,7 @@
   --df-shadow: 0 6px 10px 6px rgba(0,0,0,0.32);
   --df-font-display: 'Raleway', sans-serif;
   --df-font-body: 'Roboto', sans-serif;
+  --df-font-main: 'Kelvinized';
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -139,94 +146,6 @@ body {
 }
 .df-search-btn:hover { background: var(--df-orange); transform: scale(1.05); }
 
-/* Game Cards */
-.df-game-card {
-  background: var(--df-bg-card);
-  border-radius: var(--df-radius);
-  overflow: hidden;
-  border: 1px solid var(--df-border);
-  transition: transform 0.25s, box-shadow 0.25s;
-  cursor: pointer;
-  position: relative;
-}
-.df-game-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-  border-color: var(--df-orange);
-}
-.df-game-card .card-img {
-  width: 100%; height: 160px;
-  object-fit: cover;
-  display: block;
-}
-.df-game-card .card-body-custom {
-  padding: 0.85rem 1rem;
-  background: var(--df-bg-card);
-}
-.df-game-card .platform-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 0.5rem; }
-.df-game-card .platform-badge {
-  background: var(--df-wine);
-  color: white;
-  font-size: 0.65rem;
-  font-weight: 700;
-  font-family: var(--df-font-display);
-  padding: 2px 8px;
-  border-radius: 5px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-.df-game-card .game-title {
-  font-family: var(--df-font-display);
-  font-weight: 900;
-  font-size: 1rem;
-  color: white;
-  margin-bottom: 2px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.df-game-card .game-dev {
-  font-family: var(--df-font-body);
-  font-weight: 700;
-  font-size: 0.75rem;
-  color: var(--df-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-.df-game-card .price-block {
-  background: rgba(186, 66, 40, 0.7);
-  backdrop-filter: blur(5px);
-  border-radius: var(--df-radius-sm) var(--df-radius-sm) 0 0;
-  padding: 0.5rem 0.75rem;
-  display: flex; align-items: center; justify-content: space-between;
-}
-.df-game-card .price-current {
-  font-family: var(--df-font-display);
-  font-weight: 900;
-  font-size: 1.1rem;
-  color: white;
-}
-.df-game-card .price-original {
-  font-size: 0.75rem;
-  color: var(--df-text-secondary);
-  text-decoration: line-through;
-}
-
-/* Discount Badge */
-.df-discount-badge {
-  position: absolute;
-  top: 12px; right: 12px;
-  background: var(--df-orange);
-  color: white;
-  font-family: 'Kelly Slab', var(--df-font-display);
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 6px;
-  transform: rotate(-10deg);
-  box-shadow: 0 3px 8px rgba(0,0,0,0.4);
-  z-index: 2;
-  white-space: nowrap;
-}
-
 /* Section Headers */
 .df-section-title {
   font-family: var(--df-font-display);
@@ -237,31 +156,6 @@ body {
   margin-bottom: 1rem;
 }
 .df-section-title span { color: var(--df-orange); }
-
-/* Promo Code Card */
-.df-promo-card {
-  background: linear-gradient(135deg, var(--df-wine-dark), var(--df-wine));
-  border-radius: var(--df-radius);
-  padding: 1.25rem;
-  border: 1px solid rgba(124, 14, 54, 0.5);
-  position: relative;
-  overflow: hidden;
-}
-.df-promo-code {
-  background: rgba(255,255,255,0.15);
-  border: 2px dashed rgba(255,255,255,0.4);
-  border-radius: var(--df-radius-sm);
-  padding: 0.5rem 1rem;
-  font-family: 'Courier New', monospace;
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: white;
-  letter-spacing: 2px;
-  cursor: pointer;
-  transition: all 0.2s;
-  text-align: center;
-}
-.df-promo-code:hover { background: rgba(255,255,255,0.25); }
 
 /* Buttons */
 .btn-df-primary {

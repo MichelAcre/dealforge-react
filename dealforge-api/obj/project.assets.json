@@ -6309,11 +6309,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/DS2/Desktop/dealforge/dealforge-react/dealforge-api/dealforge-api.csproj",
+      "projectUniqueName": "/Users/DS2/dealforge/dealforge-react/dealforge-api/dealforge-api.csproj",
       "projectName": "dealforge-api",
-      "projectPath": "/Users/DS2/Desktop/dealforge/dealforge-react/dealforge-api/dealforge-api.csproj",
+      "projectPath": "/Users/DS2/dealforge/dealforge-react/dealforge-api/dealforge-api.csproj",
       "packagesPath": "/Users/DS2/.nuget/packages/",
-      "outputPath": "/Users/DS2/Desktop/dealforge/dealforge-react/dealforge-api/obj/",
+      "outputPath": "/Users/DS2/dealforge/dealforge-react/dealforge-api/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/Users/DS2/.nuget/NuGet/NuGet.Config"
