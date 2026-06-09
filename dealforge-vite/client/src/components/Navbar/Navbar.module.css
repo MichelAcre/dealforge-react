@@ -1,7 +1,7 @@
 .navbar {
   height: 90px;
   max-height: 100%;
-  
+
   width: 1600px;
   max-width: 100%;
 
@@ -11,8 +11,8 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
- 
-  background: rgba(33, 33, 33, 0.96);
+
+  background: rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--df-border);
   box-shadow: var(--df-shadow);
@@ -52,8 +52,10 @@
 .profileMenu {
   position: absolute;
   top: calc(100% + 10px);
-  right: 0;
+  left: 0;
+  right: auto;
   min-width: 220px;
+  max-width: calc(100vw - 28px);
   background: var(--df-bg-card);
   border: 1px solid var(--df-border);
   border-radius: var(--df-radius-sm);
@@ -150,7 +152,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  
 }
 
 .brandText {
@@ -185,7 +186,9 @@
   place-items: center;
   position: relative;
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
   font-size: 1.1rem;
 }
 
@@ -205,7 +208,7 @@
   display: block;
 }
 
-.wishlistCount{
+.wishlistCount {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -235,7 +238,9 @@
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
 }
 
 .loginButton:hover {
@@ -247,6 +252,16 @@
   .navbar {
     padding: 0 14px;
     gap: 10px;
+  }
+
+  .profileMenu {
+    position: fixed;
+    top: 98px;
+    left: 14px;
+    right: 14px;
+    width: auto;
+    min-width: 0;
+    max-width: calc(100vw - 28px);
   }
 
   .menuButton {
