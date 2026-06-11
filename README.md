@@ -2,7 +2,7 @@
 
 > Transformando promoções em oportunidades.
 
-![Logo](./img/deal-forgelogo.png)
+![Logo](./deal-forgelogo.png)
 
 ---
 
