@@ -1,6 +1,7 @@
 # 🔥 DealForge
 
 > Transformando promoções em oportunidades.
+![Logo](./img/deal-forgelogo.png)
 
 ## 📖 Sobre o Projeto
 
