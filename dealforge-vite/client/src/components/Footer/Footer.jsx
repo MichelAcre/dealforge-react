@@ -73,7 +73,6 @@ export default function Footer() {
         
     <div className={styles.logoArea}>
       <img src={logo} alt="DealForge Logo" />
-      <p>FORGING SMARTER DEALS.</p>
     </div>
 
         {/* Redes */}
