@@ -807,6 +807,24 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   align-self: flex-start;
 }
 
+.favorites {
+  flex-direction: column;
+}
+
+.favorite-games {
+  background-color: #424242;
+  padding: 24px;
+}
+
+.CardUser {
+  background-color: #5F5F5F;
+
+}
+
+.CardUser img {
+  height: 50%;
+  object-fit: cover;
+}
 
 
 

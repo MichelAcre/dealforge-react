@@ -74,7 +74,7 @@ export default function Sidebar({ isOpen, currentView, onViewChange, onClose }) 
         </nav>
 
         <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid var(--df-border)', marginTop: 'auto' }}>
-          <a href="#" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--df-text-muted)', textDecoration: 'none', fontSize: '0.85rem' }}>
+          <a href="" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--df-text-muted)', textDecoration: 'none', fontSize: '0.85rem' }}>
             <i className="bi bi-box-arrow-left" /> Voltar ao site
           </a>
         </div>

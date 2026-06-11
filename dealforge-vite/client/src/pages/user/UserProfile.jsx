@@ -1,4 +1,5 @@
 import { useAuth } from "../../context/AuthContext";
+import CardUser from "../../components/CardUser";
 
 const UserProfile = () => {
   const { user, logout } = useAuth();
@@ -36,6 +37,12 @@ const UserProfile = () => {
 
         </div>
           </div>
+        </div>
+      </div>
+      <div className="d-flex container mt-5 favorites">
+        <h2>Jogos Favoritos</h2>
+        <div className="favorite-games">
+        <CardUser />
         </div>
       </div>
     </>
