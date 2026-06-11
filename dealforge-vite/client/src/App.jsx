@@ -11,6 +11,7 @@ import AdminPartners from './pages/admin/AdminPartners';
 import AdminGames from './pages/admin/AdminGames';
 import AdminReports from './pages/admin/AdminReports';
 import PartnerDashboard from './pages/partner/PartnerDashboard';
+import Teste from './components/Teste/Teste';
 
 function BottomNav({ user }) {
   return (
@@ -85,6 +86,7 @@ export default function App() {
       <Navbar onMenuToggle={() => {}} />
       <HomePage />
       <BottomNav user={user} />
+      <Teste />
     </div>
   );
 }

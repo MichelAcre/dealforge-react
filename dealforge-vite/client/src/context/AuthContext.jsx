@@ -1,23 +1,83 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from "react";
+import { supabase } from "../lib/supabaseClient";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const login = (role) => {
-    const profiles = {
-      admin: { id: 1, name: 'João Silva', email: 'joao@dealforge.com', role: 'admin', points: 4500, avatar: 'JS' },
-      user: { id: 2, name: 'Maria Santos', email: 'maria@email.com', role: 'user', points: 820, avatar: 'MS' },
-      partner: { id: 3, name: 'Pedro Costa', email: 'pedro@steam.com', role: 'partner', points: 12000, avatar: 'PC', company: 'Steam' },
+  // 🔐 CARREGA SESSÃO AO INICIAR APP
+  useEffect(() => {
+    const loadSession = async () => {
+      const { data } = await supabase.auth.getSession();
+
+      setUser(data.session?.user ?? null);
+      setLoading(false);
     };
-    setUser(profiles[role]);
+
+    loadSession();
+
+    // 👂 escuta mudanças de login/logout
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_, session) => {
+        setUser(session?.user ?? null);
+      }
+    );
+
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  // 🔑 LOGIN
+  const login = async (email, password) => {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    return { data, error };
   };
 
-  const logout = () => setUser(null);
+  // 🆕 SIGNUP + CRIA PROFILE
+  const signUp = async (email, password, name) => {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+    });
+
+    if (error) return { error };
+
+    const user = data.user || data.session?.user;
+
+    if (user) {
+      await supabase.from("profiles").insert({
+        id: user.id,
+        name: name,
+        role: "user",
+        points: 0,
+        avatar: name?.slice(0, 2).toUpperCase(),
+      });
+    }
+
+    return { data, error };
+  };
+
+  // 🚪 LOGOUT
+  const logout = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+  };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        signUp,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

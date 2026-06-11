@@ -705,9 +705,7 @@ select.df-form-control option {
     display: flex;
     justify-content: space-around;
   }
-  body {
-    padding-bottom: 70px;
-  }
+ 
 }
 @media (max-width: 576px) {
   .df-login-card {
