@@ -1,8 +1,6 @@
- 🔥 DealForge
+# 🔥 DealForge
 
 > Transformando promoções em oportunidades.
-
-![Logo](./deal-forgelogo.png)
 
 ---
 
@@ -18,13 +16,13 @@ Além da comparação de preços, o DealForge oferece funcionalidades de compra 
 
 ## 🚀 Conheça os Devs e Orientadores! 🤝
 
-- [@EnzoNicoletti](https://github.com/EnzoNicoletti)
+- [![EnzoNicoletti](https://img.shields.io/badge/EnzoNicoletti-00ff59?style=for-the-badge&logo=github)](https://github.com/EnzoNicoletti)
 
-- [@MichelAcre](https://github.com/MichelAcre)
+- [![@MichelAcre](https://img.shields.io/badge/MichelAcre-ff7600?style=for-the-badge&logo=github)](https://github.com/MichelAcre)
 
-- [@PedrUrchella13](https://github.com/PedrUrchella13)
+- [![@PedrUrchella13](https://img.shields.io/badge/PedrUrchella13-6300ec?style=for-the-badge&logo=github)](https://github.com/PedrUrchella13)
 
-- [@biel-365](https://github.com/biel-365)
+- [![@biel-365](https://img.shields.io/badge/biel365-0c23a3?style=for-the-badge&logo=github)](https://github.com/biel-365)
 
 **Orientadores:**
 
@@ -78,8 +76,6 @@ Além da comparação de preços, o DealForge oferece funcionalidades de compra 
 
 ---
 **💪 Você pode ver todo o processo desafiador que nossa equipe passou para desenvolver as funcionalidades do site aqui** ⇨ [Clickup](https://app.clickup.com/9013984720/v/l/6-901326373316-1)
-
-![ClickUp](./img/02ZXQZp6gXHTbVLJm5jLX0g-1.webp)
 
 ---
 
