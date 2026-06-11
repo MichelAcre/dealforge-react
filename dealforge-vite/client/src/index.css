@@ -156,7 +156,7 @@ body {
   font-family: var(--df-font-display);
   font-weight: 900;
   font-size: 1.4rem;
-  color: white;
+  color: var(--df-text-primary);
   letter-spacing: -0.5px;
   margin-bottom: 1rem;
 }

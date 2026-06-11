@@ -46,7 +46,7 @@
   font-family: var(--df-font-display);
   font-weight: 900;
   font-size: 1.15rem;
-  color: #fff;
+  color: var(--df-text-primary);
   letter-spacing: -0.5px;
   line-height: 1;
 }

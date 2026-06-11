@@ -151,7 +151,7 @@
   font-family: var(--df-font-body);
   font-weight: 700;
   font-size: 0.75rem;
-  color: var(--df-text-secondary);
+  color: #bbb;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
