@@ -98,6 +98,7 @@ export default function App() {
       <Navbar onMenuToggle={() => {}} onProfileClick={() => setCurrentScreen('panel')} />
       <HomePage />
       <BottomNav user={user} />
+      <Teste />
     </div>
   );
 }

@@ -47,7 +47,36 @@ export default function LoginPage({ onClose }) {
     await new Promise((r) => setTimeout(r, 800));
     login(role, finalUsername, finalEmail);
     setLoading(false);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
     onClose?.();
+  };
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+
+    if (password !== confirmPassword) {
+      alert("As senhas não coincidem");
+      return;
+    }
+
+    setLoading(true);
+
+    const { error } = await signUp(email, password, name);
+
+    setLoading(false);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    alert("Conta criada com sucesso!");
+    setMode("login");
   };
 
   return (
