@@ -10,7 +10,6 @@ import "./index.css";
 import { Provider } from "./components/ui/provider";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     {/* <BrowserRouter> */}
     {/* <BrowserRouter> */}
@@ -27,4 +26,4 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     </AuthProvider>
     {/* </BrowserRouter> */}
   </React.StrictMode>,
-));
+);
