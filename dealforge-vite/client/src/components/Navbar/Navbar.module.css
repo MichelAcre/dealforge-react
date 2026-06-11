@@ -327,3 +327,342 @@
     height: 40px;
   }
 }
+.navbar {
+  height: 90px;
+  max-height: 100%;
+
+  width: 1600px;
+  max-width: 100%;
+
+  padding: 1rem 2rem;
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--df-border);
+  box-shadow: var(--df-shadow);
+  border-radius: 0 0 24px 24px;
+
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.leftGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.profileWrap {
+  position: relative;
+}
+
+.avatarButton {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: var(--df-orange);
+  color: #fff;
+  font-family: var(--df-font-display);
+  font-weight: 900;
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.profileMenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: auto;
+  min-width: 220px;
+  max-width: calc(100vw - 28px);
+  background: var(--df-bg-card);
+  border: 1px solid var(--df-border);
+  border-radius: var(--df-radius-sm);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  z-index: 999;
+}
+
+.profileHeader {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--df-border);
+}
+
+.profileName {
+  font-family: var(--df-font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+}
+
+.profileEmail {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--df-text-muted);
+}
+
+.profileBadgeRow {
+  margin-top: 6px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: var(--df-font-display);
+  letter-spacing: 0.5px;
+}
+
+.badgeAdmin {
+  background: rgba(255, 76, 0, 0.2);
+  color: var(--df-orange);
+  border: 1px solid rgba(255, 76, 0, 0.4);
+}
+
+.badgePartner {
+  background: rgba(124, 14, 54, 0.3);
+  color: #ff6b9d;
+  border: 1px solid rgba(124, 14, 54, 0.5);
+}
+
+.badgeUser {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--df-text-secondary);
+  border: 1px solid var(--df-border);
+}
+
+.profileList {
+  padding: 0.5rem 0;
+}
+
+.profileItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1rem;
+  color: var(--df-text-secondary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.profileItem:hover {
+  background: var(--df-surface);
+  color: #fff;
+}
+
+.profileDivider {
+  margin: 0.25rem 0;
+  border: none;
+  border-top: 1px solid var(--df-border);
+}
+
+.logoutItem {
+  color: var(--df-orange);
+}
+
+.midGroup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brandText {
+  font-family: var(--df-font-main);
+  font-weight: 900;
+  font-size: 1.2rem;
+  color: #fff;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.brandAccent {
+  color: var(--df-orange);
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.iconButton {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 10px;
+  background: var(--df-wine);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  position: relative;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+  font-size: 1.1rem;
+}
+
+.iconButton:hover {
+  transform: translateY(-1px);
+  background: var(--df-orange);
+}
+
+.notificationDot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--df-orange);
+  display: block;
+}
+
+.wishlistCount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  height: 18px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--df-orange);
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.loginButton {
+  height: 42px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--df-orange);
+  color: #fff;
+  font-family: var(--df-font-display);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.loginButton:hover {
+  transform: translateY(-1px);
+  background: var(--df-orange-light);
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .profileMenu {
+    position: fixed;
+    top: 98px;
+    left: 14px;
+    right: 14px;
+    width: auto;
+    min-width: 0;
+    max-width: calc(100vw - 28px);
+  }
+
+  .menuButton {
+    display: inline-flex;
+  }
+
+  .searchArea {
+    display: none;
+  }
+
+  .brandText {
+    font-size: 1rem;
+  }
+
+  .brandMark {
+    width: 54px;
+    height: 54px;
+    font-size: 1rem;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .iconButton,
+  .avatarButton {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* .searchArea {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.searchBox {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+.searchInput {
+  width: 100%;
+  height: 42px;
+  border: none;
+  outline: none;
+  border-radius: 999px;
+  background: rgba(217, 217, 217, 0.96);
+  color: #2f2f2f;
+  padding: 0 44px 0 18px;
+  font-family: var(--df-font-body);
+  font-size: 0.95rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
+}
+
+.searchInput::placeholder {
+  color: #555;
+}
+
+.searchInput:focus {
+  background: #fff;
+}
+
+.searchIcon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--df-wine);
+  font-size: 1rem;
+  pointer-events: none;
+} */
