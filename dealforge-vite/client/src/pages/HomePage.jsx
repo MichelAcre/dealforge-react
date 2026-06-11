@@ -1,11 +1,12 @@
-import { useState, useEffect } from 'react';
-import { api } from '../services/api';
-import { mockPromoCodes } from '../data/mockData';
-import GameCard from '../components/GameCard';
-import GameDetailModal from '../components/GameDetailModal';
+import { useState, useEffect, useRef } from "react";
+import { api } from "../services/api";
+import { mockPromoCodes, platformIcons } from "../data/mockData";
+import GameCard from "../components/GameCard/GameCard";
+import GameDetailModal from "../components/GameDetailModal/GameDetailModal";
+import PromoCard from "../components/PromoCard/PromoCard";
 import { io } from "socket.io-client";
-import { useAuth } from '../context/AuthContext';
-import Chat from '../components/Chat/Chat';
+import { useAuth } from "../context/AuthContext";
+import Chat from "../components/Chat/Chat";
 
 const PLATFORMS = ["Todos", "steam", "xbox", "playstation", "nintendo", "gog"];
 const GENRES = [
@@ -60,25 +61,25 @@ export default function HomePage() {
   const { user } = useAuth();
   const [roomId, setRoomId] = useState(null);
 
-useEffect(() => {
-  socketRef.current = io("http://192.168.1.171:3001/");
+  useEffect(() => {
+    socketRef.current = io("http://192.168.1.171:3001/");
 
-  if (user) {
-    socketRef.current.emit('set_username', user.name || 'Anônimo');
-  }
-
-  socketRef.current.on('connect', () => {
-    const id = `private-${socketRef.current.id}`;
-    setRoomId(id);
-  });
-
-  return () => {
-    if (socketRef.current) {
-      socketRef.current.off('connect');
-      socketRef.current.disconnect();
+    if (user) {
+      socketRef.current.emit("set_username", user.name || "Anônimo");
     }
-  };
-}, [user]);
+
+    socketRef.current.on("connect", () => {
+      const id = `private-${socketRef.current.id}`;
+      setRoomId(id);
+    });
+
+    return () => {
+      if (socketRef.current) {
+        socketRef.current.off("connect");
+        socketRef.current.disconnect();
+      }
+    };
+  }, [user]);
 
   const copyCode = (code) => {
     navigator.clipboard.writeText(code).catch(() => {});
@@ -175,21 +176,18 @@ useEffect(() => {
               🏷️ Códigos <span>Exclusivos</span>
             </div>
             <div className="row g-3">
+              {socketRef.current && (
+                <div className="col-12">
+                  <Chat socket={socketRef.current} roomId={roomId} />
+                </div>
+              )}
               {activePromos.map((promo) => (
-{socketRef.current && (
-  <div className="col-12">
-    <Chat socket={socketRef.current} roomId={roomId} />
-  </div>
-)}
-              {activePromos.map(promo => (
                 <div className="col-md-4" key={promo.id}>
-                  <div className="col-md-12" key={promo.id}>
-                    <PromoCard
-                      promo={promo}
-                      copiedCode={copiedCode === promo.code}
-                      onCopy={copyCode}
-                    />
-                  </div>
+                  <PromoCard
+                    promo={promo}
+                    copiedCode={copiedCode === promo.code}
+                    onCopy={copyCode}
+                  />
                 </div>
               ))}
             </div>
@@ -378,4 +376,3 @@ useEffect(() => {
     </div>
   );
 }
-

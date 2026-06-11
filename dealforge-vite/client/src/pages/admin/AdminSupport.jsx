@@ -1,18 +1,18 @@
-import { useState, useEffect, useRef } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import Chat from '../../components/Chat/Chat';
-import io from 'socket.io-client';
+import { useState, useEffect, useRef } from "react";
+import { useAuth } from "../../context/AuthContext";
+import Chat from "../../components/Chat/Chat";
+import io from "socket.io-client";
 
 export default function AdminUsers() {
   const { user } = useAuth();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [messages, setMessages] = useState([]);
   const [selectedRoomId, setSelectedRoomId] = useState(null);
-  const [selectedAuthor, setSelectedAuthor] = useState('');
+  const [selectedAuthor, setSelectedAuthor] = useState("");
   const socketRef = useRef(null);
 
   useEffect(() => {
-    socketRef.current = io('http://192.168.1.171:3001/');
+    socketRef.current = io("http://192.168.1.171:3001/");
 
     const handleAdminMessage = (data) => {
       const message = {
@@ -22,18 +22,18 @@ export default function AdminUsers() {
       setMessages((current) => [...current, message]);
     };
 
-    socketRef.current.on('connect', () => {
-      socketRef.current.emit('set_username', 'Suporte');
+    socketRef.current.on("connect", () => {
+      socketRef.current.emit("set_username", "Suporte");
     });
 
-    socketRef.current.on('admin_room_message', handleAdminMessage);
-    socketRef.current.on('receive_message', handleAdminMessage);
+    socketRef.current.on("admin_room_message", handleAdminMessage);
+    socketRef.current.on("receive_message", handleAdminMessage);
 
     return () => {
       if (socketRef.current) {
-        socketRef.current.off('connect');
-        socketRef.current.off('admin_room_message', handleAdminMessage);
-        socketRef.current.off('receive_message', handleAdminMessage);
+        socketRef.current.off("connect");
+        socketRef.current.off("admin_room_message", handleAdminMessage);
+        socketRef.current.off("receive_message", handleAdminMessage);
         socketRef.current.disconnect();
       }
     };
@@ -42,23 +42,33 @@ export default function AdminUsers() {
   const filteredMessages = messages.filter((message) => {
     const query = search.toLowerCase();
     return (
-      message.author !== 'Suporte' &&
+      message.author !== "Suporte" &&
       (message.author?.toLowerCase().includes(query) ||
-      message.text?.toLowerCase().includes(query))
+        message.text?.toLowerCase().includes(query))
     );
   });
 
   const handleSelectRoom = (message) => {
     setSelectedRoomId(message.roomId);
-    setSelectedAuthor(message.author || 'Anônimo');
+    setSelectedAuthor(message.author || "Anônimo");
   };
 
   return (
     <div>
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h1 className="df-title" style={{ fontSize: '1.6rem', margin: 0 }}>Suporte</h1>
-          <p style={{ color: 'var(--df-text-muted)', fontSize: '0.85rem', margin: 0 }}>Responda as dúvidas e resolva o problema dos usuários.</p>
+          <h1 className="df-title" style={{ fontSize: "1.6rem", margin: 0 }}>
+            Suporte
+          </h1>
+          <p
+            style={{
+              color: "var(--df-text-muted)",
+              fontSize: "0.85rem",
+              margin: 0,
+            }}
+          >
+            Responda as dúvidas e resolva o problema dos usuários.
+          </p>
         </div>
       </div>
 
@@ -68,8 +78,9 @@ export default function AdminUsers() {
         </div>
       )}
       {selectedRoomId && (
-        <div style={{ marginBottom: '1rem', fontSize: '0.95rem' }}>
-          Conversa privada com <strong>{selectedAuthor}</strong> (room <code>{selectedRoomId}</code>)
+        <div style={{ marginBottom: "1rem", fontSize: "0.95rem" }}>
+          Conversa privada com <strong>{selectedAuthor}</strong> (room{" "}
+          <code>{selectedRoomId}</code>)
         </div>
       )}
 
@@ -80,11 +91,16 @@ export default function AdminUsers() {
             placeholder="Buscar mensagem..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{ paddingLeft: '2.25rem' }}
+            style={{ paddingLeft: "2.25rem" }}
           />
           <i
             className="bi bi-search position-absolute"
-            style={{ left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--df-text-muted)' }}
+            style={{
+              left: "0.75rem",
+              top: "50%",
+              transform: "translateY(-50%)",
+              color: "var(--df-text-muted)",
+            }}
           />
         </div>
       </div>
@@ -100,28 +116,38 @@ export default function AdminUsers() {
           </thead>
           <tbody>
             {filteredMessages.map((message, index) => (
-              <tr key={index} onClick={() => handleSelectRoom(message)} style={{ cursor: 'pointer' }}>
+              <tr
+                key={index}
+                onClick={() => handleSelectRoom(message)}
+                style={{ cursor: "pointer" }}
+              >
                 <td>
                   <div className="d-flex align-items-center gap-2">
                     <div
                       style={{
                         width: 32,
                         height: 32,
-                        borderRadius: '50%',
-                        background: 'var(--df-wine)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontFamily: 'var(--df-font-display)',
+                        borderRadius: "50%",
+                        background: "var(--df-wine)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontFamily: "var(--df-font-display)",
                         fontWeight: 900,
-                        fontSize: '0.7rem',
-                        color: 'white',
+                        fontSize: "0.7rem",
+                        color: "white",
                         flexShrink: 0,
                       }}
                     >
-                      {message.author?.split(' ').map((n) => n[0]).join('').slice(0, 2) || '??'}
+                      {message.author
+                        ?.split(" ")
+                        .map((n) => n[0])
+                        .join("")
+                        .slice(0, 2) || "??"}
                     </div>
-                    <span style={{ fontWeight: 600 }}>{message.author || 'Anônimo'}</span>
+                    <span style={{ fontWeight: 600 }}>
+                      {message.author || "Anônimo"}
+                    </span>
                   </div>
                 </td>
                 <td>{message.text}</td>
@@ -131,7 +157,10 @@ export default function AdminUsers() {
           </tbody>
         </table>
         {filteredMessages.length === 0 && (
-          <div className="text-center py-4" style={{ color: 'var(--df-text-muted)' }}>
+          <div
+            className="text-center py-4"
+            style={{ color: "var(--df-text-muted)" }}
+          >
             Nenhuma mensagem encontrada.
           </div>
         )}
