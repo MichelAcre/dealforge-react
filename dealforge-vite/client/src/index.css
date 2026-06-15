@@ -26,6 +26,7 @@
   --df-surface-hover: rgba(0, 0, 0, 0.12);
   --df-border: rgba(0, 0, 0, 0.1);
 }
+}
 
 :root {
   --df-text-muted: #888888;
@@ -511,6 +512,8 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+}
+
 .df-login-page::before {
   content: "";
   position: absolute;
@@ -524,9 +527,6 @@ select.df-form-control option { background: #2a2a2a; color: white; }
     transparent 70%
   );
   border-radius: 50%;
-}
-
-.login-input {
 }
 
 .btnlogin {
@@ -548,13 +548,15 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   font-size: 10px;
 }
 
-.contactlogin span { /* Não precisa de ":" porque não é uma condição como hover, é uma tag */
+.contactlogin span {
   color: #7C0E36
 }
 
 .stafffooter {
   color: #FF4C00;
   font-family: 'Unown', sans-serif;
+}
+
 .df-login-page::after {
   content: "";
   position: absolute;
@@ -578,9 +580,6 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   z-index: 1;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
-
-
-
 
 .df-or-divider {
   display: flex;
@@ -953,19 +952,6 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   padding: 10px;
   align-self: flex-start;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 @font-face {
   font-family: 'Kelvinized';
