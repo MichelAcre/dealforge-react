@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { api } from "../services/api";
-import { mockPromoCodes, platformIcons } from "../data/mockData";
 import GameCard from "../components/GameCard/GameCard";
 import GameDetailModal from "../components/GameDetailModal/GameDetailModal";
 import PromoCard from "../components/PromoCard/PromoCard";
@@ -22,6 +21,7 @@ const GENRES = [
 export default function HomePage() {
   const [games, setGames] = useState([]);
   const [featured, setFeatured] = useState([]);
+  const [promos, setPromos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [platform, setPlatform] = useState("Todos");
@@ -31,12 +31,14 @@ export default function HomePage() {
 
   useEffect(() => {
     const load = async () => {
-      const [gamesRes, featuredRes] = await Promise.all([
+      const [gamesRes, featuredRes, promoRes] = await Promise.all([
         api.getGames(),
         api.getFeaturedGames(),
+        api.getPromoCodes(),
       ]);
       setGames(gamesRes.data);
       setFeatured(featuredRes);
+      setPromos(promoRes.filter((promo) => promo.isActive));
       setLoading(false);
     };
     load();
@@ -58,14 +60,18 @@ export default function HomePage() {
   }, [platform, genre]);
 
   const socketRef = useRef(null);
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [roomId, setRoomId] = useState(null);
 
   useEffect(() => {
     socketRef.current = io("http://192.168.1.171:3001/");
 
     if (user) {
-      socketRef.current.emit("set_username", user.name || "Anônimo");
+      const username =
+        [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
+        user.email ||
+        "Anônimo";
+      socketRef.current.emit("set_username", username);
     }
 
     socketRef.current.on("connect", () => {
@@ -87,7 +93,7 @@ export default function HomePage() {
     setTimeout(() => setCopiedCode(""), 2000);
   };
 
-  const activePromos = mockPromoCodes.filter((p) => p.isActive).slice(0, 3);
+  const activePromos = promos.slice(0, 3);
 
   return (
     <div>
@@ -209,12 +215,8 @@ export default function HomePage() {
             </div>
             <div className="df-filter-pill">
               {PLATFORMS.map((p) => {
-                const platformConfig = platformIcons[p];
                 const label =
-                  p === "Todos"
-                    ? p
-                    : platformConfig?.label ||
-                      p.charAt(0).toUpperCase() + p.slice(1);
+                  p === "Todos" ? p : p.charAt(0).toUpperCase() + p.slice(1);
 
                 return (
                   <button
@@ -222,12 +224,6 @@ export default function HomePage() {
                     className={`df-pill ${platform === p ? "active" : ""}`}
                     onClick={() => setPlatform(p)}
                   >
-                    {platformConfig && (
-                      <i
-                        className={`bi ${platformConfig.icon}`}
-                        style={{ color: platformConfig.color, marginRight: 6 }}
-                      />
-                    )}
                     {label}
                   </button>
                 );
