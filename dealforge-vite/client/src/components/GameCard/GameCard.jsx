@@ -15,7 +15,7 @@ export default function GameCard({
   const [flipped, setFlipped] = useState(startFlipped);
 
   const platforms = Array.isArray(game.offers) ? game.offers : [];
-  const bestPrice = game.bestPrice || {};
+  const bestPrice = game.best_price || {};
 
   const stopProp = (e) => e.stopPropagation();
 

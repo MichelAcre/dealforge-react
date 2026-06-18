@@ -23,7 +23,7 @@ export default function ModalGame({
       <div className={styles.header}>
         <img
           src={game.coverImage || game.cover_image_url}
-          alt={game.title || game.name}
+          alt={game.title || game.title}
           className={styles.cover}
         />
         <div className={styles.headerOverlay} />
@@ -58,7 +58,7 @@ export default function ModalGame({
       <div className={styles.content}>
         <div className={styles.titleRow}>
           <div className={styles.titleBlock}>
-            <h2 className={styles.title}>{game.title || game.name}</h2>
+            <h2 className={styles.title}>{game.title || game.title}</h2>
             <div className={styles.developer}>{game.developer}</div>
 
             <div className={styles.ratingRow}>
