@@ -4,6 +4,7 @@ import { api } from '../../services/api';
 export default function AdminGames() {
   const [games, setGames] = useState([]);
   const [search, setSearch] = useState('');
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     api.getGames().then(r => setGames(r.data));
@@ -21,7 +22,7 @@ export default function AdminGames() {
           <h1 className="df-title" style={{ fontSize: '1.6rem', margin: 0 }}>Jogos</h1>
           <p style={{ color: 'var(--df-text-muted)', fontSize: '0.85rem', margin: 0 }}>{games.length} jogos cadastrados</p>
         </div>
-        <button className="btn-df-primary" style={{ fontSize: '0.85rem' }}>
+        <button className="btn-df-primary" style={{ fontSize: '0.85rem' }} onClick={() => setShowModal(true)}>
           <i className="bi bi-plus-lg" /> Adicionar Jogo
         </button>
       </div>
@@ -89,6 +90,25 @@ export default function AdminGames() {
           </tbody>
         </table>
       </div>
+      {
+  showModal && (
+    <div className="modal-overlay">
+
+      <div className="modal-content">
+
+        <h2>Novo Jogo</h2>
+
+        <button
+          onClick={() => setShowModal(false)}
+        >
+          Fechar
+        </button>
+
+      </div>
+
+    </div>
+  )
+}
     </div>
   );
 }
