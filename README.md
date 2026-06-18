@@ -2,7 +2,7 @@
 
 > Transformando promoções em oportunidades.
 
-![Logo](./img/deal-forgelogo.png)
+![Logo](./deal-forgelogo.png)
 
 ---
 
@@ -63,15 +63,28 @@ Além da comparação de preços, o DealForge oferece funcionalidades de compra 
 
 ## 🧠 Aqui, você pode ver exatamante as branches do GitHub que cada Membro fez!
 
-- [@EnzoNicoletti](https://github.com/MichelAcre/dealforge-react/tree/Enzo)
+- [Branches de EnzoNicoletti](https://github.com/MichelAcre/dealforge-react/tree/Enzo)
 
-- [@MichelAcre](https://github.com/MichelAcre/dealforge-react/tree/Michel)
+- [Branches de MichelAcre](https://github.com/MichelAcre/dealforge-react/tree/Michel)
 
-- [@PedrUrchella13](https://github.com/MichelAcre/dealforge-react/tree/Pedro)
+- [Branches de PedrUrchella13](https://github.com/MichelAcre/dealforge-react/tree/Pedro)
 
-- [@biel-365](https://github.com/MichelAcre/dealforge-react/tree/Biel)
+- [Branches de biel-365](https://github.com/MichelAcre/dealforge-react/tree/Biel)
 
 ---
+
+**🖌️ Sinta-se livre para analisar nossa estrutura! ⇨**
+[Figma](https://www.figma.com/design/DXvxjg4T98sESl2VOVV3xb/DealForge?node-id=120-3&p=f&t=6pm5Y7DjdykN8waR-0)
+
+---
+**💪 Você pode ver todo o processo desafiador que nossa equipe passou para desenvolver as funcionalidades do site aqui** ⇨ [Clickup](https://app.clickup.com/9013984720/v/l/6-901326373316-1)
+
+![ClickUp](./img/02ZXQZp6gXHTbVLJm5jLX0g-1.webp)
+
+---
+
+**📄 Fique a vontade para ver o nosso Levantamento de Requisitos, foi muito importante para montar este projeto!** ⇨ [Levantamento De Requisitos.pdf](https://github.com/user-attachments/files/28840831/Modelo_Levantamento_Requisitos_I1DS_2026.pdf.pdf)
+
 
 ## 🎨 Identidade Visual
 
