@@ -4,7 +4,8 @@ import ReactDOM from "react-dom/client";
 import { AuthProvider } from "./context/AuthContext";
 import { WishlistProvider } from "./context/WishlistContext";
 import { CartProvider } from "./context/CartContext";
-import { ThemeProvider } from "./context/ThemeContext"
+import { ThemeProvider } from "./context/ThemeContext";
+import { NotificationProvider } from "./context/NotificationContext"
 import App from "./App";
 import "./index.css";
 import { Provider } from "./components/ui/provider";
@@ -16,9 +17,11 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <WishlistProvider>
         <CartProvider>
           <ThemeProvider>
-            <Provider>
-              <App />
-            </Provider>
+            <NotificationProvider>
+              <Provider>
+                <App />
+              </Provider>
+            </NotificationProvider>
           </ThemeProvider>
         </CartProvider>
       </WishlistProvider>

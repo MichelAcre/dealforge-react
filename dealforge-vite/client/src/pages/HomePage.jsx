@@ -4,6 +4,7 @@ import { mockPromoCodes, platformIcons } from "../data/mockData";
 import GameCard from "../components/GameCard/GameCard";
 import GameDetailModal from "../components/GameDetailModal/GameDetailModal";
 import PromoCard from "../components/PromoCard/PromoCard";
+import { useNotification } from  "../../context/NotificationContext.jsx";
 
 const PLATFORMS = ["Todos", "steam", "xbox", "playstation", "nintendo", "gog"];
 const GENRES = [
@@ -25,6 +26,7 @@ export default function HomePage() {
   const [genre, setGenre] = useState("Todos");
   const [selectedGame, setSelectedGame] = useState(null);
   const [copiedCode, setCopiedCode] = useState("");
+  const { showNotification } = useNotification();
 
   useEffect(() => {
     const load = async () => {

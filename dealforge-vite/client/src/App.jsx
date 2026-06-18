@@ -11,6 +11,7 @@ import AdminPartners from './pages/admin/AdminPartners';
 import AdminGames from './pages/admin/AdminGames';
 import AdminReports from './pages/admin/AdminReports';
 import PartnerDashboard from './pages/partner/PartnerDashboard';
+import Notification from "./components/Notification/Notification";
 
 function BottomNav({ user }) {
   return (
@@ -73,18 +74,29 @@ export default function App() {
   const [showLogin, setShowLogin] = useState(false);
 
   if (!user) {
-    return <LoginPage onClose={() => setShowLogin(false)} />;
+    return (
+      <>
+        <Notification />
+        <LoginPage onClose={() => setShowLogin(false)} />
+      </>
+    );
   }
 
-  if (user.role === 'admin' || user.role === 'partner') {
-    return <AdminPanel user={user} />;
+  if (user.role === "admin" || user.role === "partner") {
+    return (
+      <>
+        <Notification />
+        <AdminPanel user={user} />
+      </>
+    );
   }
 
   return (
-    <div>
+    <>
+      <Notification />
       <Navbar onMenuToggle={() => {}} />
       <HomePage />
       <BottomNav user={user} />
-    </div>
+    </>
   );
 }
