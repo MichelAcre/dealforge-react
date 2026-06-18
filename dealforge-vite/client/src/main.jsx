@@ -13,6 +13,7 @@ import { Provider } from "./components/ui/provider";
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     {/* <BrowserRouter> */}
+    {/* <BrowserRouter> */}
     <AuthProvider>
       <WishlistProvider>
         <CartProvider>

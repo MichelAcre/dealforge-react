@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { platformIcons } from "../../data/mockData";
 import style from "./GameCard.module.css";
 import flipBg from "../../assets/GameCard-BG.png"; // ajuste o caminho se necessário
 import { useWishlist } from "../../context/WishlistContext";
@@ -11,11 +10,11 @@ export default function GameCard({
   flipEnabled = true,
 }) {
   const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
-  const isWishlisted = wishlist.some((item) => item.id === game.id);
+  const isWishlisted = wishlist.some((item) => item.game?.id === game.id);
 
   const [flipped, setFlipped] = useState(startFlipped);
 
-  const platforms = Object.keys(game.platforms || {});
+  const platforms = Array.isArray(game.offers) ? game.offers : [];
   const bestPrice = game.bestPrice || {};
 
   const stopProp = (e) => e.stopPropagation();
@@ -90,9 +89,9 @@ export default function GameCard({
 
             <div className={style.priceRight}>
               <div className={style.pricePlatform}>{bestPrice?.platform}</div>
-              {platforms.slice(0, 3).map((p) => (
-                <div key={p} className={style.platformText}>
-                  {platformIcons[p]?.label || p}
+              {platforms.slice(0, 3).map((offer) => (
+                <div key={offer.id} className={style.platformText}>
+                  {offer.store?.name || offer.platform || "Oferta"}
                 </div>
               ))}
             </div>

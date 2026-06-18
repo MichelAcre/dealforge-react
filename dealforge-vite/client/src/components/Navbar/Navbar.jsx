@@ -3,16 +3,22 @@ import { useAuth } from "../../context/AuthContext";
 import style from "./Navbar.module.css";
 import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
-import { useTheme } from "../../context/ThemeContext"
+import { useTheme } from "../../context/ThemeContext";
 
 export default function Navbar({ onMenuToggle }) {
-  const { user, logout } = useAuth();
+  const { user, profile, role, logout } = useAuth();
   const [showProfile, setShowProfile] = useState(false);
   const { wishlist } = useWishlist();
   const { cart } = useCart();
   const gamesWishlisted = wishlist.length;
   const gamesCarted = cart.reduce((acc, item) => acc + item.quantity, 0);
   const { theme, toggleTheme } = useTheme();
+  const displayName =
+    [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
+    user?.email ||
+    "Usuário";
+  const displayAvatar =
+    profile?.profile_image_url || displayName.slice(0, 1).toUpperCase();
 
   return (
     <nav className={style.navbar}>
@@ -90,22 +96,28 @@ export default function Navbar({ onMenuToggle }) {
                 aria-haspopup="menu"
                 aria-expanded={showProfile}
               >
-                {user.avatar}
+                {displayAvatar}
               </button>
 
               {showProfile && (
                 <div className={style.profileMenu}>
                   <div className={style.profileHeader}>
-                    <div className={style.profileName}>{user.name}</div>
+                    <div className={style.profileName}>{displayName}</div>
                     <div className={style.profileEmail}>{user.email}</div>
 
                     <div className={style.profileBadgeRow}>
                       <span
-                        className={`${style.badge} ${style[`badge${user.role[0].toUpperCase()}${user.role.slice(1)}`]}`}
+                        className={`${style.badge} ${
+                          style[
+                            `badge${String(role || "")
+                              .charAt(0)
+                              .toUpperCase()}${String(role || "").slice(1)}`
+                          ]
+                        }`}
                       >
-                        {user.role === "admin"
+                        {role === "admin"
                           ? "Admin"
-                          : user.role === "partner"
+                          : role === "partner"
                             ? "Parceiro"
                             : "Usuário"}
                       </span>
@@ -119,7 +131,7 @@ export default function Navbar({ onMenuToggle }) {
 
                     <a href="#" className={style.profileItem}>
                       <i className="bi bi-coin" />{" "}
-                      {user.points?.toLocaleString()} pontos
+                      {profile?.points?.toLocaleString?.() ?? "-"} pontos
                     </a>
 
                     <a href="#" className={style.profileItem}>
