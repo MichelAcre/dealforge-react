@@ -1,4 +1,3 @@
-import { platformIcons } from "../../data/mockData";
 import {
   Button,
   Group,
@@ -22,6 +21,14 @@ export default function ModalInfo({
   dragStyle,
 }) {
   const { cart, addToCart, increaseQuantity, decreaseQuantity } = useCart();
+  const bestOffer = sortedPlatforms[0]?.[1];
+  const bestStoreName =
+    bestPlatformInfo?.label ||
+    bestOffer?.store?.name ||
+    game.bestPrice?.platform ||
+    "Oferta";
+  const cartItem = cart.find((item) => item.game?.id === game.id);
+
   return (
     <div
       className={styles.modalInfo}
@@ -36,31 +43,36 @@ export default function ModalInfo({
 
         <div className={styles.priceRow}>
           <div className={styles.priceValue}>
-            {game.bestPrice?.discount > 0 && (
+            {bestOffer?.discount > 0 && (
               <div className={styles.discountPercentage}>
-                -{game.bestPrice.discount}%
+                -{bestOffer.discount}%
               </div>
             )}
-            <div>R$ {game.bestPrice?.value?.toFixed(2)}</div>
+            <div>
+              R${" "}
+              {bestOffer?.price?.toFixed(2) ||
+                game.bestPrice?.value?.toFixed?.(2) ||
+                "-"}
+            </div>
           </div>
 
           <div className={styles.priceMeta}>
-            <div className={styles.pricePlatform}>
-              {game.bestPrice?.platform}
-            </div>
+            <div className={styles.pricePlatform}>{bestStoreName}</div>
 
-            {game.bestPrice?.discount > 0 && (
+            {bestOffer?.discount > 0 && (
               <div className={styles.priceOriginal}>
-                R${" "}
-                {game.platforms?.[bestPlatformKey]?.originalPrice?.toFixed(2)}
+                R$ {bestOffer.originalPrice?.toFixed?.(2) || "-"}
               </div>
             )}
           </div>
         </div>
 
-        <a className={styles.platformButton} href="#">
+        <a
+          className={styles.platformButton}
+          href={bestOffer?.url || bestOffer?.affiliateUrl || "#"}
+        >
           <i className={`bi ${bestPlatformInfo?.icon || "bi-controller"}`} />{" "}
-          Disponível via {game.bestPrice?.platform}{" "}
+          Disponível via {bestStoreName}
           <i className="bi bi-box-arrow-up-right" />
         </a>
       </div>
@@ -68,42 +80,39 @@ export default function ModalInfo({
       <div className={styles.platformComparison}>
         {sortedPlatforms
           .slice(1, showAllPlatforms ? sortedPlatforms.length : 1)
-          .map(([key, val]) => {
-            const pInfo = platformIcons[key] || {
-              icon: "bi-controller",
-              label: key,
-            };
-
-            return (
-              <div key={key}>
-                <div className={styles.priceRowOthers}>
-                  <div className={styles.priceValueOthers}>
-                    {val.discount > 0 && (
-                      <div className={styles.discountPercentageOthers}>
-                        -{val.discount}%
-                      </div>
-                    )}
-                    R$ {val.price.toFixed(2)}
-                  </div>
-
-                  <div className={styles.priceOriginal}>
-                    R$ {val.originalPrice.toFixed(2)}
-                  </div>
+          .map(([key, value]) => (
+            <div key={key}>
+              <div className={styles.priceRowOthers}>
+                <div className={styles.priceValueOthers}>
+                  {value.discount > 0 && (
+                    <div className={styles.discountPercentageOthers}>
+                      -{value.discount}%
+                    </div>
+                  )}
+                  R$ {value.price.toFixed(2)}
                 </div>
 
-                <a className={styles.platformButton} href="#">
-                  <i className={`bi ${pInfo.icon}`} /> Disponível via{" "}
-                  {pInfo.label} <i className="bi bi-box-arrow-up-right" />
-                </a>
+                <div className={styles.priceOriginal}>
+                  R$ {value.originalPrice.toFixed(2)}
+                </div>
               </div>
-            );
-          })}
+
+              <a
+                className={styles.platformButton}
+                href={value.url || value.affiliateUrl || "#"}
+              >
+                <i className="bi bi-controller" /> Disponível via{" "}
+                {value.store?.name || key}
+                <i className="bi bi-box-arrow-up-right" />
+              </a>
+            </div>
+          ))}
 
         {sortedPlatforms.length > 1 && (
           <div className={styles.moreBtn}>
             <Button
-            borderRadius="15px"
-              _hover={{ bg: "#4e0012", border: "1px solid #fff"}}
+              borderRadius="15px"
+              _hover={{ bg: "#4e0012", border: "1px solid #fff" }}
               alignItems="center"
               variant="ghost"
               p="5px"
@@ -124,7 +133,7 @@ export default function ModalInfo({
       </div>
 
       <div className={styles.systemReqs}>
-        <h1>Requisitos Mínimos</h1>
+        <h1>Requisitos {game.sysReqs?.requirementType || "Mínimos"}</h1>
 
         <div className={styles.pcReqs}>
           {game.sysReqs?.os}
@@ -162,6 +171,7 @@ export default function ModalInfo({
               color="white"
               fontWeight="800"
               p={{ base: "30px 40px", md: "30px 50px" }}
+              onClick={() => addToCart({ game })}
             >
               Comprar
             </Button>
@@ -183,20 +193,13 @@ export default function ModalInfo({
           </Group>
           <Menu.Positioner>
             <Menu.Content bg="#300006" borderRadius="15px" p="6px" gap="5">
-              {sortedPlatforms.map(([key, val], index) => {
-                const pInfo = platformIcons[key] || {
-                  icon: "bi-controller",
-                  label: key,
-                };
+              {sortedPlatforms.map(([key, value], index) => {
                 const isBestDeal = index === 0;
-                const isCarted = cart.some(
-                  (item) => item.game.id === game.id && item.platform === key,
-                );
-                const cartItem = cart.find(
-                  (item) => item.game.id === game.id && item.platform === key,
-                );
+                const isCarted = Boolean(cartItem);
+
                 return (
                   <Flex
+                    key={key}
                     bg={isBestDeal ? "#D20751" : "transparent"}
                     border={isBestDeal ? "2px solid gold" : "2px solid silver"}
                     borderRadius="20px"
@@ -208,15 +211,14 @@ export default function ModalInfo({
                     justifyContent="space-between"
                   >
                     <div className="d-flex gap-2 align-items-center">
-                      <i className={`bi ${pInfo.icon} fs-4 ms-1`} />
+                      <i className="bi bi-controller fs-4 ms-1" />
                       {isBestDeal && (
                         <span className={styles.bestOffer}>
                           🔥 Melhor Oferta
                         </span>
                       )}
-                      {pInfo.label}
-                      {" R$ "}
-                      {val.price.toFixed(2)}
+                      {value.store?.name || key} {" R$ "}
+                      {value.price.toFixed(2)}
                     </div>
                     {isCarted ? (
                       <ButtonGroup
@@ -232,14 +234,9 @@ export default function ModalInfo({
                             bg: "#76001c",
                             borderEnd: "1px solid #fff",
                           }}
-                          onClick={() =>
-                            increaseQuantity({
-                              game,
-                              platform: key,
-                            })
-                          }
+                          onClick={() => decreaseQuantity({ game })}
                         >
-                          <i className="bi bi-plus" />
+                          <i className="bi bi-dash" />
                         </Button>
                         <span>{cartItem.quantity}</span>
                         <Button
@@ -249,33 +246,20 @@ export default function ModalInfo({
                             bg: "#76001c",
                             borderStart: "1px solid #fff",
                           }}
-                          onClick={() =>
-                            decreaseQuantity({
-                              game,
-                              platform: key,
-                            })
-                          }
+                          onClick={() => increaseQuantity({ game })}
                         >
-                          <i class="bi bi-dash" />
+                          <i className="bi bi-plus" />
                         </Button>
                       </ButtonGroup>
                     ) : (
                       <Button
-                      borderRadius="15px"
-                        _hover={{
-                          bg: "#76001c",
-                          border: "1px solid #fff",
-                        }}
+                        borderRadius="15px"
+                        _hover={{ bg: "#76001c", border: "1px solid #fff" }}
                         size="sm"
                         bg="transparent"
                         color="#fff"
                         px="1"
-                        onClick={() =>
-                          addToCart({
-                            game,
-                            platform: key,
-                          })
-                        }
+                        onClick={() => addToCart({ game })}
                       >
                         <i className="bi bi-plus text-center lh-sm">Carrinho</i>
                       </Button>
