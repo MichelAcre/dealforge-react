@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "RHZPLJZtTIM=",
+  "dgSpecHash": "Va7/VCJRa44=",
   "success": true,
-  "projectFilePath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+  "projectFilePath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\DS2\\.nuget\\packages\\azure.core\\1.47.1\\azure.core.1.47.1.nupkg.sha512",
     "C:\\Users\\DS2\\.nuget\\packages\\azure.identity\\1.14.2\\azure.identity.1.14.2.nupkg.sha512",
@@ -139,9 +139,9 @@
       "code": "NU1901",
       "level": "Warning",
       "message": "O pacote 'NuGet.Packaging' 6.12.1 tem uma baixa vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg",
-      "projectPath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+      "projectPath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
       "warningLevel": 1,
-      "filePath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+      "filePath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
       "libraryId": "NuGet.Packaging",
       "targetGraphs": [
         "net10.0"
@@ -151,9 +151,9 @@
       "code": "NU1901",
       "level": "Warning",
       "message": "O pacote 'NuGet.Protocol' 6.12.1 tem uma baixa vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg",
-      "projectPath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+      "projectPath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
       "warningLevel": 1,
-      "filePath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+      "filePath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
       "libraryId": "NuGet.Protocol",
       "targetGraphs": [
         "net10.0"
