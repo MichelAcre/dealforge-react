@@ -43,6 +43,10 @@ const UserProfile = () => {
         <h2>Jogos Favoritos</h2>
         <div className="favorite-games">
         <CardUser />
+        <CardUser />
+        <CardUser />
+        <CardUser />
+
         </div>
       </div>
     </>
