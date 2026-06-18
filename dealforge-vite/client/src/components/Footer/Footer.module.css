@@ -3,7 +3,6 @@
   overflow: hidden;
 
   color: white;
-  font-family: "Mario", sans-serif;
 
   border-top: 4px solid #ff6a00;
 
@@ -20,6 +19,8 @@
       #4d2a22 50%,
       #2b1513 100%
     );
+
+  font-family: inherit;
 }
 
 /* ========================= */
@@ -66,6 +67,8 @@
   color: white;
 
   margin-bottom: 10px;
+
+  font-family: "Mario";
 }
 
 .column h2::after {
@@ -186,6 +189,10 @@
 
 .bottomBar span {
   font-size: 1.25rem;
+
+  font-family: "Unown";
+
+  letter-spacing: 3px;
 
   padding: 0 40px;
 
