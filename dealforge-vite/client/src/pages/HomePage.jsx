@@ -3,7 +3,10 @@ import { api } from "../services/api";
 import GameCard from "../components/GameCard/GameCard";
 import GameDetailModal from "../components/GameDetailModal/GameDetailModal";
 import PromoCard from "../components/PromoCard/PromoCard";
-import { useNotification } from  "../../context/NotificationContext.jsx";
+import { io } from "socket.io-client";
+import { useAuth } from "../context/AuthContext";
+import Chat from "../components/Chat/Chat";
+import { useNotification } from "../context/NotificationContext";
 
 const PLATFORMS = ["Todos", "steam", "xbox", "playstation", "nintendo", "gog"];
 const GENRES = [
@@ -27,6 +30,13 @@ export default function HomePage() {
   const [selectedGame, setSelectedGame] = useState(null);
   const [copiedCode, setCopiedCode] = useState("");
   const { showNotification } = useNotification();
+
+  useEffect(() => {
+  showNotification({
+    message: "Bem-vindo!",
+    type: "success",
+  });
+}, []);
 
   useEffect(() => {
     const load = async () => {

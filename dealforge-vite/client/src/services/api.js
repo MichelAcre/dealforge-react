@@ -2,7 +2,7 @@ import { supabase } from "../lib/supabaseClient";
 
 const DEFAULT_SELECT = `
   id,
-  name,
+  title,
   slug,
   description,
   developer,
@@ -26,7 +26,6 @@ const DEFAULT_SELECT = `
     platforms (
         id,
         name,
-        slug,
         icon_url
     )
   ),
@@ -61,7 +60,7 @@ const DEFAULT_SELECT = `
     memory,
     graphics_card,
     storage,
-    additional_info,
+    additional_information,
     requirement_type
   )
 `;
@@ -82,7 +81,7 @@ const normalizeGame = (game) => {
       const platform = entry.platforms;
 
       if (platform?.name) {
-        accumulator[platform.slug || platform.name.toLowerCase()] = {
+        accumulator[platform.name.toLowerCase()] = {
           id: platform.id,
           name: platform.name,
           icon_url: platform.icon_url,
@@ -101,8 +100,8 @@ const normalizeGame = (game) => {
 
   return {
     id: game.id,
-    title: game.name,
-    name: game.name,
+    title: game.title,
+    name: game.title,
     slug: game.slug,
     developer: game.developer,
     publisher: game.publisher,
@@ -164,7 +163,7 @@ const normalizeGame = (game) => {
           ram: game.system_requirements[0].memory,
           gpu: game.system_requirements[0].graphics_card,
           storage: game.system_requirements[0].storage,
-          additionalInfo: game.system_requirements[0].additional_info,
+          additionalInfo: game.system_requirements[0].additional_information,
           requirementType: game.system_requirements[0].requirement_type,
         }
       : null,
@@ -263,7 +262,7 @@ export const api = {
         updated_at,
         games (
           id,
-          name,
+          title,
           slug
         ),
         stores (
@@ -283,7 +282,7 @@ export const api = {
       id: offer.id,
       code: offer.games?.slug?.toUpperCase?.() || offer.id,
       discount: `${offer.discount_percentage}% OFF`,
-      description: offer.games?.name ?? "",
+      description: offer.games?.title ?? "",
       platform: offer.stores?.name ?? "Todas",
       expiry: offer.expires_at,
       uses: 0,

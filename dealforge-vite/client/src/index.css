@@ -557,17 +557,6 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   font-family: 'Unown', sans-serif;
 }
 
-.df-login-page::after {
-  content: "";
-  position: absolute;
-  bottom: -20%;
-  right: -10%;
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(62, 1, 56, 0.4) 0%, transparent 70%);
-  border-radius: 50%;
-}
-
 .df-login-card {
   background: rgba(255, 255, 255, 0.33);
   backdrop-filter: blur(20px);

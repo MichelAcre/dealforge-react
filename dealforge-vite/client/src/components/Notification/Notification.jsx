@@ -9,7 +9,7 @@ const Notification = () => {
   if (!notification) return null;
 
   return (
-    <div>
+    <div className={`${style.notiBody} w-500`}>
       {notification.message}
     </div>
   )

@@ -2,16 +2,22 @@ import { useState } from "react";
 import { useAuth } from "./context/AuthContext";
 import Navbar from "./components/Navbar/Navbar";
 import Sidebar from "./components/Sidebar/Sidebar";
-import LoginPage from './pages/LoginPage';
-import HomePage from './pages/HomePage';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminUsers from './pages/admin/AdminUsers';
-import AdminCodes from './pages/admin/AdminCodes';
-import AdminPartners from './pages/admin/AdminPartners';
-import AdminGames from './pages/admin/AdminGames';
-import AdminReports from './pages/admin/AdminReports';
-import PartnerDashboard from './pages/partner/PartnerDashboard';
-import Notification from "./components/Notification/Notification";
+import LoginPage from "./pages/LoginPage";
+import HomePage from "./pages/HomePage";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminCodes from "./pages/admin/AdminCodes";
+import AdminPartners from "./pages/admin/AdminPartners";
+import AdminGames from "./pages/admin/AdminGames";
+import AdminReports from "./pages/admin/AdminReports";
+import PartnerDashboard from "./pages/partner/PartnerDashboard";
+import AdminSupport from "./pages/admin/AdminSupport";
+import UserAccessibility from "./pages/user/UserAccessibility";
+import UserCart from "./pages/user/UserCart";
+import UserWishlist from "./pages/user/UserWishlist";
+import UserProfile from "./pages/user/UserProfile";
+import UserPoints from "./pages/user/UserPoints";
+import Notification from "./components/Notification/Notification"
 
 function BottomNav({ user }) {
   return (
@@ -121,29 +127,21 @@ export default function App() {
   }
 
   if (!user) {
-    return (
-      <>
-        <Notification />
-        <LoginPage onClose={() => setShowLogin(false)} />
-      </>
-    );
+    return <LoginPage onClose={() => setShowLogin(false)} />;
   }
 
-  if (user.role === "admin" || user.role === "partner") {
-    return (
-      <>
-        <Notification />
-        <AdminPanel user={user} />
-      </>
-    );
+  if (role === "admin" || role === "partner" || currentScreen === "panel") {
+    return <AdminPanel user={user} profile={profile} role={role} />;
   }
 
   return (
-    <>
-      <Notification />
-      <Navbar onMenuToggle={() => {}} />
+    <div>
+      <Navbar
+        onMenuToggle={() => {}}
+        onProfileClick={() => setCurrentScreen("panel")}
+      />
       <HomePage />
-      <BottomNav user={user} />
-    </>
+      <BottomNav user={profile || user} />
+    </div>
   );
 }
