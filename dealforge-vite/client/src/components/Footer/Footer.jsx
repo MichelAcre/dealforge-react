@@ -17,13 +17,13 @@ import YouTubeIcon from "@mui/icons-material/YouTube";
 import DescriptionIcon from "@mui/icons-material/Description";
 import GavelIcon from "@mui/icons-material/Gavel";
 
-import logo from '../../../assets/img/deal-forgelogo.png'
+import logo from "../../../assets/img/deal-forgelogo.png";
 
 export default function Footer() {
   return (
     <footer className={styles.footer}>
       <div className={styles.topSection}>
-        {/* Navegue */}
+        {/* Navegação */}
         <div className={styles.column}>
           <h2>Navegue</h2>
 
@@ -48,15 +48,15 @@ export default function Footer() {
           </div>
         </div>
 
+        <div className={styles.divider}></div>
+
         {/* Contato */}
         <div className={styles.column}>
           <h2>Contato</h2>
 
           <div className={styles.item}>
             <EmailIcon />
-            <a href="mailto:contato@dealforge.com">
-              contato@dealforge.com
-            </a>
+            <a href="mailto:contato@dealforge.com">contato@dealforge.com</a>
           </div>
 
           <div className={styles.item}>
@@ -70,25 +70,32 @@ export default function Footer() {
           </div>
         </div>
 
-        
-    <div className={styles.logoArea}>
-      <img src={logo} alt="DealForge Logo" />
-    </div>
+        {/* Logo */}
+        <div className={styles.logoArea}>
+          <img src={logo} alt="DealForge" />
+        </div>
 
-        {/* Redes */}
+        <div className={styles.divider}></div>
+
+        {/* Redes e links */}
         <div className={styles.column}>
           <h2>Siga-Nos!</h2>
 
           <div className={styles.socials}>
-            <GitHubIcon />
+            <a
+              href="https://github.com/MichelAcre/dealforge-react"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <GitHubIcon />
+            </a>
+            
             <InstagramIcon />
             <LinkedInIcon />
             <YouTubeIcon />
           </div>
 
-          <h2 className={styles.linksTitle}>
-            Links Importantes
-          </h2>
+          <h2 className={styles.linksTitle}>Links Importantes</h2>
 
           <div className={styles.item}>
             <DescriptionIcon />
@@ -102,11 +109,8 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Bottom */}
       <div className={styles.bottomBar}>
-        <span>
-          © 2026 DealForge. Todos os Direitos Reservados
-        </span>
+        <span>© 2026 DealForge. Todos os Direitos Reservados</span>
       </div>
     </footer>
   );

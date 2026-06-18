@@ -1,4 +1,7 @@
 /* DealForge - Design System from Figma */
+
+
+
 :root {
   --df-bg-primary: #212121;
   --df-bg-secondary: #2a2a2a;
@@ -26,7 +29,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: var(--df-font-body);
+  font-family: "Mario" !important;
   background: var(--df-bg-primary);
   color: var(--df-text-primary);
   min-height: 100vh;
