@@ -824,15 +824,49 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   background-color: #5F5F5F;
   height: 325px;
   width: 195px;
+  flex-direction: column;
 }
 
-.CardUser img {
-  height: 50%;
+.CardUser-img {
+  height: 67%;
+  width: 100%;
   object-fit: cover;
 }
 
+.AddCartUser {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+}
 
+.AddCartUser > * { /* Esse "> *" significa que vai pegar todos os elementos filhos dessa div, e vai aplicar o estilo a eles */
+  flex: 1;
+  justify-content: center;
+}
 
+.AddCartUserBtnContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.AddCartUserBtn {
+  background-color: #A4FF9B;
+  font-weight: bold;
+  border: none;
+  padding: 5px
+}
+
+.borda-black {
+  border: 2px solid #000;
+}
+
+.CardUser-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
 
 
 
