@@ -1,0 +1,5 @@
+.notiBody{
+    position: absolute;
+    z-index: 1001;
+    background-color: var(--df-bg-card);
+}
