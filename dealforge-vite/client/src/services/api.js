@@ -2,6 +2,7 @@ import { supabase } from "../lib/supabaseClient";
 export { supabase };
 
 const DEFAULT_SELECT = `
+  
   id,
   title,
   slug,
@@ -21,23 +22,25 @@ const DEFAULT_SELECT = `
     genres (
       id,
       name
-    )
-  ),
-  game_platforms (
-      id,
-      game_id,
-      platform_id
-    platforms (
-        id,
-        name,
-        icon_url
-    )
-  ),
+      )
+    ),
+game_platforms (
+  id,
+  game_id,
+  platform_id,
+  platforms (
+    id,
+    name,
+    icon_url
+  )
+),
   offers (
     id,
+    game_id,
+    store_id,
     original_price,
     discounted_price,
-    discount_percentage,
+    discounted_percentage,
     currency,
     offer_url,
     affiliate_url,
@@ -53,12 +56,14 @@ const DEFAULT_SELECT = `
   ),
   reviews (
     id,
+    game_id,
     source,
     score,
     review_count
   ),
   system_requirements (
     id,
+    game_id,
     operating_system,
     processor,
     memory,
@@ -68,6 +73,22 @@ const DEFAULT_SELECT = `
     requirement_type
   )
 `;
+const { data, error } = await supabase
+  .from("games")
+  .select(`
+    id,
+    title,
+    game_platforms (
+      id,
+      game_id,
+      platform_id,
+      platforms (
+        id,
+        name,
+        icon_url
+      )
+    )
+  `);
 
 const ensureData = (data, error) => {
   if (error) {
