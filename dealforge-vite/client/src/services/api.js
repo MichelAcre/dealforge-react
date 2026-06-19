@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabaseClient";
+export { supabase };
 
 const DEFAULT_SELECT = `
   id,
@@ -23,6 +24,9 @@ const DEFAULT_SELECT = `
     )
   ),
   game_platforms (
+      id,
+      game_id,
+      platform_id
     platforms (
         id,
         name,
@@ -181,39 +185,52 @@ const getGamesQuery = () =>
 
 export const api = {
   getGames: async (filters = {}) => {
-    const { data, error } = await getGamesQuery();
-    const games = ensureData(data, error).map(normalizeGame);
+  console.log("=== INICIANDO getGames ===");
 
-    const searchTerm = filters.search?.toLowerCase?.() ?? "";
-    const genreTerm = filters.genre?.toLowerCase?.() ?? "";
-    const platformTerm = filters.platform?.toLowerCase?.() ?? "";
+  const { data, error } = await getGamesQuery();
 
-    const filteredGames = games.filter((game) => {
-      const matchesSearch =
-        !searchTerm ||
-        [game.title, game.developer, game.publisher]
-          .filter(Boolean)
-          .some((value) => String(value).toLowerCase().includes(searchTerm));
+  console.log("Supabase Error:", error);
+  console.log("Supabase Data:", data);
 
-      const matchesGenre =
-        !genreTerm ||
-        (game.genre || []).some((genre) =>
-          String(genre).toLowerCase().includes(genreTerm),
-        );
+  const games = ensureData(data, error).map(normalizeGame);
 
-      const matchesPlatform =
-        !platformTerm ||
-        Object.keys(game.platforms || {}).some(
-          (platform) => platform.toLowerCase() === platformTerm,
-        );
+  console.log("Games normalizados:", games);
 
-      const matchesSale = !filters.onSale || game.isOnSale;
+  const searchTerm = filters.search?.toLowerCase?.() ?? "";
+  const genreTerm = filters.genre?.toLowerCase?.() ?? "";
+  const platformTerm = filters.platform?.toLowerCase?.() ?? "";
 
-      return matchesSearch && matchesGenre && matchesPlatform && matchesSale;
-    });
+  const filteredGames = games.filter((game) => {
+    const matchesSearch =
+      !searchTerm ||
+      [game.title, game.developer, game.publisher]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(searchTerm));
 
-    return { data: filteredGames, total: filteredGames.length };
-  },
+    const matchesGenre =
+      !genreTerm ||
+      (game.genre || []).some((genre) =>
+        String(genre).toLowerCase().includes(genreTerm),
+      );
+
+    const matchesPlatform =
+      !platformTerm ||
+      Object.keys(game.platforms || {}).some(
+        (platform) => platform.toLowerCase() === platformTerm,
+      );
+
+    const matchesSale = !filters.onSale || game.isOnSale;
+
+    return matchesSearch && matchesGenre && matchesPlatform && matchesSale;
+  });
+
+  console.log("Games filtrados:", filteredGames);
+
+  return {
+    data: filteredGames,
+    total: filteredGames.length,
+  };
+},
 
   getGameById: async (id) => {
     const { data, error } = await supabase
@@ -225,7 +242,7 @@ export const api = {
     const game = ensureData(data, error);
 
     if (!data) {
-    throw new Error("Game not found");
+      throw new Error("Game not found");
     }
 
     return normalizeGame(data);

@@ -1,9 +1,8 @@
 import { useState } from "react";
 import style from "./GameCard.module.css";
-import flipBg from "../../assets/GameCard-BG.png"; // ajuste o caminho se necessário
 import { useWishlist } from "../../context/WishlistContext";
 
-export default function GameCard({
+export default function GameCard ({
   game,
   onClick,
   startFlipped = true,
