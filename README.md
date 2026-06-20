@@ -144,6 +144,8 @@ O sistema possui três níveis hierárquicos de acesso.
 ## User (Baixo)
 
 Usuário comum da plataforma.
+E-mail teste: teste_user@dealforge.com
+Senha teste: Teste_123
 
 ### Permissões
 
@@ -160,6 +162,8 @@ Usuário comum da plataforma.
 ## Partner (Médio)
 
 Parceiros comerciais da plataforma.
+E-mail teste: teste_partner@dealforge.com
+Senha teste: Teste_123
 
 ### Permissões
 
@@ -176,6 +180,8 @@ Todas as permissões do usuário comum, além de:
 ## Admin (Alto)
 
 Maior nível de autorização do sistema.
+E-mail teste: teste_admin@dealforge.com
+Senha teste: Teste_123
 
 ### Permissões
 
@@ -233,22 +239,13 @@ Maior nível de autorização do sistema.
 ```text
 DealForge/
 │
-├── frontend/
+├── dealforge-react/
 │   ├── src/
 │   ├── components/
 │   ├── pages/
 │   ├── services/
-│   ├── hooks/
 │   └── assets/
 │
-├── backend/
-│   ├── Controllers/
-│   ├── Services/
-│   ├── Models/
-│   ├── Repositories/
-│   └── DTOs/
-│
-├── database/
 │
 └── docs/
 ```
@@ -303,6 +300,161 @@ O DealForge busca:
 * Criar um ecossistema de parceiros comerciais.
 * Oferecer uma experiência moderna e intuitiva.
 * Tornar-se uma referência em comparação de preços para jogos digitais.
+
+---
+
+## 🏛 Arquitetura Detalhada do Sistema
+
+O DealForge foi desenvolvido seguindo uma arquitetura baseada na separação de responsabilidades entre interface, autenticação, banco de dados e regras de negócio.
+
+O objetivo dessa divisão é garantir maior organização do código, facilidade de manutenção e escalabilidade futura.
+
+Usuário
+   │
+   ▼
+Frontend React
+   │
+   ▼
+Context API
+(AuthContext, WishlistContext, etc.)
+   │
+   ▼
+Services (api.js)
+   │
+   ▼
+Supabase Client
+   │
+   ├────────► Authentication
+   │
+   ├────────► Database
+   │
+   └────────► Storage
+
+## 🗄 Estrutura do Banco de Dados
+
+O banco de dados foi modelado para representar os principais elementos da plataforma de comércio e comparação de jogos digitais. Aqui estão as tabelas principais:
+
+# Tabela de Usuários
+profiles
+
+Responsável por armazenar informações complementares dos usuários autenticados.
+
+```
+profiles
+│
+├── id
+├── first_name
+├── last_name
+├── profile_image_url
+├── role
+├── created_at
+└── updated_at
+
+profiles.id
+      │
+      ▼
+auth.users.id
+```
+---
+
+# Tabela de Jogos
+
+A tabela de jogos concentra todas as informações exibidas na plataforma.
+
+```
+games
+│
+├── id
+├── title
+├── description
+├── price
+├── discount
+├── image_url
+├── release_date
+└── publisher
+```
+---
+
+## 🔐 Autenticação e Segurança
+
+O sistema utiliza o Supabase Authentication para gerenciamento de acesso, além do armazenamento de usuários em uma tabela para a autorização de 3 níveis.
+
+```
+Usuário
+   │
+   ▼
+Tela de Login
+   │
+   ▼
+Supabase Auth
+   │
+   ▼
+Validação
+   │
+   ▼
+Criação da Sessão
+   │
+   ▼
+Redirecionamento
+```
+Após a autenticação:
+
+O token da sessão é armazenado pelo Supabase.
+O React recupera os dados da sessão.
+O perfil do usuário é carregado.
+O sistema identifica o nível de permissão através do campo role.
+
+---
+
+## 📊 Funcionalidades Implementadas
+
+Além das funcionalidades visíveis ao usuário, o projeto também contempla:
+
+Sistema de Sessão
+Persistência automática de login.
+Recuperação de sessão após atualização da página.
+Logout seguro.
+Integração Banco ↔ Frontend
+Dados carregados diretamente do Supabase.
+Atualizações refletidas em tempo real.
+Estrutura preparada para expansão futura.
+Sistema de Perfis
+Cadastro de usuários.
+Atualização de informações pessoais.
+Controle de permissões por cargo.
+Estrutura Escalável
+
+O projeto foi desenvolvido utilizando padrões modernos de componentização e separação de responsabilidades, permitindo a inclusão de novas funcionalidades sem necessidade de reestruturação significativa do código existente.
+
+---
+
+## 🎯 Decisões Técnicas do Projeto
+
+Durante o desenvolvimento do DealForge foram adotadas tecnologias modernas visando desempenho, escalabilidade e facilidade de manutenção.
+
+React
+
+Escolhido pela componentização, reutilização de código e ampla adoção no mercado.
+
+Vite
+
+Utilizado para proporcionar compilação rápida e melhor experiência de desenvolvimento.
+
+Supabase
+
+Selecionado por oferecer autenticação, banco de dados PostgreSQL e armazenamento de arquivos em uma única plataforma.
+
+Context API
+
+Utilizada para compartilhamento global de estados, especialmente autenticação e informações do usuário.
+
+Componentização
+
+A aplicação foi construída utilizando componentes reutilizáveis para reduzir duplicação de código e facilitar futuras expansões.
+
+Controle por Papéis (RBAC)
+
+A utilização de níveis de acesso permite que usuários, parceiros e administradores possuam experiências e permissões específicas dentro da plataforma.
 
 ---
 
