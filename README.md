@@ -303,7 +303,7 @@ O DealForge busca:
 
 ---
 
-## 🏛 Arquitetura Detalhada do Sistema
+# 🏛 Arquitetura Detalhada do Sistema
 
 O DealForge foi desenvolvido seguindo uma arquitetura baseada na separação de responsabilidades entre interface, autenticação, banco de dados e regras de negócio.
 
@@ -330,11 +330,11 @@ Supabase Client
    │
    └────────► Storage
 
-## 🗄 Estrutura do Banco de Dados
+# 🗄 Estrutura do Banco de Dados
 
 O banco de dados foi modelado para representar os principais elementos da plataforma de comércio e comparação de jogos digitais. Aqui estão as tabelas principais:
 
-# Tabela de Usuários
+## Tabela de Usuários
 profiles
 
 Responsável por armazenar informações complementares dos usuários autenticados.
@@ -357,7 +357,7 @@ auth.users.id
 ```
 ---
 
-# Tabela de Jogos
+## Tabela de Jogos
 
 A tabela de jogos concentra todas as informações exibidas na plataforma.
 
@@ -406,7 +406,7 @@ O sistema identifica o nível de permissão através do campo role.
 
 ---
 
-## 📊 Funcionalidades Implementadas
+# 📊 Funcionalidades Implementadas
 
 Além das funcionalidades visíveis ao usuário, o projeto também contempla:
 
@@ -428,7 +428,7 @@ O projeto foi desenvolvido utilizando padrões modernos de componentização e s
 
 ---
 
-## 🎯 Decisões Técnicas do Projeto
+# 🎯 Decisões Técnicas do Projeto
 
 Durante o desenvolvimento do DealForge foram adotadas tecnologias modernas visando desempenho, escalabilidade e facilidade de manutenção.
 
