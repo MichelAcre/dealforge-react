@@ -6,7 +6,7 @@ import {
   useCallback,
 } from "react";
 import { supabase } from "../lib/supabaseClient";
-
+import { useNotification } from "../context/NotificationContext";
 const AuthContext = createContext(null);
 
 const PROFILE_FIELDS =
@@ -17,6 +17,7 @@ export const AuthProvider = ({ children }) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { showError } = useNotification();
 
   const refreshProfile = useCallback(async (userId) => {
     if (!userId) {
@@ -47,8 +48,7 @@ export const AuthProvider = ({ children }) => {
       setError(null);
 
       try {
-        const { data, error: sessionError } =
-          await supabase.auth.getSession();
+        const { data, error: sessionError } = await supabase.auth.getSession();
 
         if (sessionError) {
           throw sessionError;
@@ -117,11 +117,12 @@ export const AuthProvider = ({ children }) => {
 
   // 🔑 LOGIN
   const signIn = async (email, password) => {
-    const { data, error: signInError } =
-      await supabase.auth.signInWithPassword({
+    const { data, error: signInError } = await supabase.auth.signInWithPassword(
+      {
         email,
         password,
-      });
+      },
+    );
 
     return { data, error: signInError };
   };
@@ -154,20 +155,17 @@ export const AuthProvider = ({ children }) => {
       .filter(Boolean);
 
     const first_name = names[0] ?? "";
-    const last_name =
-      names.length > 1 ? names.slice(1).join(" ") : "";
+    const last_name = names.length > 1 ? names.slice(1).join(" ") : "";
 
-    const { error: profileError } = await supabase
-      .from("profiles")
-      .insert({
-        id: createdUser.id,
-        first_name,
-        last_name,
-        role: "user",
-        profile_image_url: null,
-      });
+    const { error: profileError } = await supabase.from("profiles").insert({
+      id: createdUser.id,
+      first_name,
+      last_name,
+      role: "user",
+      profile_image_url: null,
+    });
 
-      console.log("PROFILE ERROR:", profileError);
+    console.log("PROFILE ERROR:", profileError);
 
     if (profileError) {
       return { error: profileError };

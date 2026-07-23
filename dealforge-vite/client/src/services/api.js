@@ -263,7 +263,7 @@ export const api = {
         games (
           id,
           title,
-          slug
+          slug,
         ),
         stores (
           id,

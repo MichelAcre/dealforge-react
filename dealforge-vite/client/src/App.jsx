@@ -118,30 +118,34 @@ function AdminPanel() {
 }
 
 export default function App() {
-  const { user, profile, role, loading } = useAuth();
+  const { user } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const [currentScreen, setCurrentScreen] = useState("home");
 
-  if (loading) {
-    return <div style={{ minHeight: "100vh" }} />;
-  }
-
   if (!user) {
-    return <LoginPage onClose={() => setShowLogin(false)} />;
+    return (
+      <>
+        <Notification />
+        <LoginPage onClose={() => setShowLogin(false)} />
+      </>
+    );
   }
 
-  if (role === "admin" || role === "partner" || currentScreen === "panel") {
-    return <AdminPanel user={user} profile={profile} role={role} />;
+  if (user.role === "admin" || user.role === "partner") {
+    return (
+      <>
+        <Notification />
+        <AdminPanel user={user} />
+      </>
+    );
   }
 
   return (
-    <div>
-      <Navbar
-        onMenuToggle={() => {}}
-        onProfileClick={() => setCurrentScreen("panel")}
-      />
+    <>
+      <Notification />
+      <Navbar onMenuToggle={() => {}} />
       <HomePage />
-      <BottomNav user={profile || user} />
-    </div>
+      <BottomNav user={user} />
+    </>
   );
 }
