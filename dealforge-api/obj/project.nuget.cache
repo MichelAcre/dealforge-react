@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "RHZPLJZtTIM=",
+  "dgSpecHash": "VkkiNjOrok8=",
   "success": true,
   "projectFilePath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
   "expectedPackageFiles": [
@@ -135,6 +135,18 @@
     "C:\\Users\\DS2\\.nuget\\packages\\system.security.cryptography.protecteddata\\9.0.6\\system.security.cryptography.protecteddata.9.0.6.nupkg.sha512"
   ],
   "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "O pacote 'Microsoft.OpenApi' 2.0.0 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc",
+      "projectPath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+      "libraryId": "Microsoft.OpenApi",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
     {
       "code": "NU1901",
       "level": "Warning",

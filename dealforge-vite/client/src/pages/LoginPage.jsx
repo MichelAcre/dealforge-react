@@ -6,6 +6,7 @@ import Senha from "@mui/icons-material/Lock";
 import Google from "@mui/icons-material/Google";
 import Facebook from "@mui/icons-material/Facebook";
 import Apple from "@mui/icons-material/Apple";
+import { useNotification } from "../context/NotificationContext";
 
 export default function LoginPage({ onClose }) {
   const [mode, setMode] = useState("register");
@@ -16,6 +17,8 @@ export default function LoginPage({ onClose }) {
   const [loading, setLoading] = useState(false);
 
   const { login, signUp } = useAuth();
+  const { showError, showSuccess, showWarning, showNotification } =
+    useNotification();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -27,7 +30,7 @@ export default function LoginPage({ onClose }) {
     setLoading(false);
 
     if (error) {
-      alert(error.message);
+      showError(error);
       return;
     }
 
@@ -38,7 +41,7 @@ export default function LoginPage({ onClose }) {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      alert("As senhas não coincidem");
+      showWarning("As senhas não coincidem.");
       return;
     }
 
@@ -49,11 +52,11 @@ export default function LoginPage({ onClose }) {
     setLoading(false);
 
     if (error) {
-      alert(error.message);
+      showError(error);
       return;
     }
 
-    alert("Conta criada com sucesso! Verifique seu e-mail.");
+    showSuccess("Conta criada com sucesso! Verifique seu e-mail.", 4000);
 
     setMode("login");
   };

@@ -1,5 +1,105 @@
+.notification{
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    z-index: 9999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: slideDown .3s ease;
+
+}
+
+.notificationClosing{
+    animation: slideUp .3s ease forwards;
+}
+
 .notiBody{
-    position: absolute;
-    z-index: 1001;
     background-color: var(--df-bg-card);
+    border: 3px solid var(--df-wine);
+    border-radius: 30px;
+
+    padding: 12px 24px;
+
+    min-width: 300px;
+    max-width: 500px;
+
+    text-align: center;
+    box-shadow:var(--df-shadow);
+}
+
+.success{
+    border: 3px solid #3E0138;
+}
+
+.error{
+    border: 3px solid var(--df-wine);
+}
+
+.warning{
+    border: 3px solid var(--df-wine-mid)
+}
+
+.progress{
+
+    animation-name: countdown;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+
+    height:10px;
+
+    width:100%;
+
+    margin-top:10px;
+}
+
+.successProgress{
+    background: #3E0138;
+}
+
+.errorProgress{
+    background: var(--df-wine);
+}
+
+.warningProgress{
+    background: var(--df-wine-mid);
+}
+
+@keyframes slideDown {
+    from {
+        transform: translate(-50%, -100px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from{
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(-50%, -100px);
+        opacity: 0;
+    }
+}
+
+@keyframes countdown{
+
+    from{
+        width:100%;
+    }
+
+    to{
+        width:0%;
+    }
+
 }
