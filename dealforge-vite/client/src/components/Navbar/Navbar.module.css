@@ -1,0 +1,170 @@
+/* Navbar.module.css - Refatorado */
+
+.navbar{
+  height:90px;
+  width:1600px;
+  max-width:100%;
+  margin:0 auto;
+  padding:1rem 2rem;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  background:rgba(255,255,255,.3);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--df-border);
+  border-radius:0 0 24px 24px;
+  box-shadow:var(--df-shadow);
+  position:sticky;
+  top:0;
+  z-index:1000;
+}
+
+.leftGroup{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+
+.brand{display:flex;align-items:center;gap:10px;min-width:max-content;}
+.brandMark{
+ width:42px;height:42px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ background:var(--df-orange);color:#fff;
+ font-family:var(--df-font-display);font-weight:900;font-size:.95rem;
+}
+.brandText{
+ font-family:var(--df-font-main,var(--df-font-display));
+ font-weight:900;font-size:1.2rem;color:#fff;
+ letter-spacing:-.5px;line-height:1;
+}
+.brandAccent{color:var(--df-orange);}
+
+.searchArea{display:flex;justify-content:center;min-width:0;}
+.searchBox{position:relative;width:100%;max-width:420px;}
+.searchInput{
+ width:100%;height:42px;border:none;outline:none;
+ border-radius:999px;background:rgba(217,217,217,.96);
+ color:#2f2f2f;padding:0 44px 0 18px;
+ font-family:var(--df-font-body);
+}
+.searchInput:focus{background:#fff;}
+.searchInput::placeholder{color:#555;}
+.searchIcon{
+ position:absolute;right:14px;top:50%;
+ transform:translateY(-50%);
+ color:var(--df-wine);pointer-events:none;
+}
+
+.actions{
+ margin-left:auto;
+ display:flex;
+ align-items:center;
+ gap:10px;
+ flex-shrink:0;
+}
+
+.iconButton,.avatarButton{
+ width:42px;height:42px;
+ border:none;cursor:pointer;
+ display:grid;place-items:center;
+}
+
+.iconButton{
+ border-radius:10px;
+ background:var(--df-wine);
+ color:#fff;
+ position:relative;
+ transition:transform .2s ease,background .2s ease;
+ font-size:1.1rem;
+}
+.iconButton:hover{transform:translateY(-1px);background:var(--df-orange);}
+
+.avatarButton{
+ border-radius:50%;
+ background:var(--df-orange);
+ color:#fff;
+ font-family:var(--df-font-display);
+ font-weight:900;
+ font-size:.8rem;
+}
+
+.notificationDot{
+ position:absolute;top:7px;right:7px;
+ width:8px;height:8px;border-radius:50%;
+ background:var(--df-orange);
+}
+
+.count{
+ position:absolute;
+ top:-4px;right:-4px;
+ min-width:18px;height:18px;
+ padding:0 5px;
+ border-radius:10px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:var(--df-orange);
+ font-size:.7rem;
+ font-weight:800;
+}
+
+.profileWrap{position:relative;}
+
+.profileMenu{
+ position:absolute;
+ top:calc(100% + 10px);
+ right:0;
+ left:auto;
+ min-width:220px;
+ max-width:calc(100vw - 28px);
+ background:var(--df-bg-card);
+ border:1px solid var(--df-border);
+ border-radius:var(--df-radius-sm);
+ box-shadow:0 10px 30px rgba(0,0,0,.4);
+ overflow:hidden;
+ z-index:999;
+}
+
+.profileHeader{padding:.8rem 1rem;border-bottom:1px solid var(--df-border);}
+.profileName{font-family:var(--df-font-display);font-weight:700;color:#fff;}
+.profileEmail{margin-top:2px;font-size:.75rem;color:var(--df-text-muted);}
+.profileBadgeRow{margin-top:6px;}
+
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.badgeAdmin{background:rgba(255,76,0,.2);color:var(--df-orange);border:1px solid rgba(255,76,0,.4);}
+.badgePartner{background:rgba(124,14,54,.3);color:#ff6b9d;border:1px solid rgba(124,14,54,.5);}
+.badgeUser{background:rgba(255,255,255,.08);color:var(--df-text-secondary);border:1px solid var(--df-border);}
+
+.profileList{padding:.5rem 0;}
+.profileItem{
+ width:100%;display:flex;gap:.55rem;align-items:center;
+ padding:.55rem 1rem;
+ background:none;border:none;
+ color:var(--df-text-secondary);
+ text-decoration:none;text-align:left;cursor:pointer;
+}
+.profileItem:hover{background:var(--df-surface);color:#fff;}
+.profileDivider{margin:.25rem 0;border:none;border-top:1px solid var(--df-border);}
+.logoutItem{color:var(--df-orange);}
+
+.loginButton{
+ height:42px;padding:0 16px;border:none;border-radius:12px;
+ background:var(--df-orange);color:#fff;
+ display:inline-flex;align-items:center;gap:8px;
+ font-family:var(--df-font-display);font-weight:700;
+ cursor:pointer;
+}
+.loginButton:hover{transform:translateY(-1px);background:var(--df-orange-light);}
+
+@media(max-width:768px){
+ .navbar{padding:0 14px;gap:10px;}
+ .searchArea{display:none;}
+ .brandText{font-size:1rem;}
+ .brandMark{width:54px;height:54px;font-size:1rem;}
+ .actions{gap:8px;}
+ .iconButton,.avatarButton{width:40px;height:40px;}
+ .profileMenu{
+   position:fixed;
+   top:98px;
+   left:14px;
+   right:14px;
+   width:auto;
+   min-width:0;
+ }
+}
