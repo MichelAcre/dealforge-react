@@ -3,8 +3,12 @@ import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
 
 export default function Navbar({ onMenuToggle, onProfileClick }) {
-  const { user, logout } = useAuth();
+  const { user, profile, role, logout } = useAuth();
   const [showProfile, setShowProfile] = useState(false);
+  const displayName =
+    [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
+    user?.email ||
+    "Usuário";
 
   return (
     <nav className="df-navbar d-flex align-items-center gap-3">
@@ -95,7 +99,7 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
                   cursor: "pointer",
                 }}
               >
-                {user.avatar}
+                {displayName.slice(0, 1).toUpperCase()}
               </button>
               {showProfile && (
                 <div
@@ -125,7 +129,7 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
                         fontSize: "0.9rem",
                       }}
                     >
-                      {user.name}
+                      {displayName}
                     </div>
                     <div
                       style={{
@@ -133,13 +137,13 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
                         color: "var(--df-text-muted)",
                       }}
                     >
-                      {user.email}
+                      {user?.email}
                     </div>
                     <div style={{ marginTop: 4 }}>
-                      <span className={`df-badge badge-${user.role}`}>
-                        {user.role === "admin"
+                      <span className={`df-badge badge-${role}`}>
+                        {role === "admin"
                           ? "Admin"
-                          : user.role === "partner"
+                          : role === "partner"
                             ? "Parceiro"
                             : "Usuário"}
                       </span>
@@ -177,7 +181,7 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
                       }}
                     >
                       <i className="bi bi-coin" />{" "}
-                      {user.points?.toLocaleString()} pontos
+                      {profile?.points?.toLocaleString?.() ?? "-"} pontos
                     </a>
                     <a
                       href="#"
