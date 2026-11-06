@@ -90,6 +90,7 @@ body {
 .df-navbar {
   background: rgba(33, 33, 33, 0.95);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--df-border);
   padding: 0.75rem 1.5rem;
   position: sticky;
@@ -571,6 +572,7 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 .df-login-card {
   background: rgba(255, 255, 255, 0.33);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-radius: var(--df-radius-lg);
   border: 1px solid var(--df-border);
   padding: 2.5rem 2rem;
@@ -704,6 +706,7 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   right: 0;
   background: rgba(26, 26, 26, 0.97);
   backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
   border-top: 1px solid var(--df-border);
   padding: 0.5rem 0;
   z-index: 900;
@@ -767,6 +770,7 @@ select.df-form-control option { background: #2a2a2a; color: white; }
     rgba(124, 14, 54, 0.7)
   );
   backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
 /* Responsive */
