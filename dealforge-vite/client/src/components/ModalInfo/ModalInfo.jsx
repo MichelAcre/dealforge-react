@@ -259,6 +259,7 @@ export default function ModalInfo({
                         bg="transparent"
                         color="#fff"
                         px="1"
+
                         onClick={() => addToCart({ game })}
                       >
                         <i className="bi bi-plus text-center lh-sm">Carrinho</i>

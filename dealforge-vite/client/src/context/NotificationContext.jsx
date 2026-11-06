@@ -4,9 +4,9 @@ import { createContext, useState, useContext, useEffect } from "react";
 const NotificationContext = createContext();
 
 export const NotificationProvider = ({ children }) => {
-  const [notification, setNotifications] = useState([]);
+  const [notification, setNotification] = useState([]);
 
-  const showNotifications = ({ message, type = "info", duration = 5000 }) => {
+  const showNotification = ({ message, type = "info", duration = 5000 }) => {
     setNotification((current) => {
       return [
         {
@@ -55,7 +55,7 @@ export const NotificationProvider = ({ children }) => {
   };
 
   const hideNotification = () => {
-    setNotification(null);
+    setNotification([]);
   };
 
   return (
