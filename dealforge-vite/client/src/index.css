@@ -90,6 +90,7 @@ body {
 .df-navbar {
   background: rgba(33, 33, 33, 0.95);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--df-border);
   padding: 0.75rem 1.5rem;
   position: sticky;
@@ -560,6 +561,7 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 .df-login-card {
   background: rgba(255, 255, 255, 0.33);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-radius: var(--df-radius-lg);
   border: 1px solid var(--df-border);
   padding: 2.5rem 2rem;
@@ -693,6 +695,7 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   right: 0;
   background: rgba(26, 26, 26, 0.97);
   backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
   border-top: 1px solid var(--df-border);
   padding: 0.5rem 0;
   z-index: 900;
@@ -756,6 +759,7 @@ select.df-form-control option { background: #2a2a2a; color: white; }
     rgba(124, 14, 54, 0.7)
   );
   backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
 /* Responsive */
@@ -941,6 +945,112 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   padding: 10px;
   align-self: flex-start;
 }
+
+.favorites {
+  flex-direction: column;
+}
+
+.favorite-games {
+  display: flex;
+  flex-direction: row;
+  background-color: #424242;
+  padding: 24px;
+  justify-content: space-around;
+}
+
+.CardUser {
+  display: flex;
+  background-color: #5F5F5F;
+  height: 325px;
+  width: 195px;
+  flex-direction: column;
+}
+
+.CardUser-img {
+  height: 67%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.AddCartUser {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+}
+
+.AddCartUser > * { /* Esse "> *" significa que vai pegar todos os elementos filhos dessa div, e vai aplicar o estilo a eles */
+  flex: 1;
+  justify-content: center;
+}
+
+.AddCartUserBtnContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.AddCartUserBtn {
+  background-color: #A4FF9B;
+  font-weight: bold;
+  border: none;
+  padding: 5px
+}
+
+.borda-black {
+  border: 2px solid #000;
+}
+
+.CardUser-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+
+  background: rgba(0,0,0,.6);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 9999;
+}
+
+.modal-content {
+  background: #222;
+
+  padding: 20px;
+
+  border-radius: 12px;
+
+  width: 600px;
+
+  max-width: 90vw;
+}
+
+.create-inputs {
+  display: flex;
+  flex-direction: row;
+}
+
+.input-delado {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+
+.input-delado > div {
+  flex: 1;
+  min-width: 0;
+}
+
+
+
+
 
 @font-face {
   font-family: 'Kelvinized';

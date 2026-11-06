@@ -9,6 +9,7 @@ const DEFAULT_SELECT = `
   publisher,
   release_date,
   cover_image_url,
+  best_price,
   banner_image_url,
   metacritic_score,
   age_rating,
@@ -107,6 +108,7 @@ const normalizeGame = (game) => {
     publisher: game.publisher,
     description: game.description,
     coverImage: game.cover_image_url,
+    best_price: game.best_price,
     bannerImage: game.banner_image_url,
     rating: game.metacritic_score,
     ageRating: game.age_rating,
@@ -180,40 +182,50 @@ const getGamesQuery = () =>
     .order("updated_at", { ascending: false });
 
 export const api = {
-  getGames: async (filters = {}) => {
-    const { data, error } = await getGamesQuery();
-    const games = ensureData(data, error).map(normalizeGame);
 
-    const searchTerm = filters.search?.toLowerCase?.() ?? "";
-    const genreTerm = filters.genre?.toLowerCase?.() ?? "";
-    const platformTerm = filters.platform?.toLowerCase?.() ?? "";
+    createGame: async (gameData) => {
+  const payload = {
+    title: gameData.title,
+    slug: gameData.slug,
+    description: gameData.description,
+    developer: gameData.developer,
+    publisher: gameData.publisher,
+    release_date: gameData.release_date,
+    cover_image_url: gameData.cover_image_url,
+    banner_image_url: gameData.banner_image_url,
+    metacritic_score: Number(gameData.metacritic_score) || 0,
+    age_rating: gameData.age_rating,
+    trailer_url: gameData.trailer_url,
+    is_active: true,
+    best_price: Number(gameData.best_price) || 0,
+  };
 
-    const filteredGames = games.filter((game) => {
-      const matchesSearch =
-        !searchTerm ||
-        [game.title, game.developer, game.publisher]
-          .filter(Boolean)
-          .some((value) => String(value).toLowerCase().includes(searchTerm));
+  console.log("Payload:", payload);
 
-      const matchesGenre =
-        !genreTerm ||
-        (game.genre || []).some((genre) =>
-          String(genre).toLowerCase().includes(genreTerm),
-        );
+  const { data, error } = await supabase
+    .from("games")
+    .insert(payload);
 
-      const matchesPlatform =
-        !platformTerm ||
-        Object.keys(game.platforms || {}).some(
-          (platform) => platform.toLowerCase() === platformTerm,
-        );
+  if (error) {
+    throw error;
+  }
 
-      const matchesSale = !filters.onSale || game.isOnSale;
+  return data;
+},
 
-      return matchesSearch && matchesGenre && matchesPlatform && matchesSale;
-    });
+getGames: async () => {
+  const { data, error } = await supabase
+    .from("games")
+    .select("*");
 
-    return { data: filteredGames, total: filteredGames.length };
-  },
+  console.log("SUPABASE DATA:", data);
+  console.log("SUPABASE ERROR:", error);
+
+  return {
+    data: data || [],
+    total: data?.length || 0,
+  };
+},
 
   getGameById: async (id) => {
     const { data, error } = await supabase
@@ -263,7 +275,11 @@ export const api = {
         games (
           id,
           title,
+<<<<<<< HEAD
           slug,
+=======
+          slug
+>>>>>>> origin/Michel
         ),
         stores (
           id,
