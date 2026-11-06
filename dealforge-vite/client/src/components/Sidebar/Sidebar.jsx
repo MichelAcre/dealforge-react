@@ -32,11 +32,14 @@ const userNav = [
   { icon: "bi-gear", label: "Configurações", view: "settings" },
 ];
 
+
+
 export default function Sidebar({
   isOpen,
   currentView,
   onViewChange,
   onClose,
+  onBack,
 }) {
   const { user, profile, role } = useAuth();
   const navItems =
@@ -191,6 +194,10 @@ export default function Sidebar({
         >
           <a
             href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              onBack();
+            }}
             style={{
               display: "flex",
               alignItems: "center",

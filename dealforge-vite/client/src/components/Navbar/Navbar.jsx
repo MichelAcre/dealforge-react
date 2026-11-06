@@ -5,7 +5,7 @@ import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
 import { useTheme } from "../../context/ThemeContext";
 
-export default function Navbar({ onMenuToggle }) {
+export default function Navbar({ onMenuToggle, onProfileClick }) {
   const { user, profile, role, logout } = useAuth();
   const [showProfile, setShowProfile] = useState(false);
   const { wishlist } = useWishlist();
@@ -125,7 +125,22 @@ export default function Navbar({ onMenuToggle }) {
                   </div>
 
                   <div className={style.profileList}>
-                    <a href="#" className={style.profileItem}>
+                    <a
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onProfileClick();
+                      }}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.5rem",
+                        padding: "0.5rem 1rem",
+                        color: "var(--df-text-secondary)",
+                        textDecoration: "none",
+                        fontSize: "0.85rem",
+                      }}
+                    >
                       <i className="bi bi-person" /> Meu Perfil
                     </a>
 

@@ -19,6 +19,8 @@ import UserProfile from "./pages/user/UserProfile";
 import UserPoints from "./pages/user/UserPoints";
 import Notification from "./components/Notification/Notification"
 
+
+
 function BottomNav({ user }) {
   return (
     <nav className="df-bottom-nav">
@@ -38,7 +40,7 @@ function BottomNav({ user }) {
   );
 }
 
-function AdminPanel() {
+function AdminPanel({ onBack }) {
   const { user, profile, role } = useAuth();
   const [view, setView] = useState(role === "user" ? "profile" : "dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -90,7 +92,9 @@ function AdminPanel() {
         currentView={view}
         onViewChange={setView}
         onClose={() => setSidebarOpen(false)}
+        onBack = {onBack}
       />
+
       <main className="df-main-content">
         <div className="d-flex align-items-center gap-2 mb-4 d-lg-none">
           <button
@@ -131,6 +135,7 @@ export default function App() {
     );
   }
 
+<<<<<<< HEAD
   if (user.role === "admin" || user.role === "partner") {
     return (
       <>
@@ -138,6 +143,10 @@ export default function App() {
         <AdminPanel user={user} />
       </>
     );
+=======
+  if (role === "admin" || role === "partner" || currentScreen === "panel") {
+    return <AdminPanel user={user} profile={profile} role={role} onBack={() => setCurrentScreen("home")} />;
+>>>>>>> origin/Michel
   }
 
   return (
