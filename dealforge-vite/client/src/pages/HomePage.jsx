@@ -34,7 +34,7 @@ export default function HomePage() {
   useEffect(() => {
   showNotification({
     message: `Registro efetuado com sucesso! Um e-mail de verificação foi enviado para ${user.email}.`,
-    type: "error",
+    type: "success",
     duration: 3000,
   });
 }, []);

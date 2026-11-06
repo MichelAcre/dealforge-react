@@ -3,12 +3,12 @@ import style from "./Notification.module.css";
 import { useNotification } from "../../context/NotificationContext";
 
 const Notification = () => {
-  const { showError } = useNotification();  
-  const { notification, hideNotification } = useNotification();
+  const { notification, showError, hideNotification } = useNotification();
   const [isClosing, setIsClosing] = useState(false);
+  const currentNotification = notification[0];
 
   useEffect(() => {
-    if (!notification) return;
+    if (!currentNotification) return;
 
     setIsClosing(false);
 
@@ -16,13 +16,15 @@ const Notification = () => {
       () => {
         setIsClosing(true);
       },
-      Math.max(notification.duration - 300, 0),
+      Math.max(currentNotification.duration - 50, 0),
     );
 
     return () => {
       clearTimeout(exitTimer);
     };
-  }, [notification]);
+  }, [currentNotification]);
+
+  
 
   const handleAnimationEnd = () => {
     if (isClosing) {
@@ -31,7 +33,7 @@ const Notification = () => {
     }
   };
 
-  if (!notification) return null;
+  if (notification.length === 0) return null;
 
   return (
     <div
@@ -40,12 +42,12 @@ const Notification = () => {
       }`}
       onAnimationEnd={handleAnimationEnd}
     >
-      <div className={`${style.notiBody} ${style[notification.type]}`}>
-        <p>{notification.message}</p>
+      <div className={`${style.notiBody} ${style[currentNotification.type]}`}>
+        <p>{currentNotification.message}</p>
         <div
-          className={`${style.progress} ${style[`${notification.type}Progress`]}`}
+          className={`${style.progress} ${style[`${currentNotification.type}Progress`]}`}
           style={{
-            animationDuration: `${notification.duration}ms`,
+            animationDuration: `${currentNotification.duration}ms`,
           }}
         ></div>
       </div>
