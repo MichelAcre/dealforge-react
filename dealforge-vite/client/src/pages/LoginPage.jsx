@@ -1,55 +1,36 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { io } from "socket.io-client";
 import Usuario from "@mui/icons-material/Person";
 import Email from "@mui/icons-material/Mail";
 import Senha from "@mui/icons-material/Lock";
 import Google from "@mui/icons-material/Google";
 import Facebook from "@mui/icons-material/Facebook";
 import Apple from "@mui/icons-material/Apple";
+import { useNotification } from "../context/NotificationContext";
 
 export default function LoginPage({ onClose }) {
-  const [mode, setMode] = useState("register"); // login | register
-  const [role, setRole] = useState("user");
+  const [mode, setMode] = useState("register");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
-  const socketRef = useRef(null);
 
-  useEffect(() => {
-    socketRef.current = io("http://192.168.1.171:3001/");
-    return () => {
-      if (socketRef.current) {
-        socketRef.current.disconnect();
-      }
-    };
-  }, []);
+  const { login, signUp } = useAuth();
+  const { showError, showSuccess, showWarning, showNotification } =
+    useNotification();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+
     setLoading(true);
 
-    const finalUsername =
-      mode === "register" && username.trim() ? username : "Usuário";
+    const { error } = await login(email, password);
 
-    if (mode === "register" && username.trim()) {
-      socketRef.current.emit("set_username", username);
-    }
-
-    const finalEmail =
-      mode === "register" && email.trim() ? email : "Convidado";
-
-    if (mode === "register" && email.trim()) {
-      socketRef.current.emit("set_email", email);
-    }
-
-    await new Promise((r) => setTimeout(r, 800));
-    login(role, finalUsername, finalEmail);
     setLoading(false);
 
     if (error) {
-      alert(error.message);
+      showError(error);
       return;
     }
 
@@ -60,31 +41,30 @@ export default function LoginPage({ onClose }) {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      alert("As senhas não coincidem");
+      showWarning("As senhas não coincidem.");
       return;
     }
 
     setLoading(true);
 
-    const { error } = await signUp(email, password, name);
+    const { error } = await signUp(email, password, username);
 
     setLoading(false);
 
     if (error) {
-      alert(error.message);
+      showError(error);
       return;
     }
 
-    alert("Conta criada com sucesso!");
+    showSuccess("Conta criada com sucesso! Verifique seu e-mail.", 4000);
+
     setMode("login");
   };
 
   return (
     <div className="df-login-page p-2 p-lg-3" style={{ minHeight: "100vh" }}>
       <div className="img-login d-none d-md-flex"></div>
-      <div
-        className="login-input px-lg-5 pt-lg-3 p-2"
-      >
+      <div className="login-input px-lg-5 pt-lg-3 p-2">
         <h2
           style={{
             fontFamily: "Kelvinized, sans-serif",
@@ -241,6 +221,8 @@ export default function LoginPage({ onClose }) {
                 className="df-form-control"
                 type="password"
                 placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
             </div>
 
@@ -257,32 +239,20 @@ export default function LoginPage({ onClose }) {
                     className="df-form-control"
                     type="password"
                     placeholder="••••••••"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
                   />
                 </div>
               </>
             )}
-          </div>
-
-          {/* Demo: role selector */}
-          <div className="mb-3">
-            <label className="df-form-label">Entrar como (demo)</label>
-            <select
-              className="df-form-control"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="user">Usuário</option>
-              <option value="admin">Administrador</option>
-              <option value="partner">Parceiro</option>
-            </select>
           </div>
         </div>
 
         <div className="btnlogin d-flex align-items-center flex-md-row flex-column">
           <button
             className="btn-df-primary w-100 justify-content-center d-flex"
-            style={{ borderRadius: "var(--df-radius)"}}
-            onClick={handleLogin}
+            style={{ borderRadius: "var(--df-radius)" }}
+            onClick={mode === "login" ? handleLogin : handleRegister}
             disabled={loading}
           >
             {loading ? (
@@ -297,7 +267,10 @@ export default function LoginPage({ onClose }) {
             )}
           </button>
           <div className="dividerlogin d-none d-lg-block"></div>
-          <hr className="d-lg-none d-block" style={{ color: "black", margin: "5px 0", opacity: 0.5 }} />
+          <hr
+            className="d-lg-none d-block"
+            style={{ color: "black", margin: "5px 0", opacity: 0.5 }}
+          />
           <div>
             <p className="contactlogin fw-bolder ">
               Para informações de contato, dúvidas ou feedbacks, envie um e-mail

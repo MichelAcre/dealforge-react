@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj": {}
+    "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj": {}
   },
   "projects": {
-    "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj": {
+    "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+        "projectUniqueName": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
         "projectName": "dealforge-api",
-        "projectPath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+        "projectPath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
         "packagesPath": "C:\\Users\\DS2\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\obj\\",
+        "outputPath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -105,7 +105,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.300/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
