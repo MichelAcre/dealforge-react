@@ -14,19 +14,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     {/* <BrowserRouter> */}
     {/* <BrowserRouter> */}
-<<<<<<< HEAD
-    <AuthProvider>
-      <WishlistProvider>
-        <CartProvider>
-          <ThemeProvider>
-            <Provider>
-              <App />
-            </Provider>
-          </ThemeProvider>
-        </CartProvider>
-      </WishlistProvider>
-    </AuthProvider>
-=======
     <NotificationProvider>
       <AuthProvider>
         <WishlistProvider>
@@ -40,7 +27,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         </WishlistProvider>
       </AuthProvider>
     </NotificationProvider>
->>>>>>> Enzo
     {/* </BrowserRouter> */}
   </React.StrictMode>,
 );

@@ -6,6 +6,8 @@
 }
 
 :root {
+}
+
 [data-theme="dark"] {
   --df-bg-primary: #212121;
   --df-bg-secondary: #2a2a2a;
@@ -16,7 +18,6 @@
   --df-border: rgba(255, 255, 255, 0.1);
 
 }
-}
 [data-theme="light"] {
   --df-bg-primary: #fbfbfb;
   --df-bg-secondary: #f1f1f1;
@@ -25,7 +26,6 @@
   --df-surface: rgba(0, 0, 0, 0.08);
   --df-surface-hover: rgba(0, 0, 0, 0.12);
   --df-border: rgba(0, 0, 0, 0.1);
-}
 }
 
 :root {
@@ -555,7 +555,6 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 .stafffooter {
   color: #FF4C00;
   font-family: 'Unown', sans-serif;
-}
 }
 
 .df-login-card {

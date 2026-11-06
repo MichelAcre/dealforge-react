@@ -275,11 +275,7 @@ getGames: async () => {
         games (
           id,
           title,
-<<<<<<< HEAD
           slug,
-=======
-          slug
->>>>>>> origin/Michel
         ),
         stores (
           id,

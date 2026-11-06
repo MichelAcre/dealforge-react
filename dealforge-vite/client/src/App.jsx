@@ -21,7 +21,7 @@ import Notification from "./components/Notification/Notification"
 
 
 
-function BottomNav({ user }) {
+function BottomNav() {
   return (
     <nav className="df-bottom-nav">
       {[
@@ -41,7 +41,7 @@ function BottomNav({ user }) {
 }
 
 function AdminPanel({ onBack }) {
-  const { user, profile, role } = useAuth();
+  const { role } = useAuth();
   const [view, setView] = useState(role === "user" ? "profile" : "dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -122,39 +122,40 @@ function AdminPanel({ onBack }) {
 }
 
 export default function App() {
-  const { user } = useAuth();
-  const [showLogin, setShowLogin] = useState(false);
+  const { user, role, loading } = useAuth();
   const [currentScreen, setCurrentScreen] = useState("home");
+
+  if (loading) {
+    return <div style={{ minHeight: "100vh" }} />;
+  }
 
   if (!user) {
     return (
       <>
         <Notification />
-        <LoginPage onClose={() => setShowLogin(false)} />
+        <LoginPage />
       </>
     );
   }
 
-<<<<<<< HEAD
-  if (user.role === "admin" || user.role === "partner") {
+  if (role === "admin" || role === "partner" || currentScreen === "panel") {
     return (
       <>
         <Notification />
-        <AdminPanel user={user} />
+        <AdminPanel onBack={() => setCurrentScreen("home")} />
       </>
     );
-=======
-  if (role === "admin" || role === "partner" || currentScreen === "panel") {
-    return <AdminPanel user={user} profile={profile} role={role} onBack={() => setCurrentScreen("home")} />;
->>>>>>> origin/Michel
   }
 
   return (
     <>
       <Notification />
-      <Navbar onMenuToggle={() => {}} />
+      <Navbar
+        onMenuToggle={() => {}}
+        onProfileClick={() => setCurrentScreen("panel")}
+      />
       <HomePage />
-      <BottomNav user={user} />
+      <BottomNav />
     </>
   );
 }
