@@ -1,8 +1,14 @@
 {
   "version": 2,
+<<<<<<< HEAD
   "dgSpecHash": "Va7/VCJRa44=",
   "success": true,
   "projectFilePath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+=======
+  "dgSpecHash": "VkkiNjOrok8=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+>>>>>>> Enzo
   "expectedPackageFiles": [
     "C:\\Users\\DS2\\.nuget\\packages\\azure.core\\1.47.1\\azure.core.1.47.1.nupkg.sha512",
     "C:\\Users\\DS2\\.nuget\\packages\\azure.identity\\1.14.2\\azure.identity.1.14.2.nupkg.sha512",
@@ -136,12 +142,30 @@
   ],
   "logs": [
     {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "O pacote 'Microsoft.OpenApi' 2.0.0 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc",
+      "projectPath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+      "libraryId": "Microsoft.OpenApi",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
       "code": "NU1901",
       "level": "Warning",
       "message": "O pacote 'NuGet.Packaging' 6.12.1 tem uma baixa vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg",
+<<<<<<< HEAD
       "projectPath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
       "warningLevel": 1,
       "filePath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+=======
+      "projectPath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+>>>>>>> Enzo
       "libraryId": "NuGet.Packaging",
       "targetGraphs": [
         "net10.0"
@@ -151,9 +175,15 @@
       "code": "NU1901",
       "level": "Warning",
       "message": "O pacote 'NuGet.Protocol' 6.12.1 tem uma baixa vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg",
+<<<<<<< HEAD
       "projectPath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
       "warningLevel": 1,
       "filePath": "C:\\Users\\DS2\\Desktop\\Projetos\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+=======
+      "projectPath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\DS2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+>>>>>>> Enzo
       "libraryId": "NuGet.Protocol",
       "targetGraphs": [
         "net10.0"

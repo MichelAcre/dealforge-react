@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { platformIcons } from "../../data/mockData";
 import styles from "./GameDetailModal.module.css";
 import ModalGame from "../ModalGame/ModalGame";
 import ModalInfo from "../ModalInfo/ModalInfo";
@@ -7,17 +6,28 @@ import ModalInfo from "../ModalInfo/ModalInfo";
 export default function GameDetailModal({ game, onClose }) {
   if (!game) return null;
 
-  const platforms = Object.entries(game.platforms || {});
+  const platforms = (game.offers || []).map((offer) => [
+    offer.store?.slug || offer.store?.name || String(offer.id),
+    {
+      price: offer.discountedPrice ?? offer.discounted_price ?? 0,
+      originalPrice: offer.originalPrice ?? offer.original_price ?? 0,
+      discount: offer.discountPercentage ?? offer.discount_percentage ?? 0,
+      store: offer.store,
+      url: offer.offerUrl ?? offer.offer_url,
+      affiliateUrl: offer.affiliateUrl ?? offer.affiliate_url,
+      currency: offer.currency,
+    },
+  ]);
 
   const sortedPlatforms = [...platforms].sort(
-    (a, b) => a[1].price - b[1].price
+    (a, b) => a[1].price - b[1].price,
   );
 
   const bestPlatformKey = sortedPlatforms[0]?.[0];
   const bestPlatformInfo = bestPlatformKey
-    ? platformIcons[bestPlatformKey] || {
+    ? {
         icon: "bi-controller",
-        label: bestPlatformKey,
+        label: sortedPlatforms[0]?.[1]?.store?.name || bestPlatformKey,
       }
     : null;
 
@@ -90,15 +100,10 @@ export default function GameDetailModal({ game, onClose }) {
     style: { touchAction: "none" },
   };
 
-  const dataHoje = new Date();
-  const dataFinal = new Date(new Date().getFullYear(), 11, 31);
-  const inicio = Number(dataHoje);
-  const final = Number(dataFinal);
-  const randomTimeStamp = Math.round(Math.random() * (final - inicio) + inicio);
-  const dataAleatoria = new Date(randomTimeStamp);
-  const dia = String(dataAleatoria.getDate()).padStart(2, "0");
-  const mes = String(dataAleatoria.getMonth() + 1).padStart(2, "0");
-  const ano = String(dataAleatoria.getFullYear()).padStart(2, "0");
+  const expiraEm =
+    sortedPlatforms[0]?.[1]?.expiresAt ||
+    sortedPlatforms[0]?.[1]?.expires_at ||
+    null;
 
   return (
     <div className={`${styles.overlay} d-flex flex-wrap`} onClick={onClose}>
@@ -116,7 +121,11 @@ export default function GameDetailModal({ game, onClose }) {
         sortedPlatforms={sortedPlatforms}
         showAllPlatforms={showAllPlatforms}
         setShowAllPlatforms={setShowAllPlatforms}
-        expiraEm={`${dia}/${mes}/${ano}`}
+        expiraEm={
+          expiraEm
+            ? new Date(expiraEm).toLocaleDateString("pt-BR")
+            : "Sem expiração"
+        }
         dragStyle={dragStyle}
       />
     </div>

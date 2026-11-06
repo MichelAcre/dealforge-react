@@ -1,107 +1,198 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { supabase } from "../lib/supabaseClient";
+import { useAuth } from "./AuthContext";
 
 const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState([]);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const { user } = useAuth();
 
   useEffect(() => {
-    const storedCart = localStorage.getItem("dealforge_cart")
+    let mounted = true;
 
-    if (storedCart){
-      const parsedCart = JSON.parse(storedCart);
+    const loadCart = async () => {
+      if (!user?.id) {
+        setCart([]);
+        setError(null);
+        setLoading(false);
+        return;
+      }
 
-      setCart(parsedCart)
-    }
-    setIsLoaded(true);
-  }, []);
+      setLoading(true);
+      setError(null);
 
-  const addToCart = ({ game, platform }) => {
-    const existingItem = cart.find(
-      (item) => item.game.id === game.id && item.platform === platform,
-    );
+      const { data, error } = await supabase
+        .from("cart")
+        .select(
+          `id, user_id, game_id, quantity, created_at, updated_at, games (*)`,
+        )
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (!mounted) return;
+
+      if (error) {
+        setCart([]);
+        setError(error);
+        setLoading(false);
+        throw error;
+      }
+
+      setCart(
+        (data || []).map((item) => ({
+          id: item.id,
+          quantity: item.quantity,
+          game: item.games,
+          user_id: item.user_id,
+          game_id: item.game_id,
+          created_at: item.created_at,
+          updated_at: item.updated_at,
+        })),
+      );
+      setLoading(false);
+    };
+
+    loadCart().catch((err) => {
+      setError(err);
+      setLoading(false);
+    });
+
+    return () => {
+      mounted = false;
+    };
+  }, [user?.id]);
+
+  const addToCart = async ({ game }) => {
+    if (!user?.id) return;
+
+    const existingItem = cart.find((item) => item.game?.id === game.id);
 
     if (existingItem) {
-      setCart(
-        cart.map((item) => {
-          if (item.game.id === game.id && item.platform === platform) {
-            return {
-              ...item,
-              quantity: item.quantity + 1,
-            };
-          }
-          return item;
-        }),
+      const nextQuantity = existingItem.quantity + 1;
+      const { error } = await supabase
+        .from("cart")
+        .update({ quantity: nextQuantity })
+        .eq("id", existingItem.id);
+
+      if (error) throw error;
+
+      setCart((current) =>
+        current.map((item) =>
+          item.id === existingItem.id
+            ? { ...item, quantity: nextQuantity }
+            : item,
+        ),
       );
     } else {
-      setCart([...cart, { game, platform, quantity: 1 }]);
+      const { data, error } = await supabase
+        .from("cart")
+        .insert({ user_id: user.id, game_id: game.id, quantity: 1 })
+        .select("id, user_id, game_id, quantity, games (*)")
+        .single();
+
+      if (error) throw error;
+
+      setCart((current) => [
+        {
+          id: data.id,
+          quantity: data.quantity,
+          game: data.games,
+          user_id: data.user_id,
+          game_id: data.game_id,
+        },
+        ...current,
+      ]);
     }
   };
-  const removeFromCart = ({game, platform}) => {
-    setCart(
-      cart.filter(
-        (item) => item.game.id !== game.id || item.platform !== platform,
+
+  const removeFromCart = async ({ game }) => {
+    const existingItem = cart.find((item) => item.game?.id === game.id);
+    if (!existingItem) return;
+
+    const { error } = await supabase
+      .from("cart")
+      .delete()
+      .eq("id", existingItem.id);
+    if (error) throw error;
+
+    setCart((current) => current.filter((item) => item.id !== existingItem.id));
+  };
+
+  const increaseQuantity = async ({ game }) => {
+    const existingItem = cart.find((item) => item.game?.id === game.id);
+    if (!existingItem) return;
+
+    const nextQuantity = existingItem.quantity + 1;
+    const { error } = await supabase
+      .from("cart")
+      .update({ quantity: nextQuantity })
+      .eq("id", existingItem.id);
+
+    if (error) throw error;
+
+    setCart((current) =>
+      current.map((item) =>
+        item.id === existingItem.id
+          ? { ...item, quantity: nextQuantity }
+          : item,
       ),
     );
   };
-  const increaseQuantity = ({game, platform}) => {
-    setCart(
-      cart.map((item) => {
-        if (item.game.id === game.id && item.platform === platform) {
-          return {
-            ...item,
-            quantity: item.quantity + 1,
-          };
-        } else {
-          return item;
-        }
-      }),
-    );
-  };
-  const decreaseQuantity = ({game, platform}) => {
-    const gameCurrent = cart.find(
-      (item) => item.game.id === game.id && item.platform === platform,
-    );
+
+  const decreaseQuantity = async ({ game }) => {
+    const gameCurrent = cart.find((item) => item.game?.id === game.id);
 
     if (!gameCurrent) return;
 
-      if (gameCurrent.quantity === 1) {
-        setCart(
-          cart.filter(
-            (item) => item.game.id !== game.id || item.platform !== platform,
-          ),
-        );
-      } else {
-        setCart(
-      cart.map((item) => {
-        if (item.game.id === game.id && item.platform === platform) {
-          return {
-            ...item,
-            quantity: item.quantity - 1,
-          };
-        } else {
-          return item;
-        }
-      }),
+    if (gameCurrent.quantity === 1) {
+      const { error } = await supabase
+        .from("cart")
+        .delete()
+        .eq("id", gameCurrent.id);
+      if (error) throw error;
+
+      setCart((current) =>
+        current.filter((item) => item.id !== gameCurrent.id),
+      );
+      return;
+    }
+
+    const nextQuantity = gameCurrent.quantity - 1;
+    const { error } = await supabase
+      .from("cart")
+      .update({ quantity: nextQuantity })
+      .eq("id", gameCurrent.id);
+
+    if (error) throw error;
+
+    setCart((current) =>
+      current.map((item) =>
+        item.id === gameCurrent.id ? { ...item, quantity: nextQuantity } : item,
+      ),
     );
-      }
-  };
-  const clearCart = () => {
-    setCart([])
   };
 
-  useEffect(() => {
-    if(!isLoaded) return;
-    const stringifiedCart = JSON.stringify(cart);
+  const clearCart = async () => {
+    if (!user?.id) return;
 
-    localStorage.setItem("dealforge_cart", stringifiedCart)
-  }, [cart]);
+    const { error } = await supabase
+      .from("cart")
+      .delete()
+      .eq("user_id", user.id);
+    if (error) throw error;
+
+    setCart([]);
+  };
 
   return (
     <CartContext.Provider
       value={{
         cart,
+        loading,
+        error,
         addToCart,
         removeFromCart,
         increaseQuantity,
