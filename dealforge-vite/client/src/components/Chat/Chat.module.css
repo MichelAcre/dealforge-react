@@ -1,0 +1,106 @@
+.chat_container {
+  height: 600px;
+  width: 300px;
+  background-color: #212121;
+  border-radius: 0 0 1em 1em;
+  box-shadow: 5px 5px 15px 5px rgba(0, 0, 0, 0.3);
+  -webkit-box-shadow: 5px 5px 15px 5px rgba(0, 0, 0, 0.3);
+}
+
+.chat_body {
+  padding: 0 10px;
+  height: 300px;
+  overflow-y: scroll;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+.chat_body::-webkit-scrollbar {
+  display: none;
+}
+
+.message_container {
+  max-width: 250px;
+  width: fit-content;
+  background-color: #000;
+  margin-top: 10px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  align-self: start;
+}
+
+.message_mine {
+  align-self: end;
+  background: #FF4C00;
+}
+
+.chat_footer {
+  width: 100%;
+  padding: 0 10px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  bottom: 0;
+  height: 50px;
+  background-color: #343434;
+  border-radius: 1em;
+}
+
+.meu_input_texto {
+  color: #ffffff;
+}
+
+.chat_suporte{
+  padding-bottom: 2px;
+  padding-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 50px;
+  width: 300px;
+  background-color: #343434;
+  border-radius: 1em 1em 0 0;
+}
+
+.zero_margem{
+  margin: 0px !important; /* usei para corrigir a margem do h1 do suporte, o important só força ele a ficar do jeito certo. */
+  font-weight: bold;
+  --df-font-display: 'Raleway', sans-serif;
+  --df-font-body: 'Roboto', sans-serif;
+} /* o important não fez NADA. */
+
+.visibilidade_btn{
+  display: flex;
+  justify-content: flex-end !important;
+  color: #FFE4BA;
+  margin-left: auto;
+}
+
+.fixar_direita{
+  /* Novo: Posicionamento fixo */
+  position: fixed; /* Tira do fluxo da página */
+  right: 0;        /* Gruda na borda direita */
+  bottom: 0;       /* Gruda na borda inferior (use top: 0 se quiser no topo) */
+  z-index: 1000;   /* Garante que fique acima de todos os outros elementos */
+  margin-right: 20px;
+}
+
+.chat_container_aberto {
+  height: 400px;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  background-color: #212121;
+  border-radius: 1em 1em 0 0;
+  box-shadow: 0px -5px 15px rgba(0,0,0,0.3);
+  transform: translateY(0);
+  transition: transform 0.3s ease;
+}
+
+.chat_container_fechado {
+  height: 400px; /* mesma altura! */
+  width: 300px;
+  transform: translateY(350px); /* deixa só o header visível */
+  transition: transform 0.3s ease;
+}
+
