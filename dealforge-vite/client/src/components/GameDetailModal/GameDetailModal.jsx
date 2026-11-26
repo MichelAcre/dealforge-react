@@ -4,10 +4,9 @@ import ModalGame from "../ModalGame/ModalGame";
 import ModalInfo from "../ModalInfo/ModalInfo";
 
 export default function GameDetailModal({ game, onClose }) {
-  if (!game) return null;
-
-  const platforms = (game.offers || []).map((offer) => [
-    offer.store?.slug || offer.store?.name || String(offer.id),
+  
+const platforms = (Array.isArray(game.offers) ? game.offers : []).map((offer) => [
+  offer.store?.slug || offer.store?.name || String(offer.id),
     {
       price: offer.discountedPrice ?? offer.discounted_price ?? 0,
       originalPrice: offer.originalPrice ?? offer.original_price ?? 0,
@@ -18,31 +17,33 @@ export default function GameDetailModal({ game, onClose }) {
       currency: offer.currency,
     },
   ]);
-
+  
   const sortedPlatforms = [...platforms].sort(
     (a, b) => a[1].price - b[1].price,
   );
-
+  
   const bestPlatformKey = sortedPlatforms[0]?.[0];
   const bestPlatformInfo = bestPlatformKey
-    ? {
-        icon: "bi-controller",
-        label: sortedPlatforms[0]?.[1]?.store?.name || bestPlatformKey,
-      }
-    : null;
-
+  ? {
+    icon: "bi-controller",
+    label: sortedPlatforms[0]?.[1]?.store?.name || bestPlatformKey,
+  }
+  : null;
+  
   const [showAllPlatforms, setShowAllPlatforms] = useState(false);
-
+  
   useEffect(() => {
     setShowAllPlatforms(false);
   }, [game.id]);
-
+  
   const [dragY, setDragY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-
+  
   const startYRef = useRef(0);
   const dragYRef = useRef(0);
-
+  
+  if (!game) return null;
+  
   const CLOSE_THRESHOLD = 360;
   const CLICK_THRESHOLD = 8;
 

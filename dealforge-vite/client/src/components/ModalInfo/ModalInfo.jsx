@@ -50,9 +50,10 @@ export default function ModalInfo({
             )}
             <div>
               R${" "}
-              {bestOffer?.price?.toFixed(2) ||
-                game.bestPrice?.value?.toFixed?.(2) ||
-                "-"}
+              {bestOffer?.price?.toFixed?.(2) ||
+              (typeof game.best_price === "number" ? game.best_price.toFixed(2) : null) ||
+              game.bestPrice?.value?.toFixed?.(2) ||
+              "-"}
             </div>
           </div>
 
