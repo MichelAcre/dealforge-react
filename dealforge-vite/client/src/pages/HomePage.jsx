@@ -20,6 +20,10 @@ const GENRES = [
 ];
 
 export default function HomePage() {
+  const { user, profile } = useAuth();
+  const { showNotification } = useNotification();
+
+  const [allGames, setAllGames] = useState([]);
   const [games, setGames] = useState([]);
   const [featured, setFeatured] = useState([]);
   const [promos, setPromos] = useState([]);
@@ -29,48 +33,95 @@ export default function HomePage() {
   const [genre, setGenre] = useState("Todos");
   const [selectedGame, setSelectedGame] = useState(null);
   const [copiedCode, setCopiedCode] = useState("");
-  const { showNotification } = useNotification();
 
   useEffect(() => {
-  showNotification({
-    message: `Registro efetuado com sucesso! Um e-mail de verificação foi enviado para ${user.email}.`,
-    type: "success",
-    duration: 3000,
-  });
-}, []);
+    if (user?.email) {
+      showNotification({
+        message: `Registro efetuado com sucesso! Um e-mail de verificação foi enviado para ${user.email}.`,
+        type: "success",
+        duration: 3000,
+      });
+    }
+  }, [user, showNotification]);
 
   useEffect(() => {
     const load = async () => {
-      const [gamesRes, featuredRes, promoRes] = await Promise.all([
-        api.getGames(),
-        api.getFeaturedGames(),
-        api.getPromoCodes(),
-      ]);
-      setGames(gamesRes.data);
-      setFeatured(featuredRes);
-      setPromos(promoRes.filter((promo) => promo.isActive));
-      setLoading(false);
+      try {
+        const gamesRes = await api.getGames();
+        const lista = Array.isArray(gamesRes)
+          ? gamesRes
+          : Array.isArray(gamesRes?.data)
+            ? gamesRes.data
+            : [];
+
+        console.log("JOGOS CARREGADOS NA HOMEPAGE:", lista);
+        setAllGames(lista);
+        setGames(lista);
+      } catch (err) {
+        console.error("Erro ao carregar jogos:", err);
+      } finally {
+        setLoading(false);
+      }
+
+      try {
+        const featuredRes = await api.getFeaturedGames();
+        const destaques = Array.isArray(featuredRes)
+          ? featuredRes
+          : Array.isArray(featuredRes?.data)
+            ? featuredRes.data
+            : [];
+        setFeatured(destaques);
+      } catch (err) {
+        console.error("Erro ao carregar destaques:", err);
+      }
+
+      try {
+        const promoRes = await api.getPromoCodes();
+        const codigos = Array.isArray(promoRes)
+          ? promoRes
+          : Array.isArray(promoRes?.data)
+            ? promoRes.data
+            : [];
+        setPromos(codigos.filter((promo) => promo.isActive));
+      } catch (err) {
+        console.error("Erro ao carregar promos:", err);
+      }
     };
+
     load();
   }, []);
 
-  const handleSearch = async () => {
-    setLoading(true);
-    const filters = {};
-    if (search) filters.search = search;
-    if (platform !== "Todos") filters.platform = platform;
-    if (genre !== "Todos") filters.genre = genre;
-    const res = await api.getGames(filters);
-    setGames(res.data);
-    setLoading(false);
-  };
-
   useEffect(() => {
-    handleSearch();
-  }, [platform, genre]);
+    const termo = search.trim().toLowerCase();
+
+    const filtrados = allGames.filter((game) => {
+      const nomeJogo = (game.title || game.name || "").toLowerCase();
+      const bateBusca = !termo || nomeJogo.includes(termo);
+
+      const batePlataforma =
+        platform === "Todos" ||
+        game.platform?.toLowerCase() === platform.toLowerCase() ||
+        Boolean(game.platforms?.[platform.toLowerCase()]) ||
+        game.platforms?.some?.(
+          (p) => (p?.name || p)?.toLowerCase?.() === platform.toLowerCase(),
+        );
+
+      const bateGenero =
+        genre === "Todos" ||
+        (Array.isArray(game.genre)
+          ? game.genre.some((g) => g.toLowerCase() === genre.toLowerCase())
+          : game.genre?.toLowerCase() === genre.toLowerCase()) ||
+        game.genres?.some?.(
+          (g) => (g?.name || g)?.toLowerCase?.() === genre.toLowerCase(),
+        );
+
+      return bateBusca && batePlataforma && bateGenero;
+    });
+
+    setGames(filtrados);
+  }, [search, platform, genre, allGames]);
 
   const socketRef = useRef(null);
-  const { user, profile } = useAuth();
   const [roomId, setRoomId] = useState(null);
 
   useEffect(() => {
@@ -95,7 +146,7 @@ export default function HomePage() {
         socketRef.current.disconnect();
       }
     };
-  }, [user]);
+  }, [user, profile]);
 
   const copyCode = (code) => {
     navigator.clipboard.writeText(code).catch(() => {});
@@ -156,11 +207,16 @@ export default function HomePage() {
                 placeholder="Seu próximo jogo..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                  }
+                }}
                 style={{ paddingRight: "3rem" }}
               />
               <button
-                onClick={handleSearch}
+                type="button"
+                onClick={() => {}}
                 style={{
                   position: "absolute",
                   right: 8,
@@ -177,7 +233,7 @@ export default function HomePage() {
                 />
               </button>
             </div>
-            <button className="df-search-btn" onClick={handleSearch}>
+            <button type="button" className="df-search-btn" onClick={() => {}}>
               <i className="bi bi-sliders" />
             </button>
           </div>
@@ -231,6 +287,7 @@ export default function HomePage() {
                 return (
                   <button
                     key={p}
+                    type="button"
                     className={`df-pill ${platform === p ? "active" : ""}`}
                     onClick={() => setPlatform(p)}
                   >
@@ -255,6 +312,7 @@ export default function HomePage() {
               {GENRES.map((g) => (
                 <button
                   key={g}
+                  type="button"
                   className={`df-pill ${genre === g ? "active" : ""}`}
                   onClick={() => setGenre(g)}
                 >

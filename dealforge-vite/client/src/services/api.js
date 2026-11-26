@@ -214,18 +214,21 @@ export const api = {
 },
 
 getGames: async () => {
-  const { data, error } = await supabase
-    .from("games")
-    .select("*");
+    const { data, error } = await supabase
+      .from("games")
+      .select(DEFAULT_SELECT)
+      .eq("is_active", true)
+      .order("updated_at", { ascending: false });
 
-  console.log("SUPABASE DATA:", data);
-  console.log("SUPABASE ERROR:", error);
+    const listaNormalizada = ensureData(data, error).map(normalizeGame);
 
-  return {
-    data: data || [],
-    total: data?.length || 0,
-  };
-},
+    console.log("SUPABASE DATA NORMALIZADO:", listaNormalizada);
+
+    return {
+      data: listaNormalizada,
+      total: listaNormalizada.length,
+    };
+  },
 
   getGameById: async (id) => {
     const { data, error } = await supabase
