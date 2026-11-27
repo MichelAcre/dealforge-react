@@ -34,15 +34,7 @@ export default function HomePage() {
   const [selectedGame, setSelectedGame] = useState(null);
   const [copiedCode, setCopiedCode] = useState("");
 
-  useEffect(() => {
-    if (user?.email) {
-      showNotification({
-        message: `Registro efetuado com sucesso! Um e-mail de verificação foi enviado para ${user.email}.`,
-        type: "success",
-        duration: 3000,
-      });
-    }
-  }, [user, showNotification]);
+ 
 
   useEffect(() => {
     const load = async () => {
