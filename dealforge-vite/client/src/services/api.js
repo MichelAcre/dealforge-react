@@ -56,7 +56,7 @@ const DEFAULT_SELECT = `
   ),
   system_requirements (
     id,
-    operating_system,
+    os, os_version,
     processor,
     memory,
     graphics_card,
@@ -65,6 +65,9 @@ const DEFAULT_SELECT = `
     requirement_type
   )
 `;
+
+ const OS_LABELS = { 1: "Windows", 2: "MacOS", 3: "Linux", 4: "SteamOS" };
+ const REQUIREMENT_TYPE_LABELS = { 1: "Minimum", 2: "Recommended" };
 
 const ensureData = (data, error) => {
   if (error) {
@@ -160,13 +163,14 @@ const normalizeGame = (game) => {
     reviews: game.reviews ?? [],
     sysReqs: game.system_requirements?.[0]
       ? {
-          os: game.system_requirements[0].operating_system,
+          os: OS_LABELS[game.system_requirements[0].os] ?? "Unknown",
+          osVersion: game.system_requirements[0].os_version,
           cpu: game.system_requirements[0].processor,
           ram: game.system_requirements[0].memory,
           gpu: game.system_requirements[0].graphics_card,
           storage: game.system_requirements[0].storage,
           additionalInfo: game.system_requirements[0].additional_information,
-          requirementType: game.system_requirements[0].requirement_type,
+          requirementType: REQUIREMENT_TYPE_LABELS[game.system_requirements[0].requirement_type] ?? "Unknown",
         }
       : null,
     isFeatured: activeOffers.length > 0,
@@ -278,7 +282,7 @@ getGames: async () => {
         games (
           id,
           title,
-          slug,
+          slug
         ),
         stores (
           id,
