@@ -3,6 +3,7 @@ import { api } from "../services/api";
 import GameCard from "../components/GameCard/GameCard";
 import GameDetailModal from "../components/GameDetailModal/GameDetailModal";
 import PromoCard from "../components/PromoCard/PromoCard";
+import Footer from "../components/Footer/Footer";
 import { io } from "socket.io-client";
 import { useAuth } from "../context/AuthContext";
 import Chat from "../components/Chat/Chat";
@@ -34,15 +35,7 @@ export default function HomePage() {
   const [selectedGame, setSelectedGame] = useState(null);
   const [copiedCode, setCopiedCode] = useState("");
 
-  useEffect(() => {
-    if (user?.email) {
-      showNotification({
-        message: `Registro efetuado com sucesso! Um e-mail de verificação foi enviado para ${user.email}.`,
-        type: "success",
-        duration: 3000,
-      });
-    }
-  }, [user, showNotification]);
+
 
   useEffect(() => {
     const load = async () => {
