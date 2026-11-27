@@ -36,7 +36,6 @@ export default function HomePage() {
   const [copiedCode, setCopiedCode] = useState("");
 
 
-
   useEffect(() => {
     const load = async () => {
       try {
