@@ -1,7 +1,7 @@
 using DealForge.API.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace dealforgeApi.Models;
+namespace DealForge.API.Data;
 
 public class AppDbContext : DbContext
 {
