@@ -1,0 +1,265 @@
+.modalInfo {
+  width: 100%;
+  height: 92vh;
+  max-width: 360px;
+  background: #300006;
+  border-radius: 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--df-border);
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.modalInfo::-webkit-scrollbar {
+  display: none;
+}
+
+.priceCard {
+  background-image: linear-gradient(90deg, #d20751 0%, #6c0024 100%);
+  margin: 5px;
+  margin-bottom: 0;
+  border-top-left-radius: 28px;
+  border-top-right-radius: 28px;
+  padding: 14px;
+  border: 1px solid #fff;
+}
+
+.priceCardHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.priceLabel {
+  font-family: var(--df-font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  text-decoration: underline 2px;
+}
+
+.priceExpire {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.priceRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.priceRowOthers {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.priceValue {
+  display: flex;
+  gap: 5px;
+  font-family: var(--df-font-display);
+  font-size: 2.4rem;
+  font-weight: 900;
+  color: white;
+  line-height: 1;
+}
+
+.priceValueOthers {
+  display: flex;
+  gap: 5px;
+  font-family: var(--df-font-display);
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: white;
+  line-height: 1;
+}
+
+.discountPercentage {
+  color: #13e300;
+  font-size: 1.4rem;
+  align-self: center;
+}
+
+.discountPercentageOthers {
+  color: #13e300;
+  font-size: 1rem;
+  align-self: center;
+}
+
+.priceMeta {
+  text-align: right;
+}
+
+.pricePlatform {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.priceOriginal {
+  margin-top: 3px;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.45);
+  text-decoration: line-through;
+}
+
+.platformComparison {
+  background: #76001c;
+  margin: 5px;
+  margin-top: 0;
+  border-bottom-left-radius: 28px;
+  border-bottom-right-radius: 28px;
+  padding: 14px;
+  border: 1px solid #fff;
+}
+
+.platformButton {
+  display: flex;
+  align-items: center;
+  max-height: 48px;
+  margin: 10px 0;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 1px solid #fff;
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+  padding: 10px;
+  text-transform: none;
+  text-decoration: none;
+  font-size: 1.3rem;
+  justify-content: space-between;
+  transition: 0.2s;
+}
+
+.platformButton:hover {
+  background-color: rgba(255, 255, 255, 0.6);
+  color: #000;
+}
+
+.moreBtn {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+
+  & p{
+    line-height: 0;
+    margin: 0;
+  }
+}
+
+.systemReqs {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid #fff;
+  backdrop-filter: blur(10px);
+  color: #fff;
+  border-radius: 15px;
+  margin: 10px;
+}
+
+.systemReqs h1 {
+  text-decoration: underline;
+  font-size: 30px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.pcReqs {
+  background: rgba(255, 255, 255, 0.7);
+  color: #76001c;
+  font-weight: 800;
+  font-size: 20px;
+  text-align: start;
+  border-radius: 25px;
+  padding: 5px 20px;
+  margin: 5px;
+}
+
+.pcReqs p {
+  color: #524b42;
+  font-size: 15px;
+  text-decoration: none;
+  margin: 5px 0px 10px;
+  line-height: 0;
+}
+
+.addInfo {
+  display: flex;
+  background: rgba(255, 255, 255, 0.7);
+  color: #76001c;
+  font-weight: 800;
+  font-size: 20px;
+  text-align: start;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  border-bottom-left-radius: 25px;
+  border-bottom-right-radius: 25px;
+  padding: 5px 20px;
+  margin: 5px;
+  justify-content: space-between;
+  text-decoration: none;
+}
+
+.addInfo p {
+  color: #524b42;
+  font-size: 15px;
+  margin: 5px 0px 10px;
+  line-height: 0;
+}
+
+.addInfo i {
+  font-size: 2rem;
+}
+
+.actionButtons {
+  display: flex;
+  margin: 10px;
+  font-size: 30pt;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .modalInfo {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .priceValue {
+    font-size: 2rem;
+  }
+
+  .priceValueOthers {
+    font-size: 1.2rem;
+  }
+
+  .systemReqs h1 {
+    font-size: 24px;
+  }
+
+  .platformButton {
+    font-size: 1rem;
+  }
+}
+
+.bestOffer{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  height: 20px;
+  width: auto;
+  padding: 0 5px;
+  border-radius: 10px;
+  color: #000;
+  background: #fff;
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 800;
+}

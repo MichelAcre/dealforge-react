@@ -1,7 +1,7 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "Servidor de teste para projeto chamado devChat",
+  "description": "Servidor para suporte da DealForge.",
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
@@ -11,6 +11,7 @@
   "license": "ISC",
   "dependencies": {
     "express": "^4.18.2",
+    "lowdb": "^7.0.1",
     "socket.io": "^4.7.2"
   },
   "devDependencies": {

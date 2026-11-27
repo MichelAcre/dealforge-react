@@ -8,4 +8,7 @@ export default defineConfig({
     host: true,
     open: true,
   },
+  resolve: {
+    jsconfiPaths: true,
+  },
 })

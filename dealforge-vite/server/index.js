@@ -23,6 +23,7 @@ const PORT = 3001; // Porta na qual o servidor irá escutar conexões
 // EVENT LISTENER: Quando um cliente se conecta
 // =============================================
 io.on("connection", (socket) => {
+    socket.data.username = "Anônimo";
   // "socket" representa a conexão de um único cliente
   // Cada cliente que se conecta recebe um novo objeto "socket"
   // socket.id: ID único do c liente (gerado automaticamente)
@@ -33,9 +34,16 @@ io.on("connection", (socket) => {
   // ==================================
   socket.on("set_username", (username) => {
     // Armazena o nome de usuário no objeto socket para uso posterior
-    socket.data.username = username;
+    socket.data.username = username || "Anônimo";
     // Registra no console que um usuário conectou
-    userName(username, socket.id);
+    userName(username, socket.id, socket.data.email || "Convidado");
+  });
+
+    socket.on("set_email", (email) => {
+    // Armazena o email de usuário no objeto socket para uso posterior
+    socket.data.email = email || "Convidado";
+    // Registra no console que um usuário conectou
+    userName(socket.data.username || "Anônimo", socket.id, email);
   });
 
   // ==================================
@@ -51,26 +59,57 @@ io.on("connection", (socket) => {
   });
 
   // ==================================
-  // EVENTO: Servidor recebe mensagem
+  // EVENTO: Usuário entra em uma room privada
   // ==================================
 
+  socket.on("join_room", (roomId) => {
+    if (!roomId) return;
+    socket.join(roomId);
+    socket.data.roomId = roomId;
+  });
+
+  socket.on("leave_room", (roomId) => {
+    if (!roomId) return;
+    socket.leave(roomId);
+    if (socket.data.roomId === roomId) {
+      socket.data.roomId = null;
+    }
+  });
+
+  // ==================================
+  // EVENTO: Servidor recebe mensagem privada
+  // ==================================
+
+  socket.on("send_message", ({ roomId, text }) => {
+    if (!roomId || !text) return;
+
+    const message = {
+      roomId,
+      text,
+      authorId: socket.id,
+      author: socket.data.username,
+      receivedAt: new Date().toISOString(),
+    };
+
+    io.to(roomId).emit("receive_message", message);
+    io.emit("admin_room_message", message);
+    console.log(`Mensagem privada enviada para room ${roomId} por ${socket.data.username}`);
+  });
+
   socket.on("message", (text) => {
-    // Quando um cliente envia uma mensagem, o servidor:
-    // 1. Cria um objeto com dados da mensagem
-    // 2. Envia para TODOS os clientes conectados usando io.emit()
-    // Isso permite que todos vejam a mensagem em tempo real
     io.emit("receive_message", {
       text,
       authorId: socket.id,
       author: socket.data.username,
+      receivedAt: new Date().toISOString(),
     });
-    console.log(`Usuário ${socket.data.username} enviou uma mensagem!`);
+    console.log(`Usuário ${socket.data.username} enviou uma mensagem pública!`);
   });
 });
 
 // Registra no console quando um novo usuário se conecta
-const userName = (username, id) => {
-  console.log(`Usuário ${username} conectado com o seguinte id: ${id}`);
+const userName = (username, id, email) => {
+  console.log(`Usuário ${username} (${email}) conectado com o seguinte id: ${id}`);
 };
 
 // ==================================
