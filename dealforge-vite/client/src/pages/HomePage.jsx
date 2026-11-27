@@ -437,6 +437,7 @@ export default function HomePage() {
           onClose={() => setSelectedGame(null)}
         />
       )}
+      <Footer />
     </div>
   );
 }

@@ -1,8 +1,19 @@
 /* DealForge - Design System from Figma */
 
 @font-face {
-  font-family: Kelvinized;
-  src: url(../src/assets/fonts/Kelvinized);
+  font-family: "Mario";
+
+  src:
+    url("/fonts/New Super Mario Font U.ttf")
+    format("truetype");
+}
+
+@font-face {
+  font-family: "Unown";
+
+  src:
+    url("/fonts/Unown.ttf")
+    format("truetype");
 }
 
 :root {
@@ -54,6 +65,7 @@
 
 body {
   font-family: var(--df-font-body);
+
   background: var(--df-bg-primary);
   color: var(--df-text-primary);
   min-height: 100vh;
