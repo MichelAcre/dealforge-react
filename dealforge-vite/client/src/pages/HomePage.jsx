@@ -3,6 +3,7 @@ import { api } from "../services/api";
 import GameCard from "../components/GameCard/GameCard";
 import GameDetailModal from "../components/GameDetailModal/GameDetailModal";
 import PromoCard from "../components/PromoCard/PromoCard";
+import Footer from "../components/Footer/Footer";
 import { io } from "socket.io-client";
 import { useAuth } from "../context/AuthContext";
 import Chat from "../components/Chat/Chat";
@@ -34,7 +35,6 @@ export default function HomePage() {
   const [selectedGame, setSelectedGame] = useState(null);
   const [copiedCode, setCopiedCode] = useState("");
 
- 
 
   useEffect(() => {
     const load = async () => {
@@ -429,6 +429,7 @@ export default function HomePage() {
           onClose={() => setSelectedGame(null)}
         />
       )}
+      <Footer />
     </div>
   );
 }

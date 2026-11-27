@@ -1,0 +1,226 @@
+.footer {
+  width: 100%;
+  overflow: hidden;
+  color: #f5f5f5;
+  border-top: 3px solid #ff6a00;
+  background:
+    radial-gradient(
+      circle at 50% 48%,
+      rgba(255, 115, 0, 0.28) 0%,
+      rgba(255, 106, 0, 0.1) 28%,
+      transparent 58%
+    ),
+    linear-gradient(
+      90deg,
+      #160e0b 0%,
+      #22140f 50%,
+      #160e0b 100%
+    );
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.topSection {
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 40px 6vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 28px;
+}
+
+.divider {
+  width: 1px;
+  align-self: stretch;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 122, 0, 0.38) 18%,
+    rgba(255, 122, 0, 0.38) 82%,
+    transparent 100%
+  );
+  flex-shrink: 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 15px;
+  min-width: 220px;
+}
+
+.heading {
+  font-family: "Mario", sans-serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.6px;
+  color: #ffffff;
+  margin: 0 0 6px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #ff7b00;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+.linksTitle {
+  margin-top: 12px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #e4ded9;
+  text-decoration: none;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.item:hover {
+  color: #ff9c59;
+  transform: translateX(4px);
+}
+
+.staticItem {
+  cursor: default;
+}
+
+.staticItem:hover {
+  color: #e4ded9;
+  transform: none;
+}
+
+.item svg {
+  color: #ff7b00;
+  font-size: 1.45rem !important;
+  flex-shrink: 0;
+}
+
+.logoArea {
+  flex: 1.15;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.logoArea img {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 22px rgba(255, 120, 0, 0.48))
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+  transition: transform 0.3s ease;
+}
+
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.socials a {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ff944d;
+  background: rgba(255, 122, 0, 0.1);
+  border: 1px solid rgba(255, 122, 0, 0.34);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.socials a:hover {
+  color: #ffffff;
+  background: #ff6a00;
+  border-color: #ff6a00;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(255, 106, 0, 0.42);
+}
+
+.socials svg {
+  font-size: 1.5rem !important;
+}
+
+.bottomBar {
+  width: 100%;
+  box-sizing: border-box;
+  background: #0d0806;
+  border-top: 1px solid rgba(255, 122, 0, 0.25);
+  padding: 14px 20px;
+  text-align: center;
+}
+
+.bottomBar span {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.95rem;
+  color: #bfb7b1;
+  letter-spacing: 0.4px;
+}
+
+.unownBrand {
+  font-family: "Unown", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 2.5px;
+  color: #ff8c3b;
+  margin: 0 4px;
+}
+
+@media (max-width: 1150px) {
+  .topSection {
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 32px;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .logoArea {
+    flex-basis: 100%;
+    order: -1;
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .topSection {
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 20px;
+    gap: 28px;
+  }
+
+  .column {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  .item {
+    justify-content: center;
+  }
+
+  .item:hover {
+    transform: none;
+  }
+
+  .socials {
+    justify-content: center;
+  }
+
+  .logoArea img {
+    max-width: 300px;
+  }
+}
