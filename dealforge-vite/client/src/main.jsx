@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 // import { BrowserRouter } from 'react-router';
 import { AuthProvider } from "./context/AuthContext";
 import { WishlistProvider } from "./context/WishlistContext";
+import { FavoritesProvider } from "./context/FavoritesContext"
 import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { NotificationProvider } from "./context/NotificationContext";
@@ -17,6 +18,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <NotificationProvider>
       <AuthProvider>
         <WishlistProvider>
+          <FavoritesProvider>
           <CartProvider>
             <ThemeProvider>
               <Provider>
@@ -24,6 +26,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
               </Provider>
             </ThemeProvider>
           </CartProvider>
+          </FavoritesProvider>
         </WishlistProvider>
       </AuthProvider>
     </NotificationProvider>

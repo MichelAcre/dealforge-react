@@ -56,7 +56,7 @@ export const WishlistProvider = ({ children }) => {
       setError(err);
       setLoading(false);
     });
-
+    
     return () => {
       mounted = false;
     };

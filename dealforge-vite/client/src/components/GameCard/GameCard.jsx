@@ -2,6 +2,8 @@ import { useState } from "react";
 import style from "./GameCard.module.css";
 import flipBg from "../../assets/GameCard-BG.png"; // ajuste o caminho se necessário
 import { useWishlist } from "../../context/WishlistContext";
+import { useFavorites } from "../../context/FavoritesContext";
+
 
 export default function GameCard({
   game,
@@ -11,6 +13,9 @@ export default function GameCard({
 }) {
   const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
   const isWishlisted = wishlist.some((item) => item.game?.id === game.id);
+  
+    const { favorites, addToFavorites, removeFromFavorites } = useFavorites();
+  const isFavorited = favorites.some((item) => item.game?.id === game.id);
 
   const [flipped, setFlipped] = useState(startFlipped);
 
@@ -54,6 +59,7 @@ export default function GameCard({
               </div>
             )}
 
+            <div className={style.btnSpace}>
             <button
               className={`${style.wishlistBtn} ${isWishlisted ? style.wishlistBtnActive : ""}`}
               onClick={(e) => {
@@ -69,6 +75,24 @@ export default function GameCard({
             >
               <i className={`bi bi-heart${isWishlisted ? "-fill" : ""}`} />
             </button>
+              
+              <button
+              className={`${style.wishlistBtn} ${isFavorited ? style.favoritesBtnActive : ""}`}
+              onClick={(e) => {
+                stopProp(e);
+                if (isFavorited) {
+                  removeFromFavorites(game);
+                } else {
+                  addToFavorites(game);
+                }
+              }}
+              title="Favoritos"
+              type="button"
+            >
+              <i className={`bi bi-star${isFavorited ? "-fill" : ""}`} />
+            </button>
+
+              </div>
           </div>
 
           <div className={style.priceBlock}>
