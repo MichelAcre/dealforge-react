@@ -46,7 +46,6 @@ export default function HomePage() {
             ? gamesRes.data
             : [];
 
-        console.log("JOGOS CARREGADOS NA HOMEPAGE:", lista);
         setAllGames(lista);
         setGames(lista);
       } catch (err) {

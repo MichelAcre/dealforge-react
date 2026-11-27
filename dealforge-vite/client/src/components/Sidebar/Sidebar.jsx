@@ -1,46 +1,39 @@
+import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 const adminNav = [
-  { icon: "bi-speedometer2", label: "Dashboard", view: "dashboard" },
-  { icon: "bi-controller", label: "Jogos", view: "games" },
-  { icon: "bi-tools", label: "Suporte", view: "support" },
-  { icon: "bi-ticket-perforated", label: "Códigos Promo", view: "codes" },
-  { icon: "bi-people", label: "Usuários", view: "users" },
-  { icon: "bi-building", label: "Parceiros", view: "partners" },
-  { icon: "bi-bar-chart", label: "Relatórios", view: "reports" },
-  { icon: "bi-gear", label: "Configurações", view: "settings" },
+  { icon: "bi-speedometer2", label: "Dashboard", to: "/admin", end: true },
+  { icon: "bi-controller", label: "Jogos", to: "/admin/games" },
+  { icon: "bi-tools", label: "Suporte", to: "/admin/support" },
+  { icon: "bi-ticket-perforated", label: "Códigos Promo", to: "/admin/codes" },
+  { icon: "bi-people", label: "Usuários", to: "/admin/users" },
+  { icon: "bi-building", label: "Parceiros", to: "/admin/partners" },
+  { icon: "bi-bar-chart", label: "Relatórios", to: "/admin/reports" },
+  { icon: "bi-gear", label: "Configurações", to: "/admin/settings" },
 ];
 
 const partnerNav = [
-  { icon: "bi-speedometer2", label: "Dashboard", view: "dashboard" },
-  { icon: "bi-tag", label: "Minhas Promoções", view: "promotions" },
-  { icon: "bi-ticket-perforated", label: "Meus Códigos", view: "codes" },
-  { icon: "bi-bar-chart", label: "Relatórios", view: "reports" },
-  { icon: "bi-gear", label: "Configurações", view: "settings" },
+  { icon: "bi-speedometer2", label: "Dashboard", to: "/admin", end: true },
+  { icon: "bi-tag", label: "Minhas Promoções", to: "/admin/promotions" },
+  { icon: "bi-ticket-perforated", label: "Meus Códigos", to: "/admin/codes" },
+  { icon: "bi-bar-chart", label: "Relatórios", to: "/admin/reports" },
+  { icon: "bi-gear", label: "Configurações", to: "/admin/settings" },
 ];
 
 const userNav = [
-  { icon: "bi-person", label: "Perfil", view: "profile" },
-  { icon: "bi-controller", label: "Lista de Desejos", view: "wishlist" },
-  { icon: "bi-cart", label: "Carrinho", view: "cart" },
+  { icon: "bi-person", label: "Perfil", to: "/profile" },
+  { icon: "bi-controller", label: "Lista de Desejos", to: "/wishlist" },
+  { icon: "bi-cart", label: "Carrinho", to: "/cart" },
   {
     icon: "bi-person-standing",
     label: "Acessibilidade",
-    view: "accessibility",
+    to: "/accessibility",
   },
-  { icon: "bi-bar-chart-fill", label: "Seus Pontos", view: "points" },
-  { icon: "bi-gear", label: "Configurações", view: "settings" },
+  { icon: "bi-bar-chart-fill", label: "Seus Pontos", to: "/points" },
+  { icon: "bi-gear", label: "Configurações", to: "/settings" },
 ];
 
-
-
-export default function Sidebar({
-  isOpen,
-  currentView,
-  onViewChange,
-  onClose,
-  onBack,
-}) {
+export default function Sidebar({ isOpen, onClose, onBack }) {
   const { user, profile, role } = useAuth();
   const navItems =
     role === "admin" ? adminNav : role === "partner" ? partnerNav : userNav;
@@ -169,19 +162,16 @@ export default function Sidebar({
 
         <nav className="df-sidebar-nav flex-grow-1">
           {navItems.map((item) => (
-            <a
-              key={item.view}
-              href="#"
-              className={currentView === item.view ? "active" : ""}
-              onClick={(e) => {
-                e.preventDefault();
-                onViewChange(item.view);
-                onClose();
-              }}
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => (isActive ? "active" : "")}
+              onClick={onClose}
             >
               <i className={`bi ${item.icon}`} />
               {item.label}
-            </a>
+            </NavLink>
           ))}
         </nav>
 
@@ -192,11 +182,11 @@ export default function Sidebar({
             marginTop: "auto",
           }}
         >
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              onBack();
+          <Link
+            to="/"
+            onClick={() => {
+              onBack?.();
+              onClose?.();
             }}
             style={{
               display: "flex",
@@ -208,7 +198,7 @@ export default function Sidebar({
             }}
           >
             <i className="bi bi-box-arrow-left" /> Voltar ao site
-          </a>
+          </Link>
         </div>
       </aside>
     </>

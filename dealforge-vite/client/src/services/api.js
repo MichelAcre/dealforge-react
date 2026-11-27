@@ -226,8 +226,6 @@ getGames: async () => {
 
     const listaNormalizada = ensureData(data, error).map(normalizeGame);
 
-    console.log("SUPABASE DATA NORMALIZADO:", listaNormalizada);
-
     return {
       data: listaNormalizada,
       total: listaNormalizada.length,
