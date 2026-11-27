@@ -1,26 +1,32 @@
 {
   "format": 1,
   "restore": {
-    "/Users/DS2/Desktop/dealforge-react/dealforge-api/dealforge-api.csproj": {}
+    "C:\\users\\ds2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj": {}
   },
   "projects": {
-    "/Users/DS2/Desktop/dealforge-react/dealforge-api/dealforge-api.csproj": {
+    "C:\\users\\ds2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/DS2/Desktop/dealforge-react/dealforge-api/dealforge-api.csproj",
+        "projectUniqueName": "C:\\users\\ds2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
         "projectName": "dealforge-api",
-        "projectPath": "/Users/DS2/Desktop/dealforge-react/dealforge-api/dealforge-api.csproj",
-        "packagesPath": "/Users/DS2/.nuget/packages/",
-        "outputPath": "/Users/DS2/Desktop/dealforge-react/dealforge-api/obj/",
+        "projectPath": "C:\\users\\ds2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\dealforge-api.csproj",
+        "packagesPath": "C:\\Users\\DS2\\.nuget\\packages\\",
+        "outputPath": "C:\\users\\ds2\\Desktop\\DealForge\\dealforge-react\\dealforge-api\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "/Users/DS2/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\DS2\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
-          "/usr/local/share/dotnet/library-packs": {},
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -47,6 +53,10 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
+            "EFCore.NamingConventions": {
+              "target": "Package",
+              "version": "[10.0.1, )"
+            },
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
               "version": "[10.0.8, )"
@@ -54,10 +64,6 @@
             "Microsoft.EntityFrameworkCore.Design": {
               "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
               "suppressParent": "All",
-              "target": "Package",
-              "version": "[10.0.8, )"
-            },
-            "Microsoft.EntityFrameworkCore.SqlServer": {
               "target": "Package",
               "version": "[10.0.8, )"
             },
@@ -99,7 +105,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/10.0.302/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

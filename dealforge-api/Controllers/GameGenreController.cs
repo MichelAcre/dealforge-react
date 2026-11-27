@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using DealForge.API.Models;
-using dealforgeApi.Models;
+using DealForge.API.Data;
 
 namespace dealforge_api.Controllers
 {
