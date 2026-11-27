@@ -38,14 +38,15 @@ export default function GameCard({
       <div className={`${style.cardInner} ${flipped ? style.flipped : ""}`}>
         <div className={`${style.cardFace} ${style.cardFront}`}>
           <div className={style.imageWrapper}>
-            <img
-              src={game.coverImage}
-              alt={game.title}
-              className={style.cardImage}
-              onError={(e) => {
-                e.currentTarget.src = `https://via.placeholder.com/400x160/333/666?text=${encodeURIComponent(game.title)}`;
-              }}
-            />
+          <img
+          src={game.coverImage || game.cover_image_url || game.cover_image || `https://placehold.co/400x160/333/666?text=${encodeURIComponent(game.title)}`}
+          alt={game.title}
+          className={style.cardImage}
+          onError={(e) => {
+          e.currentTarget.onerror = null;
+          e.currentTarget.src = `https://placehold.co/400x160/333/666?text=${encodeURIComponent(game.title)}`;
+          }}
+          />
 
             {bestPrice?.discount > 0 && (
               <div className={style.discountBadge}>
@@ -73,9 +74,9 @@ export default function GameCard({
           <div className={style.priceBlock}>
             <div>
               <div className={style.priceLabel}>Melhor preço</div>
-              <div className={style.priceCurrent}>
-                R$ {bestPrice?.value?.toFixed(2)}
-              </div>
+                <div className={style.priceCurrent}>
+                R$ {(game.best_price ?? game.bestPrice?.value)?.toFixed(2)}
+                </div> 
 
               {bestPrice?.discount > 0 && bestPrice?.value && (
                 <div className={style.priceOriginal}>
