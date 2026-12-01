@@ -1,12 +1,13 @@
 import { useAuth } from "../../context/AuthContext";
-import CardUser from "../../components/CardUser";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import { useFavorites } from "../../context/FavoritesContext";
 
 const UserProfile = () => {
-  const DEFAULT_AVATAR = "https://placehold.co/256/orange/white";
+  const DEFAULT_AVATAR = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOFQKU46GDzMUf8QTw2-wBM18tj39pY3x0X2JGisTWpw&s";
 
   const { user, setUser } = useAuth();
+  const { favorites, loading, error, removeFromFavorites } = useFavorites();
   const [description, setDescription] = useState(
     "Clique no botão para adicionar uma descrição."
   )
@@ -159,13 +160,81 @@ console.log("UPLOAD RESULT:", { filePath, uploadData, uploadError });
       </div>
       <div className="d-flex container mt-5 favorites">
         <h2>Jogos Favoritos</h2>
-        <div className="favorite-games">
-        <CardUser img="https://placehold.co/200x200" nome="Terraria" />
-        <CardUser img="https://placehold.co/200x200" nome="Bloons:TD 6" />
-        <CardUser img="https://placehold.co/200x200" nome="Terraria" />
-        <CardUser img="https://placehold.co/200x200" nome="Terraria" />
+<div className="row g-3 mt-2">
+  {loading ? (
+    <div className="p-4">Carregando favoritos...</div>
+  ) : error ? (
+    <div className="p-4">
+      Erro ao carregar favoritos: {error.message}
+    </div>
+  ) : (
+    favorites.map((item) => (
+      <div className="col-md-6 col-xl-4" key={item.id}>
+        <div className="df-promo-card" style={{ padding: "1rem" }}>
+          <img
+            src={
+              item.game?.coverImage ||
+              item.game?.cover_image_url ||
+              item.game?.cover_image ||
+              `https://placehold.co/400x160/333/666?text=${encodeURIComponent(
+                item.game?.title || ""
+              )}`
+            }
+            alt={item.game?.title}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = `https://placehold.co/400x160/333/666?text=${encodeURIComponent(
+                item.game?.title || ""
+              )}`;
+            }}
+          />
 
+          <div
+            style={{
+              fontFamily: "var(--df-font-display)",
+              fontWeight: 900,
+              color: "white",
+            }}
+          >
+            {item.game?.title}
+          </div>
+
+          <div
+            style={{
+              fontSize: "0.85rem",
+              color: "var(--df-text-muted)",
+              marginBottom: 12,
+            }}
+          >
+            {item.game?.developer}
+          </div>
+
+          <button
+            className="btn-df-ghost"
+            onClick={() => removeFromFavorites(item.game)}
+          >
+            Remover
+          </button>
+          <button
+            className="btn-df-ghost"
+            onClick={() => removeFromFavorites(item.game)}
+          >
+            +Carrinho
+          </button>
         </div>
+      </div>
+    ))
+  )}
+
+  {!loading && !error && favorites.length === 0 && (
+    <div
+      className="text-center py-4"
+      style={{ color: "var(--df-text-muted)" }}
+    >
+      Nenhum jogo favoritado.
+    </div>
+  )}
+</div>
       </div>
 
       {isAvatarModalOpen && (
