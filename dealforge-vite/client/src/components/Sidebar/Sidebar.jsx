@@ -125,24 +125,39 @@ export default function Sidebar({
               padding: "0.6rem 0.75rem",
             }}
           >
-            <div
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: "50%",
-                background: "var(--df-wine)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontFamily: "var(--df-font-display)",
-                fontWeight: 900,
-                fontSize: "0.75rem",
-                color: "white",
-                flexShrink: 0,
-              }}
-            >
-              {displayName.slice(0, 2).toUpperCase()}
-            </div>
+
+<div
+  style={{
+    width: 34,
+    height: 34,
+    borderRadius: "50%",
+    background: "var(--df-wine)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontFamily: "var(--df-font-display)",
+    fontWeight: 900,
+    fontSize: "0.75rem",
+    color: "white",
+    flexShrink: 0,
+    overflow: "hidden",
+  }}
+>
+  <img
+    src={
+      profile?.profile_image_url ||
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOFQKU46GDzMUf8QTw-2-wBM18tj39pY3x0X2JGisTWpw&s"
+    }
+    alt="Foto de perfil"
+    style={{
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+      display: "block",
+    }}
+  />
+</div>
+
             <div style={{ overflow: "hidden" }}>
               <div
                 style={{

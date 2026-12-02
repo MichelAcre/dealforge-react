@@ -188,7 +188,7 @@ export default function ModalInfo({
                 color="white"
                 p={{ base: "30px 25px", md: "30px 15px" }}
               >
-                <AddShoppingCartIcon fontSize="60pt" />
+                <AddShoppingCartIcon fontSize="60pt" onClick={() => addToCart({ game })} />
               </IconButton>
             </Menu.Trigger>
           </Group>

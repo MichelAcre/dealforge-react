@@ -1,3 +1,5 @@
+import { useState } from "react";
+import PlatformDropdown from "../../components/PlatformDropdown";
 import { useCart } from "../../context/CartContext";
 
 const UserCart = () => {
@@ -9,6 +11,14 @@ const UserCart = () => {
     decreaseQuantity,
     removeFromCart,
   } = useCart();
+
+  const total = cart.reduce((sum, item) => {
+    const price = item.game?.best_price ?? item.game?.bestPrice?.value;
+
+    return sum + price * item.quantity;
+  }, 0);
+  const [selectedPlatform, setSelectedPlatform] = useState("Steam");
+  const [platformsByGame, setPlatformsByGame] = useState({});
 
   if (loading) {
     return <div className="p-4">Carregando carrinho...</div>;
@@ -22,12 +32,30 @@ const UserCart = () => {
 
   return (
     <div>
-      <h1 className="df-title" style={{ fontSize: "1.6rem", marginBottom: 8 }}>
-        Carrinho
-      </h1>
-      <p style={{ color: "var(--df-text-muted)" }}>
-        Itens reais da tabela cart
-      </p>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <div>
+          <h1
+            className="df-title"
+            style={{ fontSize: "1.6rem", marginBottom: 8 }}
+          >
+            Carrinho
+          </h1>
+          <p style={{ color: "var(--df-text-muted)" }}>
+            Itens reais da tabela cart
+          </p>
+        </div>
+        <h1>Total: R${total.toFixed(2)}</h1>
+      </div>
+      <PlatformDropdown
+        selectedPlatform={selectedPlatform}
+        onChange={setSelectedPlatform}
+      />
 
       <div className="row g-3 mt-2">
         {cart.map((item) => (
@@ -36,7 +64,72 @@ const UserCart = () => {
               className="df-promo-card d-flex justify-content-between align-items-center gap-3"
               style={{ padding: "1rem" }}
             >
-              <div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                }}
+              >
+                <img
+                  src={
+                    item.game?.coverImage ||
+                    item.game?.cover_image_url ||
+                    item.game?.cover_image ||
+                    `https://placehold.co/400x160/333/666?text=${encodeURIComponent(
+                      item.game?.title,
+                    )}`
+                  }
+                  alt={item.game?.title}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = `https://placehold.co/400x160/333/666?text=${encodeURIComponent(
+                      item.game?.title,
+                    )}`;
+                  }}
+                  style={{
+                    width: "120px",
+                    height: "70px",
+                    objectFit: "cover",
+                    borderRadius: "6px",
+                    flexShrink: 0,
+                  }}
+                />
+
+                <div>
+                  <div
+                    style={{
+                      fontFamily: "var(--df-font-display)",
+                      fontWeight: 900,
+                      color: "white",
+                    }}
+                  >
+                    {item.game?.name || item.game?.title}
+                  </div>
+
+                  <div
+                    style={{
+                      fontSize: "0.85rem",
+                      color: "var(--df-text-muted)",
+                    }}
+                  >
+                    {item.game?.developer}
+                  </div>
+                </div>
+              </div>
+
+              <div className="d-flex align-items-center gap-2">
+                <PlatformDropdown
+                  selectedPlatform={
+                    platformsByGame[item.id] || selectedPlatform
+                  }
+                  onChange={(platform) => {
+                    setPlatformsByGame((current) => ({
+                      ...current,
+                      [item.id]: platform,
+                    }));
+                  }}
+                />
                 <div
                   style={{
                     fontFamily: "var(--df-font-display)",
@@ -44,15 +137,12 @@ const UserCart = () => {
                     color: "white",
                   }}
                 >
-                  {item.game?.name || item.game?.title}
+                  R${" "}
+                  {(
+                    (item.game?.best_price ?? item.game?.bestPrice?.value) *
+                    item.quantity
+                  )?.toFixed(2)}
                 </div>
-                <div
-                  style={{ fontSize: "0.85rem", color: "var(--df-text-muted)" }}
-                >
-                  {item.game?.developer}
-                </div>
-              </div>
-              <div className="d-flex align-items-center gap-2">
                 <button
                   className="btn-df-ghost"
                   onClick={() => decreaseQuantity({ game: item.game })}

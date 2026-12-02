@@ -2,15 +2,19 @@ import { useAuth } from "../../context/AuthContext";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useFavorites } from "../../context/FavoritesContext";
+import { useCart } from "../../context/CartContext";
 
 const UserProfile = () => {
-  const DEFAULT_AVATAR = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOFQKU46GDzMUf8QTw2-wBM18tj39pY3x0X2JGisTWpw&s";
+  const DEFAULT_AVATAR =
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOFQKU46GDzMUf8QTw2-wBM18tj39pY3x0X2JGisTWpw&s";
 
-  const { user, setUser } = useAuth();
+  const { user, setUser, profile } = useAuth();
   const { favorites, loading, error, removeFromFavorites } = useFavorites();
+  const { addToCart } = useCart();
+
   const [description, setDescription] = useState(
-    "Clique no botão para adicionar uma descrição."
-  )
+    "Clique no botão para adicionar uma descrição.",
+  );
   const [editingDescription, setEditingDescription] = useState(false);
 
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
@@ -20,7 +24,8 @@ const UserProfile = () => {
   const [errorMsg, setErrorMsg] = useState("");
   const fileInputRef = useRef(null);
 
-  const currentAvatar = user?.profile_image_url || DEFAULT_AVATAR;
+  const currentAvatar =
+    profile?.profile_image_url || user?.profile_image_url || DEFAULT_AVATAR;
 
   useEffect(() => {
     return () => {
@@ -67,11 +72,11 @@ const UserProfile = () => {
       const fileExt = file.name.split(".").pop() || "png";
       const filePath = `${user.id}/avatar.${fileExt}`;
 
-const { data: uploadData, error: uploadError } = await supabase.storage
-  .from("avatars")
-  .upload(filePath, file, { upsert: true });
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(filePath, file, { upsert: true });
 
-console.log("UPLOAD RESULT:", { filePath, uploadData, uploadError });
+      console.log("UPLOAD RESULT:", { filePath, uploadData, uploadError });
 
       if (uploadError) throw uploadError;
 
@@ -89,7 +94,9 @@ console.log("UPLOAD RESULT:", { filePath, uploadData, uploadError });
       if (updateError) throw updateError;
 
       setPreviewUrl(finalUrl);
-      setUser?.((prev) => (prev ? { ...prev, profile_image_url: finalUrl } : prev));
+      setUser?.((prev) =>
+        prev ? { ...prev, profile_image_url: finalUrl } : prev,
+      );
       setSuccessMsg("Foto de perfil trocada com sucesso");
     } catch (err) {
       console.error("Erro ao trocar foto de perfil:", err);
@@ -98,143 +105,160 @@ console.log("UPLOAD RESULT:", { filePath, uploadData, uploadError });
       setUploading(false);
       e.target.value = "";
     }
-    
   };
-  
 
   return (
     <>
       <div className="d-flex container">
         <div className="user-info">
           <div className="profile">
-          <img
-              className="profile-img"
-              src={currentAvatar}
-              alt="Foto de Perfil"
+            <div
+              className="profile-img-container"
               onClick={openAvatarModal}
-              style={{ cursor: "pointer" }}
               title="Clique para mudar a foto de perfil"
-            />
+            >
+              <img
+                className="profile-img"
+                src={currentAvatar}
+                alt="Foto de Perfil"
+              />
 
-        <div className="profile-info">
-
-
-            <div className="aligned-info">
-
-            <div>
-              <h1 className="user-name">{user.name}</h1>
-              <p>{user.email}</p>
+              <div className="profile-img-overlay">
+                <i className="bi bi-camera-fill"></i>
+              </div>
             </div>
 
-            <div className="profile-badges">
-              <img src="https://placehold.co/100"></img>
+            <div className="profile-info">
+              <div className="aligned-info">
+                <div>
+                  <h1 className="user-name">
+                    {[profile?.first_name, profile?.last_name]
+                      .filter(Boolean)
+                      .join(" ") ||
+                      user?.email ||
+                      "Usuário"}
+                  </h1>
+                  <p>{user.email}</p>
+                </div>
+
+                <div className="profile-badges">
+                  <img src="https://placehold.co/100"></img>
+                </div>
+              </div>
+
+              <div className="profile-editables">
+                {editingDescription ? (
+                  <>
+                    <textarea
+                      maxLength={200}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                    />
+                    <p>{description.length}/200</p>
+                  </>
+                ) : (
+                  <p>{description}</p>
+                )}
+
+                {editingDescription ? (
+                  <button
+                    onClick={() => setEditingDescription(false)}
+                    className="profile-edit-btn"
+                  >
+                    Salvar Mudanças
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setEditingDescription(true)}
+                    className="profile-edit-btn"
+                  >
+                    Editar Perfil
+                  </button>
+                )}
+              </div>
             </div>
-
-            </div>
-
-            <div className="profile-editables">
-            { editingDescription ? (
-              <>
-              <textarea
-              maxLength={200}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)} />
-              <p>{description.length}/200</p>
-              </>
-            ) : (
-              <p>{description}</p>
-            )
-            }
-
-            { editingDescription ? (
-              <button onClick={() => setEditingDescription(false)} className="profile-edit-btn">Salvar Mudanças</button>
-            ) : (<button onClick={() => setEditingDescription(true)} className="profile-edit-btn">Editar Perfil</button>)
-            }
-
-            </div>
-
-
-        </div>
           </div>
         </div>
       </div>
       <div className="d-flex container mt-5 favorites">
         <h2>Jogos Favoritos</h2>
-<div className="row g-3 mt-2">
-  {loading ? (
-    <div className="p-4">Carregando favoritos...</div>
-  ) : error ? (
-    <div className="p-4">
-      Erro ao carregar favoritos: {error.message}
-    </div>
-  ) : (
-    favorites.map((item) => (
-      <div className="col-md-6 col-xl-4" key={item.id}>
-        <div className="df-promo-card" style={{ padding: "1rem" }}>
-          <img
-            src={
-              item.game?.coverImage ||
-              item.game?.cover_image_url ||
-              item.game?.cover_image ||
-              `https://placehold.co/400x160/333/666?text=${encodeURIComponent(
-                item.game?.title || ""
-              )}`
-            }
-            alt={item.game?.title}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = `https://placehold.co/400x160/333/666?text=${encodeURIComponent(
-                item.game?.title || ""
-              )}`;
-            }}
-          />
+        <div className="row g-3 mt-2">
+          {loading ? (
+            <div className="p-4">Carregando favoritos...</div>
+          ) : error ? (
+            <div className="p-4">
+              Erro ao carregar favoritos: {error.message}
+            </div>
+          ) : (
+            favorites.map((item) => (
+              <div className="col-md-6 col-xl-4" key={item.id}>
+                <div className="df-promo-card" style={{ padding: "1rem" }}>
+                  <img
+                    src={
+                      item.game?.coverImage ||
+                      item.game?.cover_image_url ||
+                      item.game?.cover_image ||
+                      `https://placehold.co/400x160/333/666?text=${encodeURIComponent(
+                        item.game?.title || "",
+                      )}`
+                    }
+                    alt={item.game?.title}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = `https://placehold.co/400x160/333/666?text=${encodeURIComponent(
+                        item.game?.title || "",
+                      )}`;
+                    }}
+                  />
 
-          <div
-            style={{
-              fontFamily: "var(--df-font-display)",
-              fontWeight: 900,
-              color: "white",
-            }}
-          >
-            {item.game?.title}
-          </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--df-font-display)",
+                      fontWeight: 900,
+                      color: "white",
+                    }}
+                  >
+                    {item.game?.title}
+                  </div>
 
-          <div
-            style={{
-              fontSize: "0.85rem",
-              color: "var(--df-text-muted)",
-              marginBottom: 12,
-            }}
-          >
-            {item.game?.developer}
-          </div>
+                  <div
+                    style={{
+                      fontSize: "0.85rem",
+                      color: "var(--df-text-muted)",
+                      marginBottom: 12,
+                    }}
+                  >
+                    {item.game?.developer}
+                  </div>
 
-          <button
-            className="btn-df-ghost"
-            onClick={() => removeFromFavorites(item.game)}
-          >
-            Remover
-          </button>
-          <button
-            className="btn-df-ghost"
-            onClick={() => removeFromFavorites(item.game)}
-          >
-            +Carrinho
-          </button>
+                  <button
+                    className="btn-df-ghost"
+                    onClick={() => removeFromFavorites(item.game)}
+                  >
+                    Remover
+                  </button>
+                  <button
+                    className="btn-df-ghost"
+                    onClick={() => {
+                      addToCart({ game: item.game });
+                    }}
+                  >
+                    +Carrinho
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+
+          {!loading && !error && favorites.length === 0 && (
+            <div
+              className="text-center py-4"
+              style={{ color: "var(--df-text-muted)" }}
+            >
+              Nenhum jogo favoritado.
+            </div>
+          )}
         </div>
-      </div>
-    ))
-  )}
-
-  {!loading && !error && favorites.length === 0 && (
-    <div
-      className="text-center py-4"
-      style={{ color: "var(--df-text-muted)" }}
-    >
-      Nenhum jogo favoritado.
-    </div>
-  )}
-</div>
       </div>
 
       {isAvatarModalOpen && (
