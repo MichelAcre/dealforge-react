@@ -34,9 +34,3 @@ const SearchBar = ({ search = "", onSearchChange, onSearchSubmit }) => {
 };
 
 export default SearchBar;
-
-
-
-
-
-

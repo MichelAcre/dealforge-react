@@ -187,7 +187,16 @@ const getGamesQuery = () =>
 
 export const api = {
 
-    createGame: async (gameData) => {
+  getGenres: async () => {
+  const { data, error } = await supabase
+    .from("genres")
+    .select("id, name")
+    .order("name", { ascending: true });
+
+  return ensureData(data, error);
+},
+
+  createGame: async (gameData) => {
   const payload = {
     title: gameData.title,
     slug: gameData.slug,

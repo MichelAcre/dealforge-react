@@ -5,7 +5,12 @@ import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
 import { useTheme } from "../../context/ThemeContext";
 
-export default function Navbar({ onMenuToggle, onProfileClick }) {
+export default function Navbar({
+  onProfileClick,
+  search = "",
+  onSearchChange,
+  onSearchSubmit
+}) {
   const { user, profile, role, logout } = useAuth();
   const [showProfile, setShowProfile] = useState(false);
   const { wishlist } = useWishlist();
@@ -32,14 +37,25 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
       </div>
 
       <div className={style.searchArea}>
-        <div className={style.searchBox}>
-          <input
-            className={style.searchInput}
-            placeholder="Seu próximo jogo..."
-          />
-          <i className={`bi bi-search ${style.searchIcon}`} />
-        </div>
-      </div>
+  <form
+    className={style.searchBox}
+    onSubmit={(e) => {
+      e.preventDefault();
+      onSearchSubmit?.();
+    }}
+  >
+    <input
+      className={style.searchInput}
+      placeholder="Seu próximo jogo..."
+      value={search}
+      onChange={(e) => onSearchChange?.(e.target.value)}
+    />
+
+    <button type="submit" className={style.searchIcon}>
+      <i className="bi bi-search" />
+    </button>
+  </form>
+</div>
 
       <div className={style.actions}>
         {user ? (

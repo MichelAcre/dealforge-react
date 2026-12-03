@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef } from "react";
 import { api } from "../services/api";
 import GameCard from "../components/GameCard/GameCard";
@@ -7,112 +8,154 @@ import Footer from "../components/Footer/Footer";
 import { io } from "socket.io-client";
 import { useAuth } from "../context/AuthContext";
 import Chat from "../components/Chat/Chat";
-import { useNotification } from "../context/NotificationContext";
 
-const PLATFORMS = ["Todos", "steam", "xbox", "playstation", "nintendo", "gog"];
-const GENRES = [
+const PLATFORMS = [
   "Todos",
-  "RPG",
-  "Ação",
-  "Aventura",
-  "Sandbox",
-  "Indie",
-  "Sci-Fi",
+  "steam",
+  "xbox",
+  "playstation",
+  "nintendo",
+  "gog",
 ];
 
-export default function HomePage() {
+export default function HomePage({ search, setSearch }) {
   const { user, profile } = useAuth();
-  const { showNotification } = useNotification();
 
   const [allGames, setAllGames] = useState([]);
   const [games, setGames] = useState([]);
   const [featured, setFeatured] = useState([]);
   const [promos, setPromos] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+
+  // Gêneros carregados diretamente do Supabase
+  const [genres, setGenres] = useState(["Todos"]);
+
   const [platform, setPlatform] = useState("Todos");
-  const [genre, setGenre] = useState("Todos");
+  const [selectedGenres, setSelectedGenres] = useState([]);
+  const [draftGenres, setDraftGenres] = useState([]);
+  const [showGenreFilter, setShowGenreFilter] = useState(false);
+
   const [selectedGame, setSelectedGame] = useState(null);
   const [copiedCode, setCopiedCode] = useState("");
 
-
+  // Carregar jogos, destaques e códigos promocionais
   useEffect(() => {
-    const load = async () => {
-      try {
-        const gamesRes = await api.getGames();
-        const lista = Array.isArray(gamesRes)
-          ? gamesRes
-          : Array.isArray(gamesRes?.data)
-            ? gamesRes.data
-            : [];
+  const load = async () => {
+    // Carregar jogos
+    try {
+      const gamesRes = await api.getGames();
 
-        console.log("JOGOS CARREGADOS NA HOMEPAGE:", lista);
-        setAllGames(lista);
-        setGames(lista);
-      } catch (err) {
-        console.error("Erro ao carregar jogos:", err);
-      } finally {
-        setLoading(false);
-      }
+      const lista = Array.isArray(gamesRes)
+        ? gamesRes
+        : Array.isArray(gamesRes?.data)
+          ? gamesRes.data
+          : [];
 
-      try {
-        const featuredRes = await api.getFeaturedGames();
-        const destaques = Array.isArray(featuredRes)
-          ? featuredRes
-          : Array.isArray(featuredRes?.data)
-            ? featuredRes.data
-            : [];
-        setFeatured(destaques);
-      } catch (err) {
-        console.error("Erro ao carregar destaques:", err);
-      }
+      console.log("JOGOS CARREGADOS NA HOMEPAGE:", lista);
 
-      try {
-        const promoRes = await api.getPromoCodes();
-        const codigos = Array.isArray(promoRes)
-          ? promoRes
-          : Array.isArray(promoRes?.data)
-            ? promoRes.data
-            : [];
-        setPromos(codigos.filter((promo) => promo.isActive));
-      } catch (err) {
-        console.error("Erro ao carregar promos:", err);
-      }
-    };
+      setAllGames(lista);
+      setGames(lista);
+    } catch (err) {
+      console.error("Erro ao carregar jogos:", err);
+    } finally {
+      setLoading(false);
+    }
 
-    load();
-  }, []);
+    // Carregar gêneros
+    try {
+      const genresRes = await api.getGenres();
 
+      setGenres([
+        "Todos",
+        ...genresRes.map((genre) => genre.name),
+      ]);
+    } catch (err) {
+      console.error("Erro ao carregar gêneros:", err);
+    }
+
+    // Carregar destaques
+    try {
+      const featuredRes = await api.getFeaturedGames();
+
+      const destaques = Array.isArray(featuredRes)
+        ? featuredRes
+        : Array.isArray(featuredRes?.data)
+          ? featuredRes.data
+          : [];
+
+      setFeatured(destaques);
+    } catch (err) {
+      console.error("Erro ao carregar destaques:", err);
+    }
+
+    // Carregar promoções
+    try {
+      const promoRes = await api.getPromoCodes();
+
+      const codigos = Array.isArray(promoRes)
+        ? promoRes
+        : Array.isArray(promoRes?.data)
+          ? promoRes.data
+          : [];
+
+      setPromos(codigos.filter((promo) => promo.isActive));
+    } catch (err) {
+      console.error("Erro ao carregar promos:", err);
+    }
+  };
+
+  load();
+}, []);
+
+  // Aplicar filtros de busca, plataforma e gênero
   useEffect(() => {
-    const termo = search.trim().toLowerCase();
+    const termo = (search || "").trim().toLowerCase();
 
     const filtrados = allGames.filter((game) => {
       const nomeJogo = (game.title || game.name || "").toLowerCase();
-      const bateBusca = !termo || nomeJogo.includes(termo);
+
+      const bateBusca =
+        !termo || nomeJogo.includes(termo);
 
       const batePlataforma =
         platform === "Todos" ||
         game.platform?.toLowerCase() === platform.toLowerCase() ||
         Boolean(game.platforms?.[platform.toLowerCase()]) ||
         game.platforms?.some?.(
-          (p) => (p?.name || p)?.toLowerCase?.() === platform.toLowerCase(),
+          (p) =>
+            (p?.name || p)?.toLowerCase?.() ===
+            platform.toLowerCase()
         );
 
+      const generosDoJogo = [
+        ...(Array.isArray(game.genre)
+          ? game.genre
+          : game.genre
+            ? [game.genre]
+            : []),
+
+        ...(Array.isArray(game.genres)
+          ? game.genres
+          : game.genres
+            ? [game.genres]
+            : []),
+      ].map((g) =>
+        (g?.name || g || "").toString().toLowerCase()
+      );
+
       const bateGenero =
-        genre === "Todos" ||
-        (Array.isArray(game.genre)
-          ? game.genre.some((g) => g.toLowerCase() === genre.toLowerCase())
-          : game.genre?.toLowerCase() === genre.toLowerCase()) ||
-        game.genres?.some?.(
-          (g) => (g?.name || g)?.toLowerCase?.() === genre.toLowerCase(),
+        selectedGenres.length === 0 ||
+        selectedGenres.some((g) =>
+          generosDoJogo.includes(g.toLowerCase())
         );
 
       return bateBusca && batePlataforma && bateGenero;
     });
 
     setGames(filtrados);
-  }, [search, platform, genre, allGames]);
+  }, [search, platform, selectedGenres, allGames]);
 
+  // Configuração do Socket.IO
   const socketRef = useRef(null);
   const [roomId, setRoomId] = useState(null);
 
@@ -121,9 +164,12 @@ export default function HomePage() {
 
     if (user) {
       const username =
-        [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
+        [profile?.first_name, profile?.last_name]
+          .filter(Boolean)
+          .join(" ") ||
         user.email ||
         "Anônimo";
+
       socketRef.current.emit("set_username", username);
     }
 
@@ -140,9 +186,12 @@ export default function HomePage() {
     };
   }, [user, profile]);
 
+  // Copiar código promocional
   const copyCode = (code) => {
     navigator.clipboard.writeText(code).catch(() => {});
+
     setCopiedCode(code);
+
     setTimeout(() => setCopiedCode(""), 2000);
   };
 
@@ -166,6 +215,7 @@ export default function HomePage() {
           >
             🔥 Melhores Ofertas do Dia
           </div>
+
           <h1
             style={{
               fontFamily: "var(--df-font-display)",
@@ -180,6 +230,7 @@ export default function HomePage() {
             <br />
             Economize mais.
           </h1>
+
           <p
             style={{
               color: "rgba(255,255,255,0.8)",
@@ -191,6 +242,7 @@ export default function HomePage() {
             Encontre o menor preço para seus jogos favoritos entre todas as
             plataformas digitais.
           </p>
+
           {/* Search */}
           <div className="d-flex gap-2" style={{ maxWidth: 500 }}>
             <div className="position-relative flex-grow-1">
@@ -206,6 +258,7 @@ export default function HomePage() {
                 }}
                 style={{ paddingRight: "3rem" }}
               />
+
               <button
                 type="button"
                 onClick={() => {}}
@@ -221,12 +274,32 @@ export default function HomePage() {
               >
                 <i
                   className="bi bi-search"
-                  style={{ color: "var(--df-orange)", fontSize: "1.1rem" }}
+                  style={{
+                    color: "var(--df-orange)",
+                    fontSize: "1.1rem",
+                  }}
                 />
               </button>
             </div>
-            <button type="button" className="df-search-btn" onClick={() => {}}>
+
+            {/* Botão do filtro avançado */}
+            <button
+              type="button"
+              className="df-search-btn"
+              onClick={() => {
+                setDraftGenres(selectedGenres);
+                setShowGenreFilter(true);
+              }}
+              title="Filtrar por gênero"
+              style={{ position: "relative" }}
+            >
               <i className="bi bi-sliders" />
+
+              {selectedGenres.length > 0 && (
+                <span className="df-filter-count">
+                  {selectedGenres.length}
+                </span>
+              )}
             </button>
           </div>
         </div>
@@ -239,12 +312,14 @@ export default function HomePage() {
             <div className="df-section-title">
               🏷️ Códigos <span>Exclusivos</span>
             </div>
+
             <div className="row g-3">
               {socketRef.current && (
                 <div className="col-12">
                   <Chat socket={socketRef.current} roomId={roomId} />
                 </div>
               )}
+
               {activePromos.map((promo) => (
                 <div className="col-md-4" key={promo.id}>
                   <PromoCard
@@ -260,6 +335,7 @@ export default function HomePage() {
 
         {/* Filters */}
         <div className="mb-3 d-flex flex-wrap gap-3 align-items-center">
+          {/* Filtro de plataforma */}
           <div>
             <div
               style={{
@@ -271,16 +347,21 @@ export default function HomePage() {
             >
               PLATAFORMA
             </div>
+
             <div className="df-filter-pill">
               {PLATFORMS.map((p) => {
                 const label =
-                  p === "Todos" ? p : p.charAt(0).toUpperCase() + p.slice(1);
+                  p === "Todos"
+                    ? p
+                    : p.charAt(0).toUpperCase() + p.slice(1);
 
                 return (
                   <button
                     key={p}
                     type="button"
-                    className={`df-pill ${platform === p ? "active" : ""}`}
+                    className={`df-pill ${
+                      platform === p ? "active" : ""
+                    }`}
                     onClick={() => setPlatform(p)}
                   >
                     {label}
@@ -289,6 +370,8 @@ export default function HomePage() {
               })}
             </div>
           </div>
+
+          {/* Filtro rápido de gênero */}
           <div>
             <div
               style={{
@@ -300,17 +383,29 @@ export default function HomePage() {
             >
               GÊNERO
             </div>
+
             <div className="df-filter-pill">
-              {GENRES.map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  className={`df-pill ${genre === g ? "active" : ""}`}
-                  onClick={() => setGenre(g)}
-                >
-                  {g}
-                </button>
-              ))}
+              {genres.map((g) => {
+                const isActive =
+                  g === "Todos"
+                    ? selectedGenres.length === 0
+                    : selectedGenres.includes(g);
+
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    className={`df-pill ${isActive ? "active" : ""}`}
+                    onClick={() => {
+                      setSelectedGenres(
+                        g === "Todos" ? [] : [g]
+                      );
+                    }}
+                  >
+                    {g}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -319,11 +414,12 @@ export default function HomePage() {
         {featured.length > 0 &&
           search === "" &&
           platform === "Todos" &&
-          genre === "Todos" && (
+          selectedGenres.length === 0 && (
             <div className="mb-4">
               <div className="df-section-title">
                 ⭐ Em <span>Destaque</span>
               </div>
+
               <div className="row g-3">
                 {featured.map((game) => (
                   <div className="col-sm-6 col-lg-4 col-xl-3" key={game.id}>
@@ -345,10 +441,17 @@ export default function HomePage() {
             <div className="df-section-title">
               🎮 <span>Todos</span> os Jogos
             </div>
-            <span style={{ fontSize: "0.8rem", color: "var(--df-text-muted)" }}>
+
+            <span
+              style={{
+                fontSize: "0.8rem",
+                color: "var(--df-text-muted)",
+              }}
+            >
               {games.length} jogos encontrados
             </span>
           </div>
+
           {loading ? (
             <div className="row g-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -359,7 +462,11 @@ export default function HomePage() {
                       overflow: "hidden",
                     }}
                   >
-                    <div className="df-skeleton" style={{ height: 160 }} />
+                    <div
+                      className="df-skeleton"
+                      style={{ height: 160 }}
+                    />
+
                     <div
                       style={{
                         background: "var(--df-bg-card)",
@@ -368,8 +475,13 @@ export default function HomePage() {
                     >
                       <div
                         className="df-skeleton"
-                        style={{ height: 16, marginBottom: 8, width: "70%" }}
+                        style={{
+                          height: 16,
+                          marginBottom: 8,
+                          width: "70%",
+                        }}
                       />
+
                       <div
                         className="df-skeleton"
                         style={{ height: 12, width: "40%" }}
@@ -392,6 +504,7 @@ export default function HomePage() {
                   marginBottom: "1rem",
                 }}
               />
+
               <div
                 style={{
                   fontFamily: "var(--df-font-display)",
@@ -402,6 +515,7 @@ export default function HomePage() {
               >
                 Nenhum jogo encontrado
               </div>
+
               <div style={{ fontSize: "0.85rem" }}>
                 Tente ajustar os filtros ou pesquisar por outro termo.
               </div>
@@ -423,12 +537,104 @@ export default function HomePage() {
         </div>
       </div>
 
+      {/* Modal de filtro avançado */}
+      {showGenreFilter && (
+        <div
+          className="df-filter-overlay"
+          onClick={() => setShowGenreFilter(false)}
+        >
+          <div
+            className="df-filter-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="df-filter-header">
+              <div>
+                <h5>Filtrar jogos</h5>
+                <span>Escolha os gêneros desejados</span>
+              </div>
+
+              <button
+                type="button"
+                className="df-filter-close"
+                onClick={() => setShowGenreFilter(false)}
+              >
+                <i className="bi bi-x-lg" />
+              </button>
+            </div>
+
+            <div className="df-filter-content">
+              <div className="df-filter-label">
+                GÊNEROS
+              </div>
+
+              <div className="df-genre-options">
+               {genres.filter((g) => g !== "Todos").map((g) => (
+                  <label
+                    key={g}
+                    className={`df-genre-option ${
+                      draftGenres.includes(g) ? "selected" : ""
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={draftGenres.includes(g)}
+                      onChange={() => {
+                        setDraftGenres((current) =>
+                          current.includes(g)
+                            ? current.filter((item) => item !== g)
+                            : [...current, g]
+                        );
+                      }}
+                    />
+
+                    <span className="df-custom-checkbox">
+                      <i className="bi bi-check-lg" />
+                    </span>
+
+                    {g}
+                  </label>
+                ))}
+              </div>
+
+              <div className="df-filter-selected">
+                {draftGenres.length === 0
+                  ? "Nenhum gênero selecionado"
+                  : `${draftGenres.length} gênero(s) selecionado(s)`}
+              </div>
+            </div>
+
+            <div className="df-filter-actions">
+              <button
+                type="button"
+                className="df-filter-clear"
+                onClick={() => setDraftGenres([])}
+              >
+                Limpar
+              </button>
+
+              <button
+                type="button"
+                className="df-filter-apply"
+                onClick={() => {
+                  setSelectedGenres(draftGenres);
+                  setShowGenreFilter(false);
+                }}
+              >
+                Aplicar filtros
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de detalhes do jogo */}
       {selectedGame && (
         <GameDetailModal
           game={selectedGame}
           onClose={() => setSelectedGame(null)}
         />
       )}
+
       <Footer />
     </div>
   );
