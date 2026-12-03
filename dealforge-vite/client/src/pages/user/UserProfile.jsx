@@ -3,6 +3,8 @@ import { useState, useRef, useEffect } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useFavorites } from "../../context/FavoritesContext";
 import { useCart } from "../../context/CartContext";
+import ProfileBadges from "../../components/ProfileBadges/ProfileBadges"
+
 
 const UserProfile = () => {
   const DEFAULT_AVATAR =
@@ -141,9 +143,7 @@ const UserProfile = () => {
                   <p>{user.email}</p>
                 </div>
 
-                <div className="profile-badges">
-                  <img src="https://placehold.co/100"></img>
-                </div>
+                      <ProfileBadges />
               </div>
 
               <div className="profile-editables">

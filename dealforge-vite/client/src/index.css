@@ -952,13 +952,6 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   flex: 1;
 }
 
-.profile-badges {
-  background-color: #bbb;
-  padding: 5px;
-  height: 100%;
-  width: 25%;
-}
-
 .user-name {
   font-weight: bolder;
   font-size: 64px;

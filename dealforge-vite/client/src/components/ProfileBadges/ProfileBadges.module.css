@@ -1,0 +1,50 @@
+.profileBadges {
+  padding: 8px;
+  height: 90px;
+  width: 35%;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  border-radius: 10px;
+}
+
+.badgeImage {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
+.badgeInfo {
+  min-width: 0;
+}
+
+.badgeName {
+  font-family: var(--df-font-display);
+  font-weight: 900;
+  color: white;
+  font-size: 1rem;
+}
+
+.badgeDescription {
+  color: var(--df-text-muted);
+  font-size: 0.8rem;
+  margin-top: 3px;
+}
+
+.badgeDropdown {
+  margin-top: 8px;
+  background: transparent;
+  border: none;
+  color: white;
+  padding: 0;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.badgeDropdown:hover {
+  text-decoration: underline;
+}
