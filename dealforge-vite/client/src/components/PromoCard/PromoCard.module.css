@@ -1,52 +1,196 @@
 .card {
-  background: linear-gradient(135deg, var(--df-wine-dark), var(--df-wine));
-  border-radius: var(--df-radius);
-  padding: 1.25rem;
-  border: 1px solid rgba(124, 14, 54, 0.5);
-  position: relative;
-  overflow: hidden;
+  width: 100%;
+  min-height: 266px;
+  padding: 12px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+
+  color: #fff;
+  background: linear-gradient(115deg, #57002f, #890d3d);
+
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Cabeçalho */
+
+.header {
+  padding: 5px 5px 12px;
+
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.8);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.status {
+  padding: 2px 12px;
+
+  font-size: 0.68rem;
+  font-weight: 800;
+
+  border: 1px solid white;
+  border-radius: 20px;
+}
+
+.expiry {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.68rem;
+}
+
+/* Desconto e plataformas */
+
+.mainInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.discountArea {
+  min-width: 0;
+  flex: 1;
 }
 
 .discount {
-  font-family: var(--df-font-display);
+  font-size: clamp(1.9rem, 3vw, 2.9rem);
   font-weight: 900;
-  font-size: 1.1rem;
-  color: var(--df-orange);
+  line-height: 1;
+  letter-spacing: -1.5px;
+  overflow-wrap: anywhere;
 }
 
 .description {
+  margin-top: 5px;
   font-size: 0.75rem;
-  color: rgba(255,255,255,0.7);
-  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.75);
 }
 
-.platform {
-  font-size: 0.7rem;
-  color: rgba(255,255,255,0.5);
-  margin-top: 2px;
+.platformArea {
+  max-width: 45%;
+  text-align: right;
 }
+
+.platformArea strong {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 5px;
+}
+
+.platforms {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.platforms span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Código */
 
 .code {
-  background: rgba(255,255,255,0.15);
-  border: 2px dashed rgba(255,255,255,0.4);
-  border-radius: var(--df-radius-sm);
-  padding: 0.5rem 1rem;
-  font-family: 'Courier New', monospace;
-  font-weight: 700;
-  font-size: 1.1rem;
+  width: 82%;
+  min-height: 36px;
+  margin: 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  padding: 6px 12px;
+
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px dashed rgba(255, 255, 255, 0.8);
+  border-radius: 30px;
+
+  font-size: 0.82rem;
+  text-align: center;
+  overflow: hidden;
+}
+
+.code strong {
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.code i {
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+/* Botão copiar */
+
+.copyButton {
+  width: 60%;
+  min-height: 54px;
+  margin: 0 auto;
+  padding: 8px 15px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+
   color: white;
-  letter-spacing: 2px;
+  background: transparent;
+
+  border: 1px solid white;
+  border-radius: 18px;
+
+  font-size: 1.1rem;
+  font-weight: 800;
+
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.copyButton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.13);
+  transform: translateY(-2px);
+}
+
+.copyButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.copyButton i {
+  font-size: 1.5rem;
+}
+
+/* Rodapé */
+
+.footer {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.7rem;
   text-align: center;
 }
 
-.code:hover {
-  background: rgba(255,255,255,0.25);
-}
+@media (max-width: 767px) {
+  .card {
+    min-height: 250px;
+  }
 
-.footer {
-  margin-top: 6px;
-  font-size: 0.7rem;
-  color: rgba(255,255,255,0.4);
+  .discount {
+    font-size: 2rem;
+  }
+
+  .copyButton {
+    width: 70%;
+  }
 }

@@ -124,10 +124,7 @@ function AdminPanel({ onBack }) {
 export default function App() {
   const { user, role, loading } = useAuth();
   const [currentScreen, setCurrentScreen] = useState("home");
-<<<<<<< HEAD
   const [search, setSearch] = useState("");
-=======
->>>>>>> 3d25a4a10650c0dbd089d12b2eb97304a350af38
 
   if (loading) {
     return <div style={{ minHeight: "100vh" }} />;
@@ -155,7 +152,6 @@ export default function App() {
     <>
       <Notification />
       <Navbar
-<<<<<<< HEAD
           onProfileClick={() => setCurrentScreen("panel")}
           search={search}
           onSearchChange={setSearch}
@@ -164,12 +160,6 @@ export default function App() {
           search={search}
           setSearch={setSearch}
       />
-=======
-        onMenuToggle={() => {}}
-        onProfileClick={() => setCurrentScreen("panel")}
-      />
-      <HomePage />
->>>>>>> 3d25a4a10650c0dbd089d12b2eb97304a350af38
       <BottomNav />
     </>
   );

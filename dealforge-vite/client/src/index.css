@@ -1078,7 +1078,6 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 @font-face {
   font-family: 'Unown';
   src: url(../assets/fonts/annon/unown.ttf) format('truetype');
-<<<<<<< HEAD
 }
 
 
@@ -1280,6 +1279,3 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   filter: brightness(1.1);
   transform: translateY(-1px);
 }
-=======
-}
->>>>>>> 3d25a4a10650c0dbd089d12b2eb97304a350af38
