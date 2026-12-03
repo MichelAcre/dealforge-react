@@ -34,7 +34,7 @@ const userNav = [
 ];
 
 export default function Sidebar({ isOpen, onClose, onBack }) {
-  const { user, profile, role } = useAuth();
+  const { user, profile, role, logout } = useAuth();
   const navItems =
     role === "admin" ? adminNav : role === "partner" ? partnerNav : userNav;
   const displayName =
@@ -199,6 +199,29 @@ export default function Sidebar({ isOpen, onClose, onBack }) {
           >
             <i className="bi bi-box-arrow-left" /> Voltar ao site
           </Link>
+          {(role === "admin" || role === "partner") && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose?.();
+                logout();
+              }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.5rem",
+                color: "var(--df-text-muted)",
+                fontSize: "0.85rem",
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                marginTop: "0.75rem",
+                padding: 0,
+              }}
+            >
+              <i className="bi bi-box-arrow-right" /> Sair
+            </button>
+          )}
         </div>
       </aside>
     </>
