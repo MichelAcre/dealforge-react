@@ -13,7 +13,11 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("dealforge-api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
+<<<<<<< HEAD
 [assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+134c266759d31a6302858142b2a06ca75b0c5d24")]
+=======
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e13cbca4a34932a7794ed5df59e581441a93608d")]
+>>>>>>> 3d25a4a10650c0dbd089d12b2eb97304a350af38
 [assembly: System.Reflection.AssemblyProductAttribute("dealforge-api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("dealforge-api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

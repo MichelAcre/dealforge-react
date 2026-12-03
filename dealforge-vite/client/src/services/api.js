@@ -187,6 +187,7 @@ const getGamesQuery = () =>
 
 export const api = {
 
+<<<<<<< HEAD
   getGenres: async () => {
   const { data, error } = await supabase
     .from("genres")
@@ -233,6 +234,45 @@ getGames: async () => {
       .eq("is_active", true)
       .order("updated_at", { ascending: false });
 
+=======
+    createGame: async (gameData) => {
+  const payload = {
+    title: gameData.title,
+    slug: gameData.slug,
+    description: gameData.description,
+    developer: gameData.developer,
+    publisher: gameData.publisher,
+    release_date: gameData.release_date,
+    cover_image_url: gameData.cover_image_url,
+    banner_image_url: gameData.banner_image_url,
+    metacritic_score: Number(gameData.metacritic_score) || 0,
+    age_rating: gameData.age_rating,
+    trailer_url: gameData.trailer_url,
+    is_active: true,
+    best_price: Number(gameData.best_price) || 0,
+  };
+
+  console.log("Payload:", payload);
+
+  const { data, error } = await supabase
+    .from("games")
+    .insert(payload);
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+},
+
+getGames: async () => {
+    const { data, error } = await supabase
+      .from("games")
+      .select(DEFAULT_SELECT)
+      .eq("is_active", true)
+      .order("updated_at", { ascending: false });
+
+>>>>>>> 3d25a4a10650c0dbd089d12b2eb97304a350af38
     const listaNormalizada = ensureData(data, error).map(normalizeGame);
 
     console.log("SUPABASE DATA NORMALIZADO:", listaNormalizada);

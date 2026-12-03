@@ -5,12 +5,16 @@ import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
 import { useTheme } from "../../context/ThemeContext";
 
+<<<<<<< HEAD
 export default function Navbar({
   onProfileClick,
   search = "",
   onSearchChange,
   onSearchSubmit
 }) {
+=======
+export default function Navbar({ onMenuToggle, onProfileClick }) {
+>>>>>>> 3d25a4a10650c0dbd089d12b2eb97304a350af38
   const { user, profile, role, logout } = useAuth();
   const [showProfile, setShowProfile] = useState(false);
   const { wishlist } = useWishlist();
