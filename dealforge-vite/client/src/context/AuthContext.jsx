@@ -127,7 +127,7 @@ export const AuthProvider = ({ children }) => {
     return { data, error: signInError };
   };
 
-  // 🆕 SIGNUP + CRIA PROFILE
+  // 🆕 SIGNUP + CRIA OU ATUALIZA PROFILE COMO USER
   const signUp = async (email, password, name) => {
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
@@ -157,13 +157,20 @@ export const AuthProvider = ({ children }) => {
     const first_name = names[0] ?? "";
     const last_name = names.length > 1 ? names.slice(1).join(" ") : "";
 
-    const { error: profileError } = await supabase.from("profiles").insert({
-      id: createdUser.id,
-      first_name,
-      last_name,
-      role: "user",
-      profile_image_url: null,
-    });
+    const { error: profileError } = await supabase
+      .from("profiles")
+      .upsert(
+        {
+          id: createdUser.id,
+          first_name,
+          last_name,
+          role: "user",
+          profile_image_url: null,
+        },
+        {
+          onConflict: "id",
+        },
+      );
 
     console.log("PROFILE ERROR:", profileError);
 
