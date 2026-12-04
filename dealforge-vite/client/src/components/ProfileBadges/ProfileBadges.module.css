@@ -1,24 +1,30 @@
+
 .profileBadges {
   padding: 8px;
-  height: 90px;
+  min-height: 90px;
+  height: auto;
   width: 35%;
+  min-width: 260px;
+  max-width: 420px;
 
   display: flex;
   align-items: center;
   gap: 12px;
 
   border-radius: 10px;
+  box-sizing: border-box;
 }
 
 .badgeImage {
-  width: 70px;
-  height: 70px;
+  width: 65px;
+  height: 65px;
   object-fit: cover;
   flex-shrink: 0;
   border-radius: 8px;
 }
 
 .badgeInfo {
+  flex: 1;
   min-width: 0;
 }
 
@@ -26,13 +32,17 @@
   font-family: var(--df-font-display);
   font-weight: 900;
   color: white;
-  font-size: 1rem;
+  font-size: clamp(0.75rem, 1vw, 1rem);
+
+  overflow-wrap: anywhere;
 }
 
 .badgeDescription {
   color: var(--df-text-muted);
-  font-size: 0.8rem;
+  font-size: clamp(0.65rem, 0.8vw, 0.8rem);
   margin-top: 3px;
+
+  overflow-wrap: anywhere;
 }
 
 .badgeDropdown {
@@ -47,4 +57,11 @@
 
 .badgeDropdown:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .profileBadges {
+    width: 100%;
+    max-width: 100%;
+  }
 }

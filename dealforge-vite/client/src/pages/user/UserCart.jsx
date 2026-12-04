@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PlatformDropdown from "../../components/PlatformDropdown";
 import { useCart } from "../../context/CartContext";
+import { useBadges } from "../../context/BadgesContext";
 
 const UserCart = () => {
   const {
@@ -11,6 +12,15 @@ const UserCart = () => {
     decreaseQuantity,
     removeFromCart,
   } = useCart();
+  const { unlockBadge } = useBadges();
+
+  const handleCompletePurchase = async () => {
+  try {
+    await unlockBadge("Volte sempre!");
+  }catch (error) {
+    console.error("Erro ao concluir compra:", error);
+  }
+};
 
   const total = cart.reduce((sum, item) => {
     const price = item.game?.best_price ?? item.game?.bestPrice?.value;
@@ -56,6 +66,9 @@ const UserCart = () => {
         selectedPlatform={selectedPlatform}
         onChange={setSelectedPlatform}
       />
+      <button onClick={handleCompletePurchase}>
+  Concluir compra
+</button>
 
       <div className="row g-3 mt-2">
         {cart.map((item) => (

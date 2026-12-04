@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "./AuthContext";
+import { useBadges } from "./BadgesContext";
 
 const FavoritesContext = createContext();
 
@@ -9,6 +10,7 @@ export const FavoritesProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { user } = useAuth();
+  const { unlockBadge } = useBadges();
 
   useEffect(() => {
     let mounted = true;
@@ -62,31 +64,45 @@ export const FavoritesProvider = ({ children }) => {
     };
   }, [user?.id]);
 
-  const addToFavorites = async (game) => {
-    if (!user?.id) return;
 
-    const alreadyExists = favorites.some((item) => item.game?.id === game.id);
+const addToFavorites = async (game) => {
+  if (!user?.id) return;
 
-    if (!alreadyExists) {
-      const { data, error } = await supabase
-        .from("favorites")
-        .insert({ user_id: user.id, game_id: game.id })
-        .select("id, user_id, game_id, games (*)")
-        .single();
+  const alreadyExists = favorites.some(
+    (item) => item.game?.id === game.id
+  );
 
-      if (error) throw error;
+  if (!alreadyExists) {
+    const { data, error } = await supabase
+      .from("favorites")
+      .insert({
+        user_id: user.id,
+        game_id: game.id,
+      })
+      .select("id, user_id, game_id, games (*)")
+      .single();
 
-      setFavorites((current) => [
-        {
-          id: data.id,
-          game: data.games,
-          user_id: data.user_id,
-          game_id: data.game_id,
-        },
-        ...current,
-      ]);
-    }
-  };
+    if (error) throw error;
+
+    setFavorites((current) => [
+      {
+        id: data.id,
+        game: data.games,
+        user_id: data.user_id,
+        game_id: data.game_id,
+      },
+      ...current,
+    ]);
+  }
+
+  // Verifica se o usuário merece a badge
+  try {
+    await unlockBadge("Apreciador");
+  } catch (error) {
+    console.error("Erro ao desbloquear badge:", error);
+  }
+};
+
 
   const removeFromFavorites = async (game) => {
     const existingItem = favorites.find((item) => item.game?.id === game.id);

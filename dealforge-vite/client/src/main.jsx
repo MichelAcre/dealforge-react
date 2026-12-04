@@ -18,19 +18,19 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     {/* <BrowserRouter> */}
     <NotificationProvider>
       <AuthProvider>
-        <WishlistProvider>
-          <FavoritesProvider>
-            <CartProvider>
-              <ThemeProvider>
-                <BadgesProvider>
+        <BadgesProvider>
+          <WishlistProvider>
+            <FavoritesProvider>
+              <CartProvider>
+                <ThemeProvider>
                   <Provider>
                     <App />
                   </Provider>
-                </BadgesProvider>
-              </ThemeProvider>
-            </CartProvider>
-          </FavoritesProvider>
-        </WishlistProvider>
+                </ThemeProvider>
+              </CartProvider>
+            </FavoritesProvider>
+          </WishlistProvider>
+        </BadgesProvider>
       </AuthProvider>
     </NotificationProvider>
     {/* </BrowserRouter> */}

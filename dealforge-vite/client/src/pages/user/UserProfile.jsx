@@ -3,8 +3,8 @@ import { useState, useRef, useEffect } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useFavorites } from "../../context/FavoritesContext";
 import { useCart } from "../../context/CartContext";
-import ProfileBadges from "../../components/ProfileBadges/ProfileBadges"
-
+import ProfileBadges from "../../components/ProfileBadges/ProfileBadges";
+import { useBadges } from "../../context/BadgesContext";
 
 const UserProfile = () => {
   const DEFAULT_AVATAR =
@@ -13,6 +13,7 @@ const UserProfile = () => {
   const { user, setUser, profile } = useAuth();
   const { favorites, loading, error, removeFromFavorites } = useFavorites();
   const { addToCart } = useCart();
+  const { unlockBadge } = useBadges();
 
   const [description, setDescription] = useState(
     "Clique no botão para adicionar uma descrição.",
@@ -96,9 +97,18 @@ const UserProfile = () => {
       if (updateError) throw updateError;
 
       setPreviewUrl(finalUrl);
+
       setUser?.((prev) =>
         prev ? { ...prev, profile_image_url: finalUrl } : prev,
       );
+
+      // Desbloquear badge Estiloso!
+      try {
+        await unlockBadge("Estiloso!");
+      } catch (badgeError) {
+        console.error("Erro ao desbloquear badge Estiloso:", badgeError);
+      }
+
       setSuccessMsg("Foto de perfil trocada com sucesso");
     } catch (err) {
       console.error("Erro ao trocar foto de perfil:", err);
@@ -143,7 +153,7 @@ const UserProfile = () => {
                   <p>{user.email}</p>
                 </div>
 
-                      <ProfileBadges />
+                <ProfileBadges />
               </div>
 
               <div className="profile-editables">
