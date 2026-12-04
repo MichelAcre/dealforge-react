@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "./AuthContext";
@@ -20,7 +19,8 @@ export const WishlistProvider = ({ children }) => {
 
     const { data, error } = await supabase
       .from("wishlist")
-      .select(`
+      .select(
+        `
         game_id,
         games (
           game_genres (
@@ -30,7 +30,8 @@ export const WishlistProvider = ({ children }) => {
             )
           )
         )
-      `)
+      `,
+      )
       .eq("user_id", user.id);
 
     if (error) throw error;
@@ -40,10 +41,8 @@ export const WishlistProvider = ({ children }) => {
     // Conta quantos jogos possuem o gênero Indie
     const indieGames = (data || []).filter((item) =>
       item.games?.game_genres?.some(
-        (genre) =>
-          genre.genre_id === 5 ||
-          genre.genres?.name === "Indie"
-      )
+        (genre) => genre.genre_id === 5 || genre.genres?.name === "Indie",
+      ),
     );
 
     // Badge: Galera, eu quero todos.
@@ -74,7 +73,24 @@ export const WishlistProvider = ({ children }) => {
 
       const { data, error } = await supabase
         .from("wishlist")
-        .select(`id, user_id, game_id, created_at, updated_at, games (*)`)
+        .select(
+          `
+    id,
+    user_id,
+    game_id,
+    created_at,
+    updated_at,
+    games (
+      *,
+      game_genres (
+        genre_id,
+        genres (
+          name
+        )
+      )
+    )
+  `,
+        )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
@@ -95,7 +111,7 @@ export const WishlistProvider = ({ children }) => {
           game_id: item.game_id,
           created_at: item.created_at,
           updated_at: item.updated_at,
-        }))
+        })),
       );
 
       setLoading(false);
@@ -112,9 +128,7 @@ export const WishlistProvider = ({ children }) => {
   const addToWishlist = async (game) => {
     if (!user?.id) return;
 
-    const alreadyExists = wishlist.some(
-      (item) => item.game?.id === game.id
-    );
+    const alreadyExists = wishlist.some((item) => item.game?.id === game.id);
 
     if (!alreadyExists) {
       const { data, error } = await supabase
@@ -123,7 +137,22 @@ export const WishlistProvider = ({ children }) => {
           user_id: user.id,
           game_id: game.id,
         })
-        .select("id, user_id, game_id, games (*)")
+        .select(
+          `
+  id,
+  user_id,
+  game_id,
+  games (
+    *,
+    game_genres (
+      genre_id,
+      genres (
+        name
+      )
+    )
+  )
+`,
+        )
         .single();
 
       if (error) throw error;
@@ -149,9 +178,7 @@ export const WishlistProvider = ({ children }) => {
 
   // Remover jogo da wishlist
   const removeFromWishlist = async (game) => {
-    const existingItem = wishlist.find(
-      (item) => item.game?.id === game.id
-    );
+    const existingItem = wishlist.find((item) => item.game?.id === game.id);
 
     if (!existingItem) return;
 
@@ -163,7 +190,7 @@ export const WishlistProvider = ({ children }) => {
     if (error) throw error;
 
     setWishlist((current) =>
-      current.filter((item) => item.id !== existingItem.id)
+      current.filter((item) => item.id !== existingItem.id),
     );
   };
 

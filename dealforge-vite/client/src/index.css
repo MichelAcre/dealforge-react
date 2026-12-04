@@ -858,6 +858,17 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   background: rgba(0, 0, 0, 0.75);
 }
 
+.wishlistPrice {
+  display: flex;
+  flex-direction: row;
+  padding: 5px;
+  background-color: #591818;
+  color: #FF4800;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 24px;
+}
+
 /* Wallet / Points */
 .df-wallet-card {
   background: linear-gradient(135deg, var(--df-orange) 0%, var(--df-wine) 100%);
@@ -961,7 +972,19 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 0.5rem;
+  border-radius: 3px;
+}
+
+.genreDisplays {
+  background-color: #602622;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  font-family: var(--df-font-display);
+  padding: 2px 8px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .name-inputs {
@@ -1036,10 +1059,15 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 }
 
 .AddCartUserBtn {
-  background-color: #A4FF9B;
-  font-weight: bold;
-  border: none;
-  padding: 5px
+  background-color: #83cc7c;
+  border-radius: var(--df-radius-sm);
+  color: #fff;
+  font-family: var(--df-font-display);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.4rem 1rem;
+  transition: all 0.2s;
+  cursor: pointer;
 }
 
 .borda-black {

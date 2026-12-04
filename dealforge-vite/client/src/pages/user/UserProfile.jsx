@@ -32,30 +32,30 @@ const UserProfile = () => {
   const fileInputRef = useRef(null);
 
   const saveProfile = async () => {
-  if (!user?.id) return;
+    if (!user?.id) return;
 
-  setSavingProfile(true);
+    setSavingProfile(true);
 
-  const { error } = await supabase
-    .from("profiles")
-    .update({
-      first_name: firstName.trim(),
-      last_name: lastName.trim(),
-      description: description.trim(),
-    })
-    .eq("id", user.id);
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
+        description: description.trim(),
+      })
+      .eq("id", user.id);
 
-  if (error) {
-    console.error("Erro ao salvar perfil:", error);
+    if (error) {
+      console.error("Erro ao salvar perfil:", error);
+      setSavingProfile(false);
+      return;
+    }
+
+    await refreshProfile(user.id);
+
+    setEditingProfile(false);
     setSavingProfile(false);
-    return;
-  }
-
-  await refreshProfile(user.id);
-
-  setEditingProfile(false);
-  setSavingProfile(false);
-};
+  };
 
   const currentAvatar =
     profile?.profile_image_url || user?.profile_image_url || DEFAULT_AVATAR;
@@ -258,7 +258,7 @@ const UserProfile = () => {
           ) : (
             favorites.map((item) => (
               <div className="col-md-6 col-xl-4" key={item.id}>
-                <div className="df-promo-card" style={{ padding: "1rem" }}>
+                <div className="" style={{ padding: "1rem" }}>
                   <img
                     src={
                       item.game?.coverImage ||
@@ -274,6 +274,13 @@ const UserProfile = () => {
                       e.currentTarget.src = `https://placehold.co/400x160/333/666?text=${encodeURIComponent(
                         item.game?.title || "",
                       )}`;
+                    }}
+                    style={{
+                      width: "350px",
+                      height: "200px",
+                      objectFit: "cover",
+                      objectPosition: "center",
+                      flexShrink: 0,
                     }}
                   />
 

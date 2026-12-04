@@ -72,7 +72,7 @@ const UserCart = () => {
         {cart.map((item) => (
           <div className="col-12" key={item.id}>
             <div
-              className="df-promo-card d-flex justify-content-between align-items-center gap-3"
+              className="d-flex justify-content-between align-items-center gap-3"
               style={{ padding: "1rem" }}
             >
               <div
