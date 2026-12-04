@@ -20,8 +20,6 @@ Além da comparação de preços, o DealForge oferece funcionalidades de compra 
 
 - [![@MichelAcre](https://img.shields.io/badge/MichelAcre-ff7600?style=for-the-badge&logo=github)](https://github.com/MichelAcre)
 
-- [![@PedrUrchella13](https://img.shields.io/badge/PedrUrchella13-6300ec?style=for-the-badge&logo=github)](https://github.com/PedrUrchella13)
-
 - [![@biel-365](https://img.shields.io/badge/biel365-0c23a3?style=for-the-badge&logo=github)](https://github.com/biel-365)
 
 **Orientadores:**
