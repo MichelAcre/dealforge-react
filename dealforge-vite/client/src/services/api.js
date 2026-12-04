@@ -574,6 +574,26 @@ export const api = {
     }));
   },
 
+  getStores: async () => {
+    const { data, error } = await supabase
+      .from("stores")
+      .select("id, name, slug, logo_url, website_url, created_at, updated_at")
+      .order("name", { ascending: true });
+
+    const stores = ensureData(data, error);
+
+    return stores.map((store) => ({
+      id: Number(store.id),
+      name: store.name,
+      slug: store.slug,
+      logo_url: store.logo_url,
+      logoUrl: store.logo_url,
+      website_url: store.website_url,
+      websiteUrl: store.website_url,
+      createdAt: store.created_at,
+    }));
+  },
+
   getPartners: async () => {
     const { data, error } = await supabase
       .from("stores")

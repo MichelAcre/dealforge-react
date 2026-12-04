@@ -39,81 +39,74 @@ export default function HomePage({ search, setSearch }) {
 
   // Carregar jogos, destaques e códigos promocionais
   useEffect(() => {
-  const load = async () => {
-    // Carregar jogos
-    try {
-      const gamesRes = await api.getGames();
+    const load = async () => {
+      // Carregar jogos
+      try {
+        const gamesRes = await api.getGames();
 
-      const lista = Array.isArray(gamesRes)
-        ? gamesRes
-        : Array.isArray(gamesRes?.data)
-          ? gamesRes.data
-          : [];
+        const lista = Array.isArray(gamesRes)
+          ? gamesRes
+          : Array.isArray(gamesRes?.data)
+            ? gamesRes.data
+            : [];
 
-      console.log("JOGOS CARREGADOS NA HOMEPAGE:", lista);
+        setAllGames(lista);
+        setGames(lista);
+      } catch (err) {
+        console.error("Erro ao carregar jogos:", err);
+      } finally {
+        setLoading(false);
+      }
 
-      setAllGames(lista);
-      setGames(lista);
-    } catch (err) {
-      console.error("Erro ao carregar jogos:", err);
-    } finally {
-      setLoading(false);
-    }
+      // Carregar gêneros
+      try {
+        const genresRes = await api.getGenres();
 
-    // Carregar gêneros
-    try {
-      const genresRes = await api.getGenres();
+        setGenres([
+          "Todos",
+          ...genresRes.map((genre) => genre.name),
+        ]);
+      } catch (err) {
+        console.error("Erro ao carregar gêneros:", err);
+      }
 
-      setGenres([
-        "Todos",
-        ...genresRes.map((genre) => genre.name),
-      ]);
-    } catch (err) {
-      console.error("Erro ao carregar gêneros:", err);
-    }
+      // Carregar destaques
+      try {
+        if (typeof api.getFeaturedGames === "function") {
+          const featuredRes = await api.getFeaturedGames();
 
-    // Carregar destaques
-    try {
-      const featuredRes = await api.getFeaturedGames();
+          const destaques = Array.isArray(featuredRes)
+            ? featuredRes
+            : Array.isArray(featuredRes?.data)
+              ? featuredRes.data
+              : [];
 
-      const destaques = Array.isArray(featuredRes)
-        ? featuredRes
-        : Array.isArray(featuredRes?.data)
-          ? featuredRes.data
-          : [];
+          setFeatured(destaques);
+        }
+      } catch (err) {
+        console.error("Erro ao carregar destaques:", err);
+      }
 
-      setFeatured(destaques);
-    } catch (err) {
-      console.error("Erro ao carregar destaques:", err);
-    }
+      // Carregar promoções
+      try {
+        const promoRes = await api.getPromoCodes();
 
-    // Carregar promoções
-try {
-  const promoRes = await api.getPromoCodes();
+        const codigos = Array.isArray(promoRes)
+          ? promoRes
+          : Array.isArray(promoRes?.data)
+            ? promoRes.data
+            : [];
 
-  console.log("RESPOSTA DAS PROMOÇÕES:", promoRes);
+        const ativas = codigos.filter((promo) => promo.isActive !== false);
 
-  const codigos = Array.isArray(promoRes)
-    ? promoRes
-    : Array.isArray(promoRes?.data)
-      ? promoRes.data
-      : [];
+        setPromos(ativas);
+      } catch (err) {
+        console.error("Erro ao carregar promos:", err);
+      }
+    };
 
-  console.log("CÓDIGOS ENCONTRADOS:", codigos);
-
-  const ativas = codigos.filter((promo) => promo.isActive);
-
-  console.log("PROMOÇÕES ATIVAS:", ativas);
-
-  setPromos(ativas);
-} catch (err) {
-  console.error("Erro ao carregar promos:", err);
-}
-
-  };
-
-  load();
-}, []);
+    load();
+  }, []);
 
   // Aplicar filtros de busca, plataforma e gênero
   useEffect(() => {
@@ -203,7 +196,16 @@ try {
     setTimeout(() => setCopiedCode(""), 2000);
   };
 
-  const activePromos = promos.slice(0, 3);
+  const now = Date.now();
+  const activePromos = promos
+    .filter((promo) => {
+      if (promo.isActive === false) return false;
+      const expiryDate = promo.expiresAt || promo.expiry;
+      if (!expiryDate) return true;
+      const parsedExpiry = new Date(expiryDate).getTime();
+      return Number.isNaN(parsedExpiry) || parsedExpiry >= now;
+    })
+    .slice(0, 6);
 
   return (
     <div>
@@ -314,7 +316,7 @@ try {
       </div>
 
       <div style={{ padding: "1.5rem" }}>
-        {/* Promo Codes */}
+        {/* Promo Codes - logo acima de Plataforma e Gênero */}
         {activePromos.length > 0 && (
           <div className="mb-4">
             <div className="df-section-title">
@@ -322,14 +324,8 @@ try {
             </div>
 
             <div className="row g-3">
-              {socketRef.current && (
-                <div className="col-12">
-                  <Chat socket={socketRef.current} roomId={roomId} />
-                </div>
-              )}
-
               {activePromos.map((promo) => (
-                <div className="col-md-4" key={promo.id}>
+                <div className="col-12 col-md-4" key={promo.id || promo.code}>
                   <PromoCard
                     promo={promo}
                     copiedCode={copiedCode === promo.code}
@@ -338,6 +334,12 @@ try {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {socketRef.current && (
+          <div className="mb-4">
+            <Chat socket={socketRef.current} roomId={roomId} />
           </div>
         )}
 
@@ -576,7 +578,7 @@ try {
               </div>
 
               <div className="df-genre-options">
-               {genres.filter((g) => g !== "Todos").map((g) => (
+                {genres.filter((g) => g !== "Todos").map((g) => (
                   <label
                     key={g}
                     className={`df-genre-option ${

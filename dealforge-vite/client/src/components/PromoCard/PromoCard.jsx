@@ -1,7 +1,10 @@
 import style from "./PromoCard.module.css";
 
 export default function PromoCard({ promo, copiedCode, onCopy }) {
-  const rawPlatforms = promo.platforms ?? promo.platform;
+  const rawPlatforms =
+    Array.isArray(promo.stores) && promo.stores.length > 0
+      ? promo.stores
+      : promo.platforms ?? promo.platform;
 
   const platforms = Array.isArray(rawPlatforms)
     ? rawPlatforms
@@ -16,7 +19,6 @@ export default function PromoCard({ promo, copiedCode, onCopy }) {
   const formatExpiry = (value) => {
     if (!value) return null;
 
-    // Evita alterações de dia ao interpretar datas vindas do banco.
     if (/^\d{4}-\d{2}-\d{2}/.test(value)) {
       const [year, month, day] = value.slice(0, 10).split("-");
       return `${day}/${month}/${year}`;
@@ -64,16 +66,16 @@ export default function PromoCard({ promo, copiedCode, onCopy }) {
           </div>
 
           <div className={style.platformArea}>
-            <strong>Plataformas:</strong>
+            <strong>Lojas / Plataformas:</strong>
 
             <div className={style.platforms}>
-              {platforms.length > 0
-                ? platforms.map((platform, index) => (
-                    <span key={`${platform}-${index}`}>
-                      {platform}
-                    </span>
-                  ))
-                : <span>Não informado</span>}
+              {platforms.length > 0 ? (
+                platforms.map((platform, index) => (
+                  <span key={`${platform}-${index}`}>{platform}</span>
+                ))
+              ) : (
+                <span>Não informado</span>
+              )}
             </div>
           </div>
         </div>
