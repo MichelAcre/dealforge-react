@@ -134,6 +134,7 @@ export default function GameCard({
                   </span>
                 ))}
             </div>
+            
           </div>
         </div>
 

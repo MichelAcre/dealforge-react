@@ -10,15 +10,19 @@ const UserProfile = () => {
   const DEFAULT_AVATAR =
     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOFQKU46GDzMUf8QTw2-wBM18tj39pY3x0X2JGisTWpw&s";
 
-  const { user, setUser, profile } = useAuth();
+  const { user, setUser, profile, refreshProfile } = useAuth();
   const { favorites, loading, error, removeFromFavorites } = useFavorites();
   const { addToCart } = useCart();
   const { unlockBadge } = useBadges();
 
-  const [description, setDescription] = useState(
-    "Clique no botão para adicionar uma descrição.",
-  );
-  const [editingDescription, setEditingDescription] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
+
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+
+  const [description, setDescription] = useState(profile?.description || "");
+
+  const [savingProfile, setSavingProfile] = useState(false);
 
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [previewUrl, setPreviewUrl] = useState("");
@@ -26,6 +30,32 @@ const UserProfile = () => {
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const fileInputRef = useRef(null);
+
+  const saveProfile = async () => {
+  if (!user?.id) return;
+
+  setSavingProfile(true);
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      first_name: firstName.trim(),
+      last_name: lastName.trim(),
+      description: description.trim(),
+    })
+    .eq("id", user.id);
+
+  if (error) {
+    console.error("Erro ao salvar perfil:", error);
+    setSavingProfile(false);
+    return;
+  }
+
+  await refreshProfile(user.id);
+
+  setEditingProfile(false);
+  setSavingProfile(false);
+};
 
   const currentAvatar =
     profile?.profile_image_url || user?.profile_image_url || DEFAULT_AVATAR;
@@ -143,43 +173,69 @@ const UserProfile = () => {
             <div className="profile-info">
               <div className="aligned-info">
                 <div>
-                  <h1 className="user-name">
-                    {[profile?.first_name, profile?.last_name]
-                      .filter(Boolean)
-                      .join(" ") ||
-                      user?.email ||
-                      "Usuário"}
-                  </h1>
+                  {editingProfile ? (
+                    <div className="name-inputs">
+                      <input
+                        className="form-control"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        placeholder="Nome"
+                      />
+
+                      <input
+                        className="form-control"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        placeholder="Sobrenome"
+                      />
+                    </div>
+                  ) : (
+                    <h1 className="user-name">
+                      {[profile?.first_name, profile?.last_name]
+                        .filter(Boolean)
+                        .join(" ") ||
+                        user?.email ||
+                        "Usuário"}
+                    </h1>
+                  )}
                   <p>{user.email}</p>
                 </div>
 
-                <ProfileBadges />
+                <ProfileBadges editingProfile={editingProfile} />
               </div>
 
               <div className="profile-editables">
-                {editingDescription ? (
+                {editingProfile ? (
                   <>
                     <textarea
+                      className="form-control"
                       maxLength={200}
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                     />
+
                     <p>{description.length}/200</p>
                   </>
                 ) : (
                   <p>{description}</p>
                 )}
 
-                {editingDescription ? (
+                {editingProfile ? (
                   <button
-                    onClick={() => setEditingDescription(false)}
+                    onClick={saveProfile}
                     className="profile-edit-btn"
+                    disabled={savingProfile}
                   >
-                    Salvar Mudanças
+                    {savingProfile ? "Salvando..." : "Salvar Mudanças"}
                   </button>
                 ) : (
                   <button
-                    onClick={() => setEditingDescription(true)}
+                    onClick={() => {
+                      setFirstName(profile?.first_name || "");
+                      setLastName(profile?.last_name || "");
+                      setDescription(profile?.description || "");
+                      setEditingProfile(true);
+                    }}
                     className="profile-edit-btn"
                   >
                     Editar Perfil

@@ -15,12 +15,12 @@ const UserCart = () => {
   const { unlockBadge } = useBadges();
 
   const handleCompletePurchase = async () => {
-  try {
-    await unlockBadge("Volte sempre!");
-  }catch (error) {
-    console.error("Erro ao concluir compra:", error);
-  }
-};
+    try {
+      await unlockBadge("Volte sempre!");
+    } catch (error) {
+      console.error("Erro ao concluir compra:", error);
+    }
+  };
 
   const total = cart.reduce((sum, item) => {
     const price = item.game?.best_price ?? item.game?.bestPrice?.value;
@@ -66,9 +66,7 @@ const UserCart = () => {
         selectedPlatform={selectedPlatform}
         onChange={setSelectedPlatform}
       />
-      <button onClick={handleCompletePurchase}>
-  Concluir compra
-</button>
+      <button onClick={handleCompletePurchase}>Concluir compra</button>
 
       <div className="row g-3 mt-2">
         {cart.map((item) => (
@@ -118,6 +116,14 @@ const UserCart = () => {
                     }}
                   >
                     {item.game?.name || item.game?.title}
+                  </div>
+                  <div className="genreDisplay">
+                    {Array.isArray(item.game?.genre) &&
+                      item.game?.genre.slice(0, 3).map((g) => (
+                        <span key={g} className="genreDisplay">
+                          {g}
+                        </span>
+                      ))}
                   </div>
 
                   <div

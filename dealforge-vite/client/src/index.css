@@ -957,6 +957,19 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   font-size: 64px;
 }
 
+.genreDisplay {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 0.5rem;
+}
+
+.name-inputs {
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+}
+
 .aligned-info {
   display: flex;
   flex-direction: row;

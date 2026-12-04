@@ -1,6 +1,5 @@
 import { useWishlist } from "../../context/WishlistContext";
 
-
 const UserWishlist = () => {
   const { wishlist, loading, error, removeFromWishlist } = useWishlist();
 
@@ -27,16 +26,24 @@ const UserWishlist = () => {
 
       <div className="row g-3 mt-2">
         {wishlist.map((item) => (
-          <div className="col-md-6 col-xl-4" key={item.id}>
-            <div className="df-promo-card" style={{ padding: "1rem" }}>
-                        <img
-                        src={item.game?.coverImage || item.game?.cover_image_url || item.game?.cover_image || `https://placehold.co/400x160/333/666?text=${encodeURIComponent(item.game?.title)}`}
-                        alt={item.game?.title}
-                        onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = `https://placehold.co/400x160/333/666?text=${encodeURIComponent(item.game?.title)}`;
-                        }}
-                        />
+          <div className="col-12" key={item.id}>
+            <div
+              className="df-promo-card d-flex justify-content-between align-items-center gap-3"
+              style={{ padding: "1rem" }}
+            >
+              <img
+                src={
+                  item.game?.coverImage ||
+                  item.game?.cover_image_url ||
+                  item.game?.cover_image ||
+                  `https://placehold.co/400x160/333/666?text=${encodeURIComponent(item.game?.title)}`
+                }
+                alt={item.game?.title}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = `https://placehold.co/400x160/333/666?text=${encodeURIComponent(item.game?.title)}`;
+                }}
+              />
               <div
                 style={{
                   fontFamily: "var(--df-font-display)",
