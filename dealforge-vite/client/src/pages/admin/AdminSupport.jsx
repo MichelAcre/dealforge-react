@@ -1,56 +1,112 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import Chat from "../../components/Chat/Chat";
-import io from "socket.io-client";
+import { createSupportSocket } from "../../services/supportSocket";
 
-export default function AdminUsers() {
-  const { user } = useAuth();
+export default function AdminSupport() {
+  const { user, role, loading: authLoading } = useAuth();
+  const [socket, setSocket] = useState(null);
   const [search, setSearch] = useState("");
-  const [messages, setMessages] = useState([]);
-  const [selectedRoomId, setSelectedRoomId] = useState(null);
-  const [selectedAuthor, setSelectedAuthor] = useState("");
-  const socketRef = useRef(null);
+  const [conversations, setConversations] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    socketRef.current = io("http://192.168.1.171:3001/");
+    if (authLoading || !user || role !== "admin") return;
 
-    const handleAdminMessage = (data) => {
-      const message = {
-        ...data,
-        receivedAt: data.receivedAt || new Date().toISOString(),
-      };
-      setMessages((current) => [...current, message]);
+    const instance = createSupportSocket();
+
+    const handleConnect = () => {
+      setSocket(instance);
+      loadConversations();
     };
 
-    socketRef.current.on("connect", () => {
-      socketRef.current.emit("set_username", "Suporte");
-    });
+    const handleDisconnect = () => setSocket(null);
 
-    socketRef.current.on("admin_room_message", handleAdminMessage);
-    socketRef.current.on("receive_message", handleAdminMessage);
+    const loadConversations = () => {
+      instance.emit("list_conversations", (result) => {
+        if (!result?.ok) {
+          setError(result?.error || "Não foi possível carregar as conversas.");
+          return;
+        }
+        setConversations(result.conversations || []);
+        setError("");
+      });
+    };
+
+    const handleNewMessage = (message) => {
+      if (!message?.userId) return;
+
+      setConversations((current) => {
+        const entry = {
+          userId: message.userId,
+          roomId: message.roomId,
+          author: message.author,
+          lastMessage: message.text,
+          lastMessageAt: message.receivedAt,
+          lastSenderId: message.senderId,
+          role: message.role || "user",
+        };
+        const index = current.findIndex((item) => item.userId === message.userId);
+        const next = [...current];
+
+        if (index === -1) {
+          next.unshift(entry);
+        } else {
+          next[index] = { ...next[index], ...entry };
+        }
+
+        return next.sort(
+          (left, right) =>
+            new Date(right.lastMessageAt).getTime() -
+            new Date(left.lastMessageAt).getTime(),
+        );
+      });
+    };
+
+    const handleError = (data) => {
+      setError(data?.message || "Erro no atendimento.");
+    };
+
+    instance.on("connect", handleConnect);
+    instance.on("disconnect", handleDisconnect);
+    instance.on("admin_room_message", handleNewMessage);
+    instance.on("message_error", handleError);
 
     return () => {
-      if (socketRef.current) {
-        socketRef.current.off("connect");
-        socketRef.current.off("admin_room_message", handleAdminMessage);
-        socketRef.current.off("receive_message", handleAdminMessage);
-        socketRef.current.disconnect();
-      }
+      instance.off("connect", handleConnect);
+      instance.off("disconnect", handleDisconnect);
+      instance.off("admin_room_message", handleNewMessage);
+      instance.off("message_error", handleError);
+      instance.disconnect();
     };
-  }, []);
+  }, [user, role, authLoading]);
 
-  const filteredMessages = messages.filter((message) => {
-    const query = search.toLowerCase();
+  if (authLoading) {
+    return <div style={{ minHeight: "200px" }} />;
+  }
+
+  if (role !== "admin") {
     return (
-      message.author !== "Suporte" &&
-      (message.author?.toLowerCase().includes(query) ||
-        message.text?.toLowerCase().includes(query))
+      <div className="df-table">
+        <div className="text-center py-4" style={{ color: "var(--df-text-muted)" }}>
+          Acesso restrito a administradores.
+        </div>
+      </div>
+    );
+  }
+
+  const filteredConversations = conversations.filter((conversation) => {
+    const query = search.trim().toLowerCase();
+    return (
+      !query ||
+      conversation.author?.toLowerCase().includes(query) ||
+      conversation.lastMessage?.toLowerCase().includes(query)
     );
   });
 
-  const handleSelectRoom = (message) => {
-    setSelectedRoomId(message.roomId);
-    setSelectedAuthor(message.author || "Anônimo");
+  const handleSelectRoom = (conversation) => {
+    setSelected(conversation);
   };
 
   return (
@@ -72,15 +128,19 @@ export default function AdminUsers() {
         </div>
       </div>
 
-      {socketRef.current && selectedRoomId && (
+      {socket && selected && (
         <div className="col-12 mb-4">
-          <Chat socket={socketRef.current} roomId={selectedRoomId} />
+          <Chat
+            socket={socket}
+            roomId={selected.roomId}
+            currentUserId={user.id}
+          />
         </div>
       )}
-      {selectedRoomId && (
+      {selected && (
         <div style={{ marginBottom: "1rem", fontSize: "0.95rem" }}>
-          Conversa privada com <strong>{selectedAuthor}</strong> (room{" "}
-          <code>{selectedRoomId}</code>)
+          Conversa privada com <strong>{selected.author}</strong> (room{" "}
+          <code>{selected.roomId}</code>)
         </div>
       )}
 
@@ -88,7 +148,7 @@ export default function AdminUsers() {
         <div className="position-relative" style={{ flex: 1, minWidth: 200 }}>
           <input
             className="df-form-control"
-            placeholder="Buscar mensagem..."
+            placeholder="Buscar conversa..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{ paddingLeft: "2.25rem" }}
@@ -105,20 +165,26 @@ export default function AdminUsers() {
         </div>
       </div>
 
+      {error && (
+        <div className="mb-3" style={{ color: "#ffb4a2", fontSize: "0.85rem" }}>
+          {error}
+        </div>
+      )}
+
       <div className="df-table">
         <table>
           <thead>
             <tr>
-              <th>Autor</th>
-              <th>Mensagem</th>
+              <th>Consumidor</th>
+              <th>Última mensagem</th>
               <th>Data</th>
             </tr>
           </thead>
           <tbody>
-            {filteredMessages.map((message, index) => (
+            {filteredConversations.map((conversation) => (
               <tr
-                key={index}
-                onClick={() => handleSelectRoom(message)}
+                key={conversation.userId}
+                onClick={() => handleSelectRoom(conversation)}
                 style={{ cursor: "pointer" }}
               >
                 <td>
@@ -139,29 +205,33 @@ export default function AdminUsers() {
                         flexShrink: 0,
                       }}
                     >
-                      {message.author
+                      {conversation.author
                         ?.split(" ")
-                        .map((n) => n[0])
+                        .map((name) => name[0])
                         .join("")
                         .slice(0, 2) || "??"}
                     </div>
                     <span style={{ fontWeight: 600 }}>
-                      {message.author || "Anônimo"}
+                      {conversation.author || "Conta removida"}
                     </span>
                   </div>
                 </td>
-                <td>{message.text}</td>
-                <td>{new Date(message.receivedAt).toLocaleString()}</td>
+                <td>{conversation.lastMessage}</td>
+                <td>
+                  {conversation.lastMessageAt
+                    ? new Date(conversation.lastMessageAt).toLocaleString()
+                    : "—"}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {filteredMessages.length === 0 && (
+        {filteredConversations.length === 0 && (
           <div
             className="text-center py-4"
             style={{ color: "var(--df-text-muted)" }}
           >
-            Nenhuma mensagem encontrada.
+            Nenhuma conversa encontrada.
           </div>
         )}
       </div>

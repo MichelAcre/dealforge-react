@@ -5,7 +5,93 @@ export default function AdminGames() {
   const [games, setGames] = useState([]);
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
-
+  const [activeRequirementTab, setActiveRequirementTab] = useState("windows");
+  const [systemRequirements, setSystemRequirements] = useState({
+    windows: {
+      minimum: {
+        os_version: "",
+        processor: "",
+        memory: "",
+        graphics_card: "",
+        storage: "",
+        additional_information: "",
+      },
+      recommended: {
+        os_version: "",
+        processor: "",
+        memory: "",
+        graphics_card: "",
+        storage: "",
+        additional_information: "",
+      },
+    },
+    macos: {
+      minimum: {
+        os_version: "",
+        processor: "",
+        memory: "",
+        graphics_card: "",
+        storage: "",
+        additional_information: "",
+      },
+      recommended: {
+        os_version: "",
+        processor: "",
+        memory: "",
+        graphics_card: "",
+        storage: "",
+        additional_information: "",
+      },
+    },
+    linux: {
+      minimum: {
+        os_version: "",
+        processor: "",
+        memory: "",
+        graphics_card: "",
+        storage: "",
+        additional_information: "",
+      },
+      recommended: {
+        os_version: "",
+        processor: "",
+        memory: "",
+        graphics_card: "",
+        storage: "",
+        additional_information: "",
+      },
+    },
+    steamos: {
+      minimum: {
+        os_version: "",
+        processor: "",
+        memory: "",
+        graphics_card: "",
+        storage: "",
+        additional_information: "",
+      },
+      recommended: {
+        os_version: "",
+        processor: "",
+        memory: "",
+        graphics_card: "",
+        storage: "",
+        additional_information: "",
+      },
+    },
+  });
+  const updateRequirementField = (so, type, field, value) => {
+    setSystemRequirements((prev) => ({
+      ...prev, // 1. Copia o estado inteiro
+      [so]: {
+        ...prev[so], // 2. Copia o SO selecionado (ex: windows)
+        [type]: {
+          ...prev[so][type], // 3. Copia a subchave (ex: minimum)
+          [field]: value, // 4. Atualiza só o campo alterado (ex: processor)
+        },
+      },
+    }));
+  };
   const filtered = games.filter(
     (g) =>
       g.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -453,7 +539,41 @@ export default function AdminGames() {
                 }
               />
             </div>
-
+            <div className="mb-3">
+              <p style={{ fontWeight: 700, marginBottom: "0.5rem" }}>
+                Requisitos de Sistema
+              </p>
+              <div className="d-flex gap-2 mb-3">
+                <button
+                  type="button"
+                  className={`btn btn-sm ${activeRequirementTab === "windows" ? "btn-primary" : "btn-outline-secondary"}`}
+                  onClick={() => setActiveRequirementTab("windows")}
+                >
+                  Windows
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm ${activeRequirementTab === "macos" ? "btn-primary" : "btn-outline-secondary"}`}
+                  onClick={() => setActiveRequirementTab("macos")}
+                >
+                  macOS
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm ${activeRequirementTab === "linux" ? "btn-primary" : "btn-outline-secondary"}`}
+                  onClick={() => setActiveRequirementTab("linux")}
+                >
+                  Linux
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm ${activeRequirementTab === "steamos" ? "btn-primary" : "btn-outline-secondary"}`}
+                  onClick={() => setActiveRequirementTab("steamos")}
+                >
+                  SteamOS
+                </button>
+              </div>
+            </div>
             <div className="d-flex gap-2 justify-content-end">
               <button
                 className="btn btn-secondary"

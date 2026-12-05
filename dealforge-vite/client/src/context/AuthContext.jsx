@@ -128,10 +128,25 @@ export const AuthProvider = ({ children }) => {
   };
 
   // 🆕 SIGNUP + CRIA PROFILE
+
   const signUp = async (email, password, name) => {
+    const names = String(name || "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const first_name = names[0] ?? "";
+    const last_name = names.length > 1 ? names.slice(1).join(" ") : "";
+
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        data: {
+          first_name,
+          last_name,
+        },
+      },
     });
 
     if (signUpError) {
@@ -149,29 +164,15 @@ export const AuthProvider = ({ children }) => {
       };
     }
 
-    const names = String(name || "")
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean);
-
-    const first_name = names[0] ?? "";
-    const last_name = names.length > 1 ? names.slice(1).join(" ") : "";
-
-    const { error: profileError } = await supabase.from("profiles").insert({
-      id: createdUser.id,
-      first_name,
-      last_name,
-      role: "user",
-      profile_image_url: null,
-    });
-
-    console.log("PROFILE ERROR:", profileError);
-
-    if (profileError) {
-      return { error: profileError };
+    // Só consulta o perfil se houver uma sessão ativa.
+    // Com confirmação de e-mail ativada, normalmente não haverá sessão ainda.
+    if (data.session) {
+      try {
+        await refreshProfile(createdUser.id);
+      } catch (profileError) {
+        return { data, error: profileError };
+      }
     }
-
-    await refreshProfile(createdUser.id);
 
     return { data, error: null };
   };

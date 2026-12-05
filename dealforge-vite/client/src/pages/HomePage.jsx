@@ -1,13 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { api } from "../services/api";
 import GameCard from "../components/GameCard/GameCard";
 import GameDetailModal from "../components/GameDetailModal/GameDetailModal";
 import PromoCard from "../components/PromoCard/PromoCard";
-import Footer from "../components/Footer/Footer";
-import { io } from "socket.io-client";
 import { useAuth } from "../context/AuthContext";
 import Chat from "../components/Chat/Chat";
-import { useNotification } from "../context/NotificationContext";
+import { createSupportSocket, supportRoomFor } from "../services/supportSocket";
 
 const PLATFORMS = ["Todos", "steam", "xbox", "playstation", "nintendo", "gog"];
 const GENRES = [
@@ -21,8 +19,7 @@ const GENRES = [
 ];
 
 export default function HomePage() {
-  const { user, profile } = useAuth();
-  const { showNotification } = useNotification();
+  const { user, loading: authLoading } = useAuth();
 
   const [allGames, setAllGames] = useState([]);
   const [games, setGames] = useState([]);
@@ -46,7 +43,6 @@ export default function HomePage() {
             ? gamesRes.data
             : [];
 
-        console.log("JOGOS CARREGADOS NA HOMEPAGE:", lista);
         setAllGames(lista);
         setGames(lista);
       } catch (err) {
@@ -113,32 +109,25 @@ export default function HomePage() {
     setGames(filtrados);
   }, [search, platform, genre, allGames]);
 
-  const socketRef = useRef(null);
-  const [roomId, setRoomId] = useState(null);
+  const [supportSocket, setSupportSocket] = useState(null);
 
   useEffect(() => {
-    socketRef.current = io("http://192.168.1.171:3001/");
+    if (authLoading || !user) return;
 
-    if (user) {
-      const username =
-        [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
-        user.email ||
-        "Anônimo";
-      socketRef.current.emit("set_username", username);
-    }
+    const socket = createSupportSocket();
 
-    socketRef.current.on("connect", () => {
-      const id = `private-${socketRef.current.id}`;
-      setRoomId(id);
-    });
+    const handleConnect = () => setSupportSocket(socket);
+    const handleDisconnect = () => setSupportSocket(null);
+
+    socket.on("connect", handleConnect);
+    socket.on("disconnect", handleDisconnect);
 
     return () => {
-      if (socketRef.current) {
-        socketRef.current.off("connect");
-        socketRef.current.disconnect();
-      }
+      socket.off("connect", handleConnect);
+      socket.off("disconnect", handleDisconnect);
+      socket.disconnect();
     };
-  }, [user, profile]);
+  }, [user, authLoading]);
 
   const copyCode = (code) => {
     navigator.clipboard.writeText(code).catch(() => {});
@@ -233,6 +222,16 @@ export default function HomePage() {
       </div>
 
       <div style={{ padding: "1.5rem" }}>
+        {supportSocket && user && (
+          <div className="col-12">
+            <Chat
+              socket={supportSocket}
+              roomId={supportRoomFor(user.id)}
+              currentUserId={user.id}
+            />
+          </div>
+        )}
+
         {/* Promo Codes */}
         {activePromos.length > 0 && (
           <div className="mb-4">
@@ -240,11 +239,6 @@ export default function HomePage() {
               🏷️ Códigos <span>Exclusivos</span>
             </div>
             <div className="row g-3">
-              {socketRef.current && (
-                <div className="col-12">
-                  <Chat socket={socketRef.current} roomId={roomId} />
-                </div>
-              )}
               {activePromos.map((promo) => (
                 <div className="col-md-4" key={promo.id}>
                   <PromoCard
