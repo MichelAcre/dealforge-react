@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "./AuthContext";
+import { useBadges } from "./BadgesContext";
 
 const CartContext = createContext();
 
@@ -9,6 +10,22 @@ export const CartProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { user } = useAuth();
+  const { unlockBadge } = useBadges();
+
+  const checkCartBadge = async () => {
+    if (!user?.id) return;
+
+    const { count, error } = await supabase
+      .from("cart")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id);
+
+    if (error) throw error;
+
+    if (count >= 3) {
+      await unlockBadge("Olho por qualidade");
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -105,6 +122,12 @@ export const CartProvider = ({ children }) => {
         },
         ...current,
       ]);
+    }
+
+    try {
+      await checkCartBadge();
+    } catch (error) {
+      console.error("Erro ao desbloquear badge:", error);
     }
   };
 

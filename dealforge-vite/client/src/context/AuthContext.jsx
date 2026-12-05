@@ -10,7 +10,7 @@ import { useNotification } from "../context/NotificationContext";
 const AuthContext = createContext(null);
 
 const PROFILE_FIELDS =
-  "id, first_name, last_name, profile_image_url, created_at, updated_at, role";
+  "id, first_name, last_name, profile_image_url, created_at, updated_at, role, selected_badge_id, description";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);

@@ -20,8 +20,6 @@ export default function Navbar({ onProfileClick }) {
     [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
     user?.email ||
     "Usuário";
-  const displayAvatar =
-    profile?.profile_image_url || displayName.slice(0, 1).toUpperCase();
 
   return (
     <nav className={style.navbar}>
@@ -101,7 +99,37 @@ export default function Navbar({ onProfileClick }) {
                 aria-haspopup="menu"
                 aria-expanded={showProfile}
               >
-                {displayAvatar}
+                <div
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: "50%",
+                    background: "var(--df-wine)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontFamily: "var(--df-font-display)",
+                    fontWeight: 900,
+                    fontSize: "0.75rem",
+                    color: "white",
+                    flexShrink: 0,
+                    overflow: "hidden",
+                  }}
+                >
+                  <img
+                    src={
+                      profile?.profile_image_url ||
+                      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOFQKU46GDzMUf8QTw-2-wBM18tj39pY3x0X2JGisTWpw&s"
+                    }
+                    alt="Foto de perfil"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      display: "block",
+                    }}
+                  />
+                </div>
               </button>
 
               {showProfile && (
