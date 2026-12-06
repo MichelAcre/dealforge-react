@@ -106,9 +106,22 @@ function HomeRoute() {
   return <HomePage />;
 }
 
-function AdminDashboardRoute() {
+function AdminOrPartnerRoute({ adminElement, partnerTab }) {
   const { role } = useAuth();
-  return role === "admin" ? <AdminDashboard /> : <PartnerDashboard />;
+  const navigate = useNavigate();
+
+  if (role !== "partner") {
+    return adminElement;
+  }
+
+  return (
+    <PartnerDashboard
+      activeTab={partnerTab}
+      onNavigate={(tab) =>
+        navigate(tab === "dashboard" ? "/admin" : `/admin/${tab}`)
+      }
+    />
+  );
 }
 
 function SettingsPlaceholder() {
@@ -203,16 +216,56 @@ export default function App() {
           <Route path="points" element={<UserPoints />} />
           <Route path="accessibility" element={<UserAccessibility />} />
           <Route path="settings" element={<UserConfig />} />
-          <Route path="admin" element={<AdminDashboardRoute />} />
+          <Route
+            path="admin"
+            element={
+              <AdminOrPartnerRoute
+                adminElement={<AdminDashboard />}
+                partnerTab="dashboard"
+              />
+            }
+          />
           <Route path="admin/games" element={<AdminGames />} />
           <Route path="admin/users" element={<AdminUsers />} />
-          <Route path="admin/codes" element={<AdminCodes />} />
+          <Route
+            path="admin/codes"
+            element={
+              <AdminOrPartnerRoute
+                adminElement={<AdminCodes />}
+                partnerTab="codes"
+              />
+            }
+          />
           <Route path="admin/partners" element={<AdminPartners />} />
-          <Route path="admin/reports" element={<AdminReports />} />
+          <Route
+            path="admin/reports"
+            element={
+              <AdminOrPartnerRoute
+                adminElement={<AdminReports />}
+                partnerTab="reports"
+              />
+            }
+          />
           <Route path="admin/support" element={<AdminSupport />} />
           <Route path="admin/profile" element={<UserProfile />} />
-          <Route path="admin/promotions" element={<AdminDashboardRoute />} />
-          <Route path="admin/settings" element={<SettingsPlaceholder />} />
+          <Route
+            path="admin/promotions"
+            element={
+              <AdminOrPartnerRoute
+                adminElement={<AdminDashboard />}
+                partnerTab="promotions"
+              />
+            }
+          />
+          <Route
+            path="admin/settings"
+            element={
+              <AdminOrPartnerRoute
+                adminElement={<SettingsPlaceholder />}
+                partnerTab="settings"
+              />
+            }
+          />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

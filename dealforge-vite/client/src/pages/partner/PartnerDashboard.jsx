@@ -1,245 +1,100 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { api } from "../../services/api";
+import PartnerOverview from "./PartnerOverview";
+import PartnerPromotions from "./PartnerPromotions";
+import PartnerCodes from "./PartnerCodes";
+import PartnerReports from "./PartnerReports";
+import PartnerSettings from "./PartnerSettings";
 
-export default function PartnerDashboard() {
+const getArray = (response) => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  return [];
+};
+
+export default function PartnerDashboard({ activeTab = "dashboard", onNavigate }) {
   const [codes, setCodes] = useState([]);
+  const [games, setGames] = useState([]);
+  const [stores, setStores] = useState([]);
+  const [loadingStores, setLoadingStores] = useState(true);
+  const [storeError, setStoreError] = useState("");
 
-  useEffect(() => {
-    api.getPromoCodes().then(setCodes);
+  const loadCodes = useCallback(async () => {
+    const response = await api.getPromoCodes();
+    setCodes(getArray(response));
   }, []);
 
-  return (
-    <div>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h1 className="df-title" style={{ fontSize: "1.6rem", margin: 0 }}>
-            Dashboard Parceiro
-          </h1>
-          <p
-            style={{
-              color: "var(--df-text-muted)",
-              fontSize: "0.85rem",
-              margin: 0,
-            }}
-          >
-            Leitura real dos offers vinculados ao schema atual
-          </p>
-        </div>
-      </div>
+  useEffect(() => {
+    const loadData = async () => {
+      const [codesResult, gamesResult, storesResult] =
+        await Promise.allSettled([
+          api.getPromoCodes(),
+          api.getGames(),
+          api.getStores(),
+        ]);
 
-      <div
-        className="mb-3"
-        style={{ color: "var(--df-text-muted)", fontSize: "0.85rem" }}
-      >
-        O schema atual não possui relação entre profiles.role = partner e
-        stores, então o painel não consegue filtrar códigos por parceiro sem uma
-        tabela de vínculo adicional.
-      </div>
+      if (codesResult.status === "fulfilled") {
+        setCodes(getArray(codesResult.value));
+      } else {
+        console.error("Erro ao carregar Promo Codes:", codesResult.reason);
+      }
 
-      {/* Stats */}
-      <div className="row g-3 mb-4">
-        {[
-          {
-            label: "Meus Códigos",
-            value: codes.length,
-            icon: "bi-ticket-perforated-fill",
-            color: "var(--df-orange)",
-          },
-          {
-            label: "Usos Totais",
-            value: "Tabela ainda não implementada no banco",
-            icon: "bi-graph-up",
-            color: "#52d952",
-          },
-          {
-            label: "Promoções Ativas",
-            value: "Tabela ainda não implementada no banco",
-            icon: "bi-tag-fill",
-            color: "#61aef7",
-          },
-          {
-            label: "Comissão do Mês",
-            value: "Tabela ainda não implementada no banco",
-            icon: "bi-cash-stack",
-            color: "#c36ffa",
-          },
-        ].map((s, i) => (
-          <div className="col-6 col-md-3" key={i}>
-            <div className="df-stat-card">
-              <div className="stat-icon" style={{ background: s.color + "22" }}>
-                <i className={`bi ${s.icon}`} style={{ color: s.color }} />
-              </div>
-              <div className="stat-value" style={{ fontSize: "1.4rem" }}>
-                {s.value}
-              </div>
-              <div className="stat-label">{s.label}</div>
-            </div>
-          </div>
-        ))}
-      </div>
+      if (gamesResult.status === "fulfilled") {
+        setGames(getArray(gamesResult.value));
+      } else {
+        console.error("Erro ao carregar jogos:", gamesResult.reason);
+      }
 
-      {/* Wallet */}
-      <div className="df-wallet-card mb-4">
-        <div className="d-flex justify-content-between align-items-start">
-          <div>
-            <div
-              style={{
-                fontSize: "0.75rem",
-                fontFamily: "var(--df-font-display)",
-                fontWeight: 700,
-                color: "rgba(255,255,255,0.7)",
-                textTransform: "uppercase",
-                letterSpacing: "1px",
-                marginBottom: 4,
-              }}
-            >
-              Saldo DealForge
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--df-font-display)",
-                fontWeight: 900,
-                fontSize: "1rem",
-                color: "white",
-              }}
-            >
-              Tabela ainda não implementada no banco
-            </div>
-            <div
-              style={{
-                fontSize: "0.8rem",
-                color: "rgba(255,255,255,0.7)",
-                marginTop: 4,
-              }}
-            >
-              Sem relação com store no schema atual
-            </div>
-          </div>
-          <div style={{ textAlign: "right" }}>
-            <div
-              style={{
-                fontFamily: "var(--df-font-display)",
-                fontWeight: 700,
-                fontSize: "0.8rem",
-                color: "rgba(255,255,255,0.6)",
-              }}
-            >
-              Última atualização
-            </div>
-            <div
-              style={{ color: "white", fontSize: "0.85rem", fontWeight: 600 }}
-            >
-              Hoje, 14:32
-            </div>
-          </div>
-        </div>
-        <div className="d-flex gap-2 mt-3">
-          <button
-            className="btn-df-secondary"
-            style={{
-              fontSize: "0.82rem",
-              borderColor: "rgba(255,255,255,0.4)",
-              color: "white",
-            }}
-          >
-            <i className="bi bi-arrow-up-circle me-1" /> Sacar
-          </button>
-          <button
-            className="btn-df-secondary"
-            style={{
-              fontSize: "0.82rem",
-              borderColor: "rgba(255,255,255,0.4)",
-              color: "white",
-            }}
-          >
-            <i className="bi bi-receipt me-1" /> Extrato
-          </button>
-        </div>
-      </div>
+      if (storesResult.status === "fulfilled") {
+        const storeList = getArray(storesResult.value).map((store) => ({
+          ...store,
+          id: Number(store.id),
+        }));
 
-      {/* My Codes */}
-      <div
-        style={{
-          fontFamily: "var(--df-font-display)",
-          fontWeight: 800,
-          fontSize: "1.1rem",
-          color: "white",
-          marginBottom: "1rem",
-        }}
-      >
-        🎟️ Meus Códigos
-      </div>
-      <div className="row g-3">
-        {codes.map((code) => (
-          <div className="col-md-6" key={code.id}>
-            <div className="df-promo-card">
-              <div className="d-flex justify-content-between mb-2">
-                <div>
-                  <div
-                    style={{
-                      fontFamily: "var(--df-font-display)",
-                      fontWeight: 900,
-                      fontSize: "1rem",
-                      color: "var(--df-orange)",
-                    }}
-                  >
-                    {code.discount}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "0.75rem",
-                      color: "rgba(255,255,255,0.6)",
-                    }}
-                  >
-                    {code.description}
-                  </div>
-                </div>
-                <span
-                  className={`df-badge ${code.isActive ? "badge-partner" : "badge-user"}`}
-                >
-                  {code.isActive ? "ATIVO" : "INATIVO"}
-                </span>
-              </div>
-              <div className="df-promo-code mb-2">{code.code}</div>
-              <div style={{ marginBottom: 4 }}>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    fontSize: "0.7rem",
-                    color: "rgba(255,255,255,0.5)",
-                    marginBottom: 4,
-                  }}
-                >
-                  <span>{code.uses} usos</span>
-                  <span>{code.maxUses} máx.</span>
-                </div>
-                <div
-                  style={{
-                    height: 4,
-                    background: "rgba(255,255,255,0.15)",
-                    borderRadius: 2,
-                  }}
-                >
-                  <div
-                    style={{
-                      height: "100%",
-                      width: `${Math.min((code.uses / code.maxUses) * 100, 100)}%`,
-                      background: "var(--df-orange)",
-                      borderRadius: 2,
-                    }}
-                  />
-                </div>
-              </div>
-              <div
-                style={{ fontSize: "0.68rem", color: "rgba(255,255,255,0.4)" }}
-              >
-                Expira: {code.expiry}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+        setStores(storeList);
+
+        if (storeList.length === 0) {
+          setStoreError("Nenhuma loja foi encontrada no banco de dados.");
+        } else {
+          setStoreError("");
+        }
+      } else {
+        console.error("Erro ao carregar lojas:", storesResult.reason);
+        setStoreError(
+          storesResult.reason?.message || "Não foi possível carregar as lojas."
+        );
+      }
+
+      setLoadingStores(false);
+    };
+
+    loadData();
+  }, []);
+
+  if (activeTab === "promotions") {
+    return <PartnerPromotions codes={codes} />;
+  }
+
+  if (activeTab === "codes") {
+    return (
+      <PartnerCodes
+        codes={codes}
+        games={games}
+        stores={stores}
+        loadingStores={loadingStores}
+        storeError={storeError}
+        onReloadCodes={loadCodes}
+      />
+    );
+  }
+
+  if (activeTab === "reports") {
+    return <PartnerReports codes={codes} />;
+  }
+
+  if (activeTab === "settings") {
+    return <PartnerSettings />;
+  }
+
+  return <PartnerOverview codes={codes} onNavigate={onNavigate} />;
 }
