@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("dealforge-api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c857bdf3d00d076e082efb9e34f274eb0f819e01")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
 [assembly: System.Reflection.AssemblyProductAttribute("dealforge-api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("dealforge-api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

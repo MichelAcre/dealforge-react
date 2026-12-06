@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { api } from "../services/api";
 import GameCard from "../components/GameCard/GameCard";
 import GameDetailModal from "../components/GameDetailModal/GameDetailModal";
 import PromoCard from "../components/PromoCard/PromoCard";
+import Footer from "../components/Footer/Footer";
 import { useAuth } from "../context/AuthContext";
 import Chat from "../components/Chat/Chat";
 import { createSupportSocket, supportRoomFor } from "../services/supportSocket";
@@ -16,11 +17,11 @@ const PLATFORMS = [
   "gog",
 ];
 
-export default function HomePage({ search, setSearch }) {
-  const { user, profile } = useAuth();
+export default function HomePage() {
+  const { user, loading: authLoading } = useAuth();
 
   const [allGames, setAllGames] = useState([]);
-  const [games, setGames] = useState([]);
+  const [search, setSearch] = useState("");
   const [featured, setFeatured] = useState([]);
   const [promos, setPromos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -50,7 +51,6 @@ export default function HomePage({ search, setSearch }) {
             : [];
 
         setAllGames(lista);
-        setGames(lista);
       } catch (err) {
         console.error("Erro ao carregar jogos:", err);
       } finally {
@@ -96,7 +96,16 @@ export default function HomePage({ search, setSearch }) {
             ? promoRes.data
             : [];
 
-        const ativas = codigos.filter((promo) => promo.isActive !== false);
+        const now = Date.now();
+        const ativas = codigos.filter((promo) => {
+          if (promo.isActive === false) return false;
+
+          const expiryDate = promo.expiresAt || promo.expiry;
+          if (!expiryDate) return true;
+
+          const parsedExpiry = new Date(expiryDate).getTime();
+          return Number.isNaN(parsedExpiry) || parsedExpiry >= now;
+        });
 
         setPromos(ativas);
       } catch (err) {
@@ -107,11 +116,10 @@ export default function HomePage({ search, setSearch }) {
     load();
   }, []);
 
-  // Aplicar filtros de busca, plataforma e gênero
-  useEffect(() => {
+  const games = useMemo(() => {
     const termo = (search || "").trim().toLowerCase();
 
-    const filtrados = allGames.filter((game) => {
+    return allGames.filter((game) => {
       const nomeJogo = (game.title || game.name || "").toLowerCase();
 
       const bateBusca =
@@ -151,8 +159,6 @@ export default function HomePage({ search, setSearch }) {
 
       return bateBusca && batePlataforma && bateGenero;
     });
-
-    setGames(filtrados);
   }, [search, platform, selectedGenres, allGames]);
 
   const [supportSocket, setSupportSocket] = useState(null);
@@ -184,16 +190,7 @@ export default function HomePage({ search, setSearch }) {
     setTimeout(() => setCopiedCode(""), 2000);
   };
 
-  const now = Date.now();
-  const activePromos = promos
-    .filter((promo) => {
-      if (promo.isActive === false) return false;
-      const expiryDate = promo.expiresAt || promo.expiry;
-      if (!expiryDate) return true;
-      const parsedExpiry = new Date(expiryDate).getTime();
-      return Number.isNaN(parsedExpiry) || parsedExpiry >= now;
-    })
-    .slice(0, 6);
+  const activePromos = promos.slice(0, 6);
 
   return (
     <div>
@@ -332,12 +329,6 @@ export default function HomePage({ search, setSearch }) {
                 </div>
               ))}
             </div>
-          </div>
-        )}
-
-        {socketRef.current && (
-          <div className="mb-4">
-            <Chat socket={socketRef.current} roomId={roomId} />
           </div>
         )}
 
