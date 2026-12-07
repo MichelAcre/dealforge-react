@@ -144,8 +144,6 @@ O sistema possui três níveis hierárquicos de acesso.
 ## User (Baixo)
 
 Usuário comum da plataforma.
-E-mail teste: teste_user@dealforge.com
-Senha teste: Teste_123
 
 ### Permissões
 
@@ -162,8 +160,6 @@ Senha teste: Teste_123
 ## Partner (Médio)
 
 Parceiros comerciais da plataforma.
-E-mail teste: teste_partner@dealforge.com
-Senha teste: Teste_123
 
 ### Permissões
 
@@ -180,8 +176,6 @@ Todas as permissões do usuário comum, além de:
 ## Admin (Alto)
 
 Maior nível de autorização do sistema.
-E-mail teste: teste_admin@dealforge.com
-Senha teste: Teste_123
 
 ### Permissões
 
@@ -282,12 +276,25 @@ npm run dev
 
 # 🔧 Variáveis de Ambiente
 
-Exemplo:
+### Front-end
 
-```env
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
+Crie `dealforge-vite/client/.env` com os valores públicos necessários para o Supabase e o servidor Socket.IO. Use `dealforge-vite/client/.env.example` como referência. A chave `anon`/publishable é destinada ao cliente e deve ser protegida por políticas RLS; nunca coloque chaves `service_role` ou secret no front-end.
+
+### API .NET e PostgreSQL
+
+Para desenvolvimento local, configure a connection string via User Secrets, a partir da raiz do repositório:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<CONNECTION_STRING>" --project dealforge-api
 ```
+
+O `UserSecretsId` já está configurado no projeto. Não salve a connection string em `appsettings.json` ou em arquivos versionados.
+
+Em ambientes de implantação, defina a variável de ambiente `ConnectionStrings__DefaultConnection` no gerenciador de segredos/plataforma de hospedagem. A API encerra a inicialização com uma mensagem clara se `DefaultConnection` não estiver configurada; o conteúdo da conexão não é incluído na mensagem.
+
+### Servidor Socket.IO
+
+Configure localmente as variáveis indicadas em `dealforge-vite/server/.env.example`. Mantenha a chave `SUPABASE_SERVICE_ROLE_KEY` somente no servidor e forneça seu valor por um mecanismo local ou de segredos de implantação, nunca no front-end ou no repositório.
 
 ---
 
