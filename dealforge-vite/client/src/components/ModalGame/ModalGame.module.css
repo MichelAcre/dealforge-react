@@ -1,27 +1,27 @@
+
 .modal {
   width: 100%;
+  max-width: 430px;
   height: 100%;
   min-height: 0;
   overflow-y: auto;
-  background: var(--df-bg-card);
-  color: var(--df-text-primary);
-  scrollbar-width: thin;
-  scrollbar-color: var(--df-border) transparent;
+  background: var(--df-bg-secondary);
+  color: #fff;
+  border-radius: 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--df-border);
+  scrollbar-width: none;
 }
 
 .modal::-webkit-scrollbar {
-  width: 8px;
-}
-
-.modal::-webkit-scrollbar-thumb {
-  background: var(--df-border);
-  border-radius: 999px;
+  display: none;
 }
 
 .header {
   position: relative;
-  height: 230px;
+  height: 210px;
   overflow: hidden;
+  border-radius: 28px 28px 0 0;
 }
 
 .cover {
@@ -36,9 +36,9 @@
   inset: 0;
   background: linear-gradient(
     to top,
-    var(--df-bg-card) 0%,
-    rgba(20, 12, 15, 0.35) 55%,
-    rgba(20, 12, 15, 0.05) 100%
+    rgba(26, 26, 26, 0.95) 0%,
+    rgba(26, 26, 26, 0.25) 45%,
+    rgba(26, 26, 26, 0.05) 100%
   );
   pointer-events: none;
 }
@@ -47,9 +47,9 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  width: 34px;
+  height: 34px;
+  border: none;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.55);
   color: #fff;
@@ -57,23 +57,23 @@
   place-items: center;
   cursor: pointer;
   z-index: 2;
-  font-size: 1rem;
+  font-size: 1.1rem;
 }
 
 .closeButton:hover,
 .closeButton:focus-visible {
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(0, 0, 0, 0.85);
 }
 
 .wishlistBtn {
   position: absolute;
   top: 12px;
   left: 14px;
-  width: 36px;
-  height: 36px;
-  border: 2px solid rgba(255, 255, 255, 0.4);
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--df-border);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.25);
   color: #fff;
   display: grid;
   place-items: center;
@@ -85,7 +85,7 @@
 .wishlistBtn:hover,
 .wishlistBtn:focus-visible {
   transform: scale(1.06);
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.55);
 }
 
 .wishlistBtnActive {
@@ -94,8 +94,8 @@
 
 .discountBadge {
   position: absolute;
-  top: 58px;
-  right: 12px;
+  top: 0;
+  right: 28px;
   z-index: 2;
   background: var(--df-wine);
   color: #fff;
@@ -103,15 +103,22 @@
   font-weight: 900;
   font-size: 0.8rem;
   padding: 6px 10px;
-  border-radius: 10px;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .content {
-  padding: 1.1rem 1.25rem 1.5rem;
+  padding: 10px 15px 18px;
+  background: linear-gradient(
+    180deg,
+    var(--df-wine-dark) 0%,
+    var(--df-wine) 100%
+  );
 }
 
 .titleBlock {
+  margin-top: 2px;
   min-width: 0;
 }
 
@@ -119,73 +126,73 @@
   margin: 0;
   font-family: var(--df-font-display);
   font-weight: 900;
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  line-height: 1.05;
-  color: var(--df-text-primary);
-  letter-spacing: -0.6px;
+  font-size: 1.85rem;
+  line-height: 1;
+  color: #fff;
+  letter-spacing: -0.8px;
   overflow-wrap: anywhere;
 }
 
 .developer {
-  margin-top: 6px;
-  font-size: 0.85rem;
-  color: var(--df-text-secondary);
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.7);
   font-weight: 700;
 }
 
 .ratingRow {
-  margin-top: 10px;
+  margin-top: 8px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #d99a00;
+  color: #ffc107;
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .platformSection {
-  margin-top: 1rem;
+  margin-top: 14px;
 }
 
 .sectionLabel {
   display: block;
-  margin: 0 0 0.4rem;
+  margin: 0 0 7px;
   font-family: var(--df-font-display);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--df-text-muted);
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .platformList {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 6px;
 }
 
 .platformItem {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.65rem;
-  border: 1px solid var(--df-border);
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
-  background: var(--df-surface);
-  color: var(--df-text-secondary);
-  font-size: 0.78rem;
-  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.76rem;
+  font-weight: 800;
 }
 
 .tagsRow {
-  margin-top: 1rem;
+  margin-top: 14px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
 .tag {
-  background: var(--df-wine);
+  background: var(--df-wine-mid);
   color: #fff;
   border-radius: 999px;
   padding: 6px 10px;
@@ -195,42 +202,84 @@
 }
 
 .tagMuted {
-  background: var(--df-surface);
-  color: var(--df-text-muted);
-  border: 1px solid var(--df-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: #bbb;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .descriptionBlock {
   width: 100%;
-  margin-top: 1.25rem;
-  padding: 1rem;
-  background: var(--df-surface);
+  margin-top: 14px;
+  background: var(--df-bg-card);
+  padding: 14px;
   border: 1px solid var(--df-border);
-  border-radius: 14px;
+  border-radius: 15px;
 }
 
 .description {
   margin: 0;
   font-size: 0.88rem;
-  line-height: 1.65;
-  color: var(--df-text-secondary);
+  line-height: 1.6;
+  color: #bbb;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 920px) {
+@media (max-width: 840px) {
   .modal {
+    max-width: 100%;
     height: auto;
     overflow: visible;
   }
 }
 
 @media (max-width: 480px) {
+  .modal {
+    border-radius: 20px;
+  }
+
   .header {
     height: 180px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .title {
+    font-size: 1.55rem;
   }
 
   .content {
-    padding: 1rem;
+    padding: 10px 12px 15px;
   }
+}
+
+.dragHandle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  display: flex;
+  justify-content: center;
+  z-index: 3;
+  cursor: grab;
+  padding: 8px 0;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(1px);
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-top: none;
+  touch-action: none;
+  user-select: none;
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+.dragBar {
+  width: 60px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
 }

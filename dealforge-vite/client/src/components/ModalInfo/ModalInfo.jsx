@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import styles from "./ModalInfo.module.css";
 import { useCart } from "../../context/CartContext";
 import { useNotification } from "../../context/NotificationContext";
@@ -24,6 +25,7 @@ const REQUIREMENT_TYPES = [
 const formatCurrency = (value, currency) => {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "—";
+
   const code = /^[A-Z]{3}$/.test(String(currency || "").toUpperCase())
     ? String(currency).toUpperCase()
     : "BRL";
@@ -38,13 +40,23 @@ const formatCurrency = (value, currency) => {
   }
 };
 
-const formatExpiry = (value) => {
-  if (!value) return "Sem validade informada";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? "Validade inválida"
-    : `Válida até ${date.toLocaleDateString("pt-BR")}`;
-};
+function StoreIcon({ store }) {
+  if (store?.logoUrl) {
+    return (
+      <img
+        src={store.logoUrl}
+        alt=""
+        className={styles.storeLogo}
+        onError={(event) => {
+          event.currentTarget.style.display = "none";
+          event.currentTarget.nextElementSibling?.removeAttribute("hidden");
+        }}
+      />
+    );
+  }
+
+  return <i className="bi bi-shop" aria-hidden="true" />;
+}
 
 function OfferLink({ href, className, children }) {
   if (!href) {
@@ -84,19 +96,42 @@ export default function ModalInfo({
     decreaseQuantity,
     removeFromCart,
   } = useCart();
+
   const { showWarning } = useNotification();
+
   const [selectedOs, setSelectedOs] = useState("windows");
+  const [showAllOffers, setShowAllOffers] = useState(false);
+
+  useEffect(() => {
+    setShowAllOffers(false);
+  }, [game?.id]);
+
+  const offers = Array.isArray(sortedPlatforms) ? sortedPlatforms : [];
+
+  const primaryOffer = offers[0]?.[1] ?? null;
+
+  const secondaryOffers = showAllOffers
+    ? offers.slice(1)
+    : offers.slice(1, 2);
+
+  const hasMoreOffers = offers.length > 2;
 
   const requirementsByOs = game.requirementsByOs ?? {};
+
   const availableOperatingSystems = OPERATING_SYSTEMS.filter(
     (system) => requirementsByOs[system.key],
   );
+
   const selectedOsKey = requirementsByOs[selectedOs]
     ? selectedOs
     : availableOperatingSystems[0]?.key;
+
   const selectedRequirements = requirementsByOs[selectedOsKey] ?? {};
-  const bestOffer = sortedPlatforms[0]?.[1];
-  const gameCartItems = cart.filter((item) => item.game?.id === game.id);
+
+  const gameCartItems = cart.filter(
+    (item) => item.game?.id === game.id,
+  );
+
   const canAdd = platforms.length > 0;
 
   const runCartAction = async (action, message) => {
@@ -110,110 +145,161 @@ export default function ModalInfo({
 
   return (
     <div className={styles.modalInfo}>
-      <div className={styles.priceCard}>
-        <div className={styles.priceCardHeader}>
-          <div className={styles.priceLabel}>
-            {bestOffer
-              ? `Menor oferta em ${bestOffer.currency}`
-              : "Ofertas cadastradas"}
-          </div>
-          <div className={styles.priceExpire}>Expira em: {expiraEm}</div>
-        </div>
+      {/* Ofertas e comparação de preços */}
+      <div className={styles.offersSection}>
+        {primaryOffer ? (
+          <>
+            <div className={styles.offersGroup}>
+              {/* Menor oferta */}
+              <div className={styles.priceCard}>
+                <div className={styles.priceCardHeader}>
+                  <div className={styles.priceLabel}>
+                    {primaryOffer.currency === "BRL"
+                      ? "Melhor Preço"
+                      : `Menor oferta em ${primaryOffer.currency}`}
+                  </div>
 
-        <div className={styles.priceRow}>
-          <div className={styles.priceValue}>
-            {bestOffer?.discount > 0 && (
-              <div className={styles.discountPercentage}>
-                -{bestOffer.discount}%
+                  <div className={styles.priceExpire}>
+                    Expira em: {expiraEm || "Sem expiração"}
+                  </div>
+                </div>
+
+                <div className={styles.priceRow}>
+                  <div className={styles.priceValue}>
+                    {primaryOffer.discount > 0 && (
+                      <div className={styles.discountPercentage}>
+                        -{primaryOffer.discount}%
+                      </div>
+                    )}
+
+                    <div>
+                      {formatCurrency(
+                        primaryOffer.price,
+                        primaryOffer.currency,
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={styles.priceMeta}>
+                    {primaryOffer.discount > 0 &&
+                      Number.isFinite(primaryOffer.originalPrice) && (
+                        <div className={styles.priceOriginal}>
+                          {formatCurrency(
+                            primaryOffer.originalPrice,
+                            primaryOffer.currency,
+                          )}
+                        </div>
+                      )}
+                  </div>
+                </div>
+
+                <OfferLink
+                  className={styles.platformButton}
+                  href={safeOfferUrl(
+                    primaryOffer.url || primaryOffer.affiliateUrl,
+                  )}
+                >
+                  <StoreIcon store={primaryOffer.store} />
+
+                  <span className={styles.storeButtonLabel}>
+                    Disponível via {primaryOffer.store?.name || "loja"}
+                  </span>
+
+                  <i
+                    className="bi bi-box-arrow-up-right"
+                    aria-hidden="true"
+                  />
+                </OfferLink>
               </div>
-            )}
-            <div>{formatCurrency(bestOffer?.price, bestOffer?.currency)}</div>
-          </div>
 
-          <div className={styles.priceMeta}>
-            <div className={styles.pricePlatform}>
-              {bestOffer?.store?.name || "Loja não informada"}
+              {/* Segunda oferta e demais ofertas */}
+              {offers.length > 1 && (
+                <div className={styles.offerList}>
+                  {secondaryOffers.map(([key, offer]) => (
+                    <div className={styles.offerRow} key={key}>
+                      <div className={styles.offerPrices}>
+                        {offer.discount > 0 && (
+                          <span className={styles.offerDiscount}>
+                            -{offer.discount}%
+                          </span>
+                        )}
+
+                        <div className={styles.offerPriceBlock}>
+                          <span className={styles.offerPrice}>
+                            {formatCurrency(
+                              offer.price,
+                              offer.currency,
+                            )}
+                          </span>
+
+                          {offer.discount > 0 &&
+                            Number.isFinite(offer.originalPrice) && (
+                              <span className={styles.offerOriginal}>
+                                {formatCurrency(
+                                  offer.originalPrice,
+                                  offer.currency,
+                                )}
+                              </span>
+                            )}
+                        </div>
+                      </div>
+
+                      <OfferLink
+                        className={styles.platformButton}
+                        href={safeOfferUrl(
+                          offer.url || offer.affiliateUrl,
+                        )}
+                      >
+                        <StoreIcon store={offer.store} />
+
+                        <span className={styles.storeButtonLabel}>
+                          Disponível via {offer.store?.name || "loja"}
+                        </span>
+
+                        <i
+                          className="bi bi-box-arrow-up-right"
+                          aria-hidden="true"
+                        />
+                      </OfferLink>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {bestOffer?.discount > 0 && Number.isFinite(bestOffer.originalPrice) && (
-              <div className={styles.priceOriginal}>
-                {formatCurrency(bestOffer.originalPrice, bestOffer.currency)}
-              </div>
-            )}
-          </div>
-        </div>
+            {/* Botão para expandir ou recolher ofertas */}
+            {hasMoreOffers && (
+              <button
+                type="button"
+                className={styles.moreButton}
+                onClick={() => setShowAllOffers((current) => !current)}
+                aria-expanded={showAllOffers}
+              >
+                {showAllOffers ? "menos" : "outros"}
 
-        <OfferLink
-          className={styles.platformButton}
-          href={safeOfferUrl(bestOffer?.url || bestOffer?.affiliateUrl)}
-        >
-          <i className="bi bi-shop" aria-hidden="true" /> Comprar na{" "}
-          {bestOffer?.store?.name || "loja"}
-          <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
-        </OfferLink>
+                <i
+                  className={`bi bi-chevron-${showAllOffers ? "up" : "down"}`}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
+          </>
+        ) : (
+          <div className={styles.emptyOfferState}>
+            <i className="bi bi-shop" aria-hidden="true" />
+            <p>Nenhuma oferta ativa cadastrada para este jogo.</p>
+          </div>
+        )}
       </div>
 
-      <section className={styles.offerList} aria-label="Ofertas cadastradas">
-        <h2 className={styles.sectionTitle}>Comparar ofertas</h2>
-
-        {sortedPlatforms.length === 0 ? (
-          <p className={styles.emptyOffers}>
-            Nenhuma oferta ativa cadastrada para este jogo.
-          </p>
-        ) : (
-          sortedPlatforms.map(([key, offer], index) => (
-            <article className={styles.offerRow} key={key}>
-              <div className={styles.offerStore}>
-                <i className="bi bi-shop" aria-hidden="true" />
-                <div>
-                  <div className={styles.offerStoreName}>
-                    {offer.store?.name || "Loja não informada"}
-                    {index === 0 && (
-                      <span className={styles.bestOfferTag}>
-                        Menor desta moeda
-                      </span>
-                    )}
-                  </div>
-                  <div className={styles.offerExpiry}>
-                    {formatExpiry(offer.expiresAt)}
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.offerPrices}>
-                {offer.discount > 0 && (
-                  <span className={styles.offerDiscount}>
-                    -{offer.discount}%
-                  </span>
-                )}
-                <div className={styles.offerPriceBlock}>
-                  <span className={styles.offerPrice}>
-                    {formatCurrency(offer.price, offer.currency)}
-                  </span>
-                  <span className={styles.offerCurrency}>{offer.currency}</span>
-                  {offer.discount > 0 && Number.isFinite(offer.originalPrice) && (
-                    <span className={styles.offerOriginal}>
-                      {formatCurrency(offer.originalPrice, offer.currency)}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <OfferLink
-                className={styles.offerLink}
-                href={safeOfferUrl(offer.url || offer.affiliateUrl)}
-              >
-                Ver oferta <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
-              </OfferLink>
-            </article>
-          ))
-        )}
-      </section>
-
+      {/* Requisitos de sistema */}
       <section className={styles.systemReqs} aria-label="Requisitos de sistema">
         <h2 className={styles.sectionTitle}>Requisitos de sistema</h2>
+
         {availableOperatingSystems.length === 0 ? (
-          <p className={styles.noRequirements}>Requisitos não cadastrados.</p>
+          <p className={styles.noRequirements}>
+            Requisitos não cadastrados.
+          </p>
         ) : (
           <>
             <div
@@ -238,10 +324,13 @@ export default function ModalInfo({
                 </button>
               ))}
             </div>
+
             <div className={styles.requirementTypes}>
               {REQUIREMENT_TYPES.map((type) => {
                 const requirement = selectedRequirements[type.key];
+
                 if (!requirement) return null;
+
                 const values = [
                   ["Versão do sistema", requirement.osVersion],
                   ["Processador", requirement.processor],
@@ -257,6 +346,7 @@ export default function ModalInfo({
                 return (
                   <div className={styles.pcReqs} key={type.key}>
                     <h3>{type.label}</h3>
+
                     {values.length === 0 ? (
                       <p>Sem detalhes informados.</p>
                     ) : (
@@ -265,6 +355,7 @@ export default function ModalInfo({
                           <span className={styles.requirementLabel}>
                             {label}
                           </span>
+
                           <span>{value}</span>
                         </div>
                       ))
@@ -277,6 +368,7 @@ export default function ModalInfo({
         )}
       </section>
 
+      {/* Carrinho */}
       <section className={styles.cartSection} aria-label="Carrinho">
         <h2 className={styles.sectionTitle}>Carrinho</h2>
 
@@ -290,10 +382,12 @@ export default function ModalInfo({
               <div className={styles.cartLine} key={item.id}>
                 <div className={styles.cartLineInfo}>
                   <i className="bi bi-controller" aria-hidden="true" />
+
                   <div>
                     <span className={styles.cartLinePlatform}>
                       {getCartPlatformLabel(item, platforms)}
                     </span>
+
                     <span className={styles.cartLineQuantity}>
                       Quantidade: {item.quantity}
                     </span>
@@ -314,7 +408,11 @@ export default function ModalInfo({
                   >
                     <i className="bi bi-dash" />
                   </button>
-                  <span className={styles.qtyValue}>{item.quantity}</span>
+
+                  <span className={styles.qtyValue}>
+                    {item.quantity}
+                  </span>
+
                   <button
                     type="button"
                     className={styles.qtyButton}
@@ -328,6 +426,7 @@ export default function ModalInfo({
                   >
                     <i className="bi bi-plus" />
                   </button>
+
                   <button
                     type="button"
                     className={styles.removeButton}
@@ -353,7 +452,10 @@ export default function ModalInfo({
           disabled={!canAdd}
         >
           <i className="bi bi-cart-plus" aria-hidden="true" />
-          {canAdd ? "Adicionar ao carrinho" : "Plataformas não cadastradas"}
+
+          {canAdd
+            ? "Adicionar ao carrinho"
+            : "Plataformas não cadastradas"}
         </button>
 
         <p className={styles.actionHint}>

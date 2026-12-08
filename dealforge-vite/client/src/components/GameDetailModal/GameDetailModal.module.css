@@ -1,3 +1,4 @@
+
 .overlay {
   position: fixed;
   inset: 0;
@@ -5,24 +6,27 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 20px;
   padding: 16px;
-  background: var(--df-overlay);
-  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.8);
+  overflow: hidden;
   overscroll-behavior: contain;
 }
 
 .modalShell {
-  display: grid;
-  grid-template-columns: minmax(0, 460px) minmax(0, 420px);
-  grid-template-rows: minmax(0, 1fr);
-  width: min(900px, 100%);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 20px;
+  width: min(810px, calc(100vw - 32px));
   height: min(780px, calc(100vh - 32px));
   height: min(780px, calc(100dvh - 32px));
-  overflow: hidden;
-  background: var(--df-bg-card);
-  border: 1px solid var(--df-border);
-  border-radius: 28px;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  min-height: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
 }
 
 .pickerOverlay {
@@ -115,22 +119,22 @@
   opacity: 0.7;
 }
 
-@media (max-width: 920px) {
+@media (max-width: 840px) {
   .overlay {
     align-items: flex-start;
+    justify-content: center;
     padding: 10px;
-    overflow: hidden;
+    overflow-y: auto;
   }
 
   .modalShell {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
+    flex-direction: column;
+    align-items: stretch;
     width: min(560px, 100%);
     height: auto;
-    max-height: calc(100vh - 20px);
-    max-height: calc(100dvh - 20px);
-    overflow-y: auto;
-    border-radius: 22px;
+    max-height: none;
+    overflow: visible;
+    gap: 12px;
   }
 }
 
@@ -141,7 +145,7 @@
 
   .modalShell {
     width: 100%;
-    border-radius: 18px;
+    gap: 10px;
   }
 
   .pickerOverlay {

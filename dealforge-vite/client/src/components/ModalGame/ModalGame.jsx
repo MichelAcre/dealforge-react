@@ -27,7 +27,12 @@ const getGamePlatforms = (game) => {
     .filter(Boolean);
 };
 
-export default function ModalGame({ game, sortedPlatforms, onClose }) {
+export default function ModalGame({
+  game,
+  sortedPlatforms,
+  onClose,
+  dragHandlers,
+}) {
   const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
   const [imageBroken, setImageBroken] = useState(false);
   const isWishlisted = wishlist.some((item) => item.game?.id === game.id);
@@ -45,12 +50,19 @@ export default function ModalGame({ game, sortedPlatforms, onClose }) {
     <div className={styles.modal}>
       <div className={styles.header}>
         <img
-          src={imageBroken ? `https://placehold.co/600x400/2a2a2a/cccccc?text=${encodeURIComponent(title)}` : cover}
+          src={
+            imageBroken
+              ? `https://placehold.co/600x400/2a2a2a/cccccc?text=${encodeURIComponent(title)}`
+              : cover
+          }
           alt={`Capa de ${title}`}
           className={styles.cover}
           onError={() => setImageBroken(true)}
         />
         <div className={styles.headerOverlay} />
+        <div className={styles.dragHandle} {...dragHandlers} aria-hidden="true">
+          <div className={styles.dragBar} />
+        </div>
 
         <button
           type="button"
@@ -72,15 +84,17 @@ export default function ModalGame({ game, sortedPlatforms, onClose }) {
             }
           }}
           aria-pressed={isWishlisted}
-          title={isWishlisted ? "Remover da lista de desejos" : "Adicionar à lista de desejos"}
+          title={
+            isWishlisted
+              ? "Remover da lista de desejos"
+              : "Adicionar à lista de desejos"
+          }
         >
           <i className={`bi bi-heart${isWishlisted ? "-fill" : ""}`} />
         </button>
 
         {bestOffer?.discount > 0 && (
-          <div className={styles.discountBadge}>
-            {bestOffer.discount}% OFF
-          </div>
+          <div className={styles.discountBadge}>{bestOffer.discount}% OFF</div>
         )}
       </div>
 

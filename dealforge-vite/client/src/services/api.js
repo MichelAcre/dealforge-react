@@ -41,6 +41,7 @@ const DEFAULT_SELECT = `
     id,
     game_id,
     store_id,
+    platform_id,
     original_price,
     discounted_price,
     discount_percentage,
@@ -55,6 +56,11 @@ const DEFAULT_SELECT = `
       slug,
       logo_url,
       website_url
+    ),
+    platforms (
+      id,
+      name,
+      icon_url
     )
   ),
   reviews (
@@ -372,7 +378,12 @@ const nullableNumber = (value) => {
 };
 
 const offerPrice = (offer) =>
-  nullableNumber(offer.discounted_price ?? offer.original_price);
+  nullableNumber(
+    offer.discountedPrice ??
+    offer.discounted_price ??
+    offer.originalPrice ??
+    offer.original_price
+  );
 
 const compareOffers = (left, right) => {
   const leftCurrency = String(left.currency || "").toUpperCase();
@@ -390,6 +401,8 @@ const normalizeOffer = (offer) => ({
   id: offer.id,
   gameId: offer.game_id,
   storeId: offer.store_id ?? offer.stores?.id ?? null,
+  platformId: nullableNumber(offer.platform_id ?? offer.platforms?.id),
+  platformName: offer.platforms?.name ?? null,
   originalPrice: nullableNumber(offer.original_price),
   discountedPrice: nullableNumber(offer.discounted_price),
   discountPercentage: nullableNumber(offer.discount_percentage),
@@ -405,6 +418,13 @@ const normalizeOffer = (offer) => ({
         slug: offer.stores.slug,
         logoUrl: offer.stores.logo_url,
         websiteUrl: offer.stores.website_url,
+      }
+    : null,
+  offerPlatform: offer.platforms
+    ? {
+        id: offer.platforms.id,
+        name: offer.platforms.name,
+        iconUrl: offer.platforms.icon_url,
       }
     : null,
 });
@@ -492,6 +512,8 @@ const normalizeGame = (game) => {
         discount: bestOffer.discountPercentage,
         store: bestOffer.store,
         platform: bestOffer.store?.name ?? null,
+        platformId: bestOffer.platformId,
+        platformName: bestOffer.platformName,
         url: bestOffer.offerUrl,
         affiliateUrl: bestOffer.affiliateUrl,
         currency: bestOffer.currency,
@@ -594,6 +616,7 @@ export const api = {
     const offers = (gameData.offers ?? []).map((offer) => ({
       id: offer.id ?? null,
       store_id: Number(offer.store_id),
+      platform_id: nullableNumber(offer.platform_id ?? offer.platformId),
       original_price: offer.original_price,
       discounted_price: offer.discounted_price === "" ? null : offer.discounted_price,
       currency: String(offer.currency || "BRL").trim().toUpperCase(),

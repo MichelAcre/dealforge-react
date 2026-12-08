@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./GameDetailModal.module.css";
 import ModalGame from "../ModalGame/ModalGame";
 import ModalInfo from "../ModalInfo/ModalInfo";
@@ -20,6 +20,77 @@ export default function GameDetailModal({ game, onClose }) {
   const { showSuccess, showWarning } = useNotification();
   const [showPlatformPicker, setShowPlatformPicker] = useState(false);
   const [addingPlatformId, setAddingPlatformId] = useState(null);
+
+  const DRAG_CLOSE_THRESHOLD = 360;
+
+  const [dragY, setDragY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const startYRef = useRef(0);
+  const dragYRef = useRef(0);
+  const isDraggingRef = useRef(false);
+
+  const handlePointerDown = (event) => {
+    if (event.button !== 0) return;
+
+    event.preventDefault();
+
+    isDraggingRef.current = true;
+    startYRef.current = event.clientY;
+    dragYRef.current = 0;
+
+    setDragY(0);
+    setIsDragging(true);
+
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handlePointerMove = (event) => {
+    if (!isDraggingRef.current) return;
+
+    const nextY = Math.max(0, event.clientY - startYRef.current);
+
+    dragYRef.current = nextY;
+    setDragY(nextY);
+  };
+
+  const finishDragging = (shouldClose) => {
+    if (!isDraggingRef.current) return;
+
+    const shouldDismiss =
+      shouldClose && dragYRef.current >= DRAG_CLOSE_THRESHOLD;
+
+    isDraggingRef.current = false;
+    setIsDragging(false);
+
+    if (shouldDismiss) {
+      onClose();
+      return;
+    }
+
+    dragYRef.current = 0;
+    setDragY(0);
+  };
+
+  const handlePointerUp = () => {
+    finishDragging(true);
+  };
+
+  const handlePointerCancel = () => {
+    finishDragging(false);
+  };
+
+  const dragStyle = {
+    transform: `translateY(${dragY}px)`,
+    transition: isDragging ? "none" : "transform 0.25s ease",
+  };
+
+  const dragHandlers = {
+    onPointerDown: handlePointerDown,
+    onPointerMove: handlePointerMove,
+    onPointerUp: handlePointerUp,
+    onPointerCancel: handlePointerCancel,
+  };
 
   const platforms = useMemo(() => {
     const value = game?.platforms;
@@ -147,6 +218,7 @@ export default function GameDetailModal({ game, onClose }) {
     <div className={styles.overlay} onClick={onClose} role="presentation">
       <div
         className={styles.modalShell}
+        style={dragStyle}
         role="dialog"
         aria-modal="true"
         aria-labelledby="game-detail-title"
@@ -156,6 +228,7 @@ export default function GameDetailModal({ game, onClose }) {
           game={game}
           sortedPlatforms={sortedPlatforms}
           onClose={onClose}
+          dragHandlers={dragHandlers}
         />
 
         <ModalInfo

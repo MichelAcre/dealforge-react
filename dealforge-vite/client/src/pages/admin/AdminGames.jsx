@@ -39,6 +39,8 @@ const makeEmptyOffer = () => ({
   key: `${Date.now()}-${Math.random()}`,
   id: null,
   store_id: "",
+  platform_id: "",
+  initial_platform_id: "",
   original_price: "",
   discounted_price: "",
   currency: "BRL",
@@ -108,6 +110,19 @@ const parseDateTimeInput = (value) =>
 const hasRequirementValue = (requirement) =>
   REQUIREMENT_FIELDS.some(([field]) => String(requirement?.[field] ?? "").trim());
 
+const OFFER_VALUE_FIELDS = [
+  "store_id",
+  "platform_id",
+  "original_price",
+  "discounted_price",
+  "offer_url",
+  "affiliate_url",
+  "expires_at",
+];
+
+const hasOfferValue = (offer) =>
+  OFFER_VALUE_FIELDS.some((field) => String(offer?.[field] ?? "").trim());
+
 const toFormData = (game) => {
   const form = makeEmptyForm();
   form.id = game.id;
@@ -141,18 +156,24 @@ const toFormData = (game) => {
     };
   }
 
-  form.offers = (game.adminOffers ?? game.allOffers ?? []).map((offer) => ({
-    key: `saved-${offer.id}`,
-    id: offer.id,
-    store_id: String(offer.storeId ?? offer.store?.id ?? ""),
-    original_price: offer.originalPrice ?? "",
-    discounted_price: offer.discountedPrice ?? "",
-    currency: offer.currency ?? "BRL",
-    offer_url: offer.offerUrl ?? "",
-    affiliate_url: offer.affiliateUrl ?? "",
-    is_active: offer.isActive !== false,
-    expires_at: parseDateTimeInput(offer.expiresAt),
-  }));
+  form.offers = (game.adminOffers ?? game.allOffers ?? []).map((offer) => {
+    const savedPlatformId = String(offer.platformId ?? offer.offerPlatform?.id ?? "");
+
+    return {
+      key: `saved-${offer.id}`,
+      id: offer.id,
+      store_id: String(offer.storeId ?? offer.store?.id ?? ""),
+      platform_id: savedPlatformId,
+      initial_platform_id: savedPlatformId,
+      original_price: offer.originalPrice ?? "",
+      discounted_price: offer.discountedPrice ?? "",
+      currency: offer.currency ?? "BRL",
+      offer_url: offer.offerUrl ?? "",
+      affiliate_url: offer.affiliateUrl ?? "",
+      is_active: offer.isActive !== false,
+      expires_at: parseDateTimeInput(offer.expiresAt),
+    };
+  });
   form.multiplayer = game.multiplayer
     ? {
         supports_online_coop: game.multiplayer.supportsOnlineCoop === true,
@@ -310,6 +331,44 @@ function MultiplayerEditor({
         </>
       )}
     </section>
+  );
+}
+
+function OfferPlatformField({ offer, platforms, selectedPlatformIds, onChange }) {
+  const availablePlatforms = platforms.filter((platform) =>
+    selectedPlatformIds.includes(Number(platform.id)));
+  const offerPlatformId = String(offer.platform_id ?? "");
+  const offerPlatform = platforms.find((platform) => String(platform.id) === offerPlatformId) ?? null;
+  const platformRemoved = Boolean(offerPlatformId) && !availablePlatforms.some(
+    (platform) => String(platform.id) === offerPlatformId);
+  const pendingPlatform = Boolean(offer.id) && !offerPlatformId;
+
+  return (
+    <div className="col-12 col-md-3">
+      <label className="form-label" htmlFor={`offer-platform-${offer.key}`}>Plataforma *</label>
+      <select
+        id={`offer-platform-${offer.key}`}
+        className={`form-control${platformRemoved ? " is-invalid" : ""}`}
+        value={offer.platform_id}
+        onChange={(event) => onChange("platform_id", event.target.value)}
+      >
+        <option value="">Selecione uma plataforma</option>
+        {platformRemoved && (
+          <option value={offer.platform_id}>
+            {offerPlatform?.name ?? `Plataforma ${offer.platform_id}`} (removida do jogo)
+          </option>
+        )}
+        {availablePlatforms.map((platform) => (
+          <option key={platform.id} value={platform.id}>{platform.name}</option>
+        ))}
+      </select>
+      {platformRemoved && (
+        <div className="form-text text-danger">Esta plataforma não está mais associada ao jogo. Escolha outra ou remova a oferta.</div>
+      )}
+      {pendingPlatform && (
+        <div className="form-text text-warning">Oferta legada sem plataforma; associe uma quando possível.</div>
+      )}
+    </div>
   );
 }
 
@@ -562,10 +621,26 @@ export default function AdminGames() {
       }
     }
 
+    const selectedPlatformIds = new Set(formData.platformIds.map(String));
+    const knownPlatformIds = new Set(platforms.map((platform) => String(platform.id)));
     for (const offer of formData.offers) {
-      const hasAnyValue = [offer.store_id, offer.original_price, offer.discounted_price,
-        offer.offer_url, offer.affiliate_url, offer.expires_at].some((value) => String(value ?? "").trim());
-      if (!hasAnyValue) continue;
+      if (!hasOfferValue(offer)) continue;
+
+      const offerPlatformId = String(offer.platform_id ?? "").trim();
+      const isNewOffer = offer.id === null || offer.id === undefined || offer.id === "";
+      const hadPlatform = String(offer.initial_platform_id ?? "").trim() !== "";
+
+      if (!offerPlatformId) {
+        if (isNewOffer) return "Selecione a plataforma de cada nova oferta.";
+        if (hadPlatform) return "Selecione a plataforma de cada oferta preenchida.";
+      } else {
+        if (!knownPlatformIds.has(offerPlatformId)) {
+          return "Uma oferta usa uma plataforma que não existe no cadastro.";
+        }
+        if (!selectedPlatformIds.has(offerPlatformId)) {
+          return "Uma oferta usa uma plataforma removida do jogo. Reatribua ou remova a oferta antes de salvar.";
+        }
+      }
       if (!offer.store_id) return "Selecione uma loja para cada oferta preenchida.";
       if (offer.original_price === "" || !Number.isFinite(Number(offer.original_price)) || Number(offer.original_price) < 0) {
         return "O preço original de cada oferta deve ser um valor não negativo.";
@@ -616,10 +691,12 @@ export default function AdminGames() {
     }
 
     const offers = formData.offers
-      .filter((offer) => [offer.store_id, offer.original_price, offer.discounted_price,
-        offer.offer_url, offer.affiliate_url, offer.expires_at].some((value) => String(value ?? "").trim()))
+      .filter(hasOfferValue)
       .map((offer) => ({
         ...offer,
+        platform_id: offer.platform_id === "" || offer.platform_id === null || offer.platform_id === undefined
+          ? null
+          : Number(offer.platform_id),
         original_price: Number(offer.original_price),
         discounted_price: offer.discounted_price === "" ? "" : Number(offer.discounted_price),
         currency: String(offer.currency).toUpperCase(),
@@ -912,6 +989,9 @@ export default function AdminGames() {
                     </button>
                   </div>
                   {formData.offers.length === 0 && <p className="text-muted">Nenhuma oferta cadastrada. Adicione uma loja e um link verificável para registrar um preço.</p>}
+                  {formData.platformIds.length === 0 && formData.offers.length > 0 && (
+                    <p className="small text-warning">Associe pelo menos uma plataforma ao jogo antes de cadastrar ofertas.</p>
+                  )}
                   {formData.offers.map((offer, index) => (
                     <fieldset className="border rounded p-3 mb-3" key={offer.key}>
                       <div className="d-flex justify-content-between align-items-center mb-2">
@@ -919,13 +999,19 @@ export default function AdminGames() {
                         <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setFormData((current) => ({ ...current, offers: current.offers.filter((item) => item.key !== offer.key) }))}>Remover oferta</button>
                       </div>
                       <div className="row g-2">
-                        <div className="col-12 col-md-4">
+                        <div className="col-12 col-md-3">
                           <label className="form-label" htmlFor={`offer-store-${offer.key}`}>Loja *</label>
                           <select id={`offer-store-${offer.key}`} className="form-control" value={offer.store_id} onChange={(event) => updateOffer(offer.key, "store_id", event.target.value)}>
                             <option value="">Selecione uma loja</option>
                             {stores.map((store) => <option key={store.id} value={store.id}>{store.name}</option>)}
                           </select>
                         </div>
+                        <OfferPlatformField
+                          offer={offer}
+                          platforms={platforms}
+                          selectedPlatformIds={formData.platformIds}
+                          onChange={(field, value) => updateOffer(offer.key, field, value)}
+                        />
                         <div className="col-6 col-md-2">
                           <label className="form-label" htmlFor={`offer-original-${offer.key}`}>Preço original *</label>
                           <input id={`offer-original-${offer.key}`} className="form-control" type="number" min="0" step="0.01" value={offer.original_price} onChange={(event) => updateOffer(offer.key, "original_price", event.target.value)} />
@@ -934,11 +1020,11 @@ export default function AdminGames() {
                           <label className="form-label" htmlFor={`offer-discounted-${offer.key}`}>Com desconto</label>
                           <input id={`offer-discounted-${offer.key}`} className="form-control" type="number" min="0" step="0.01" value={offer.discounted_price} onChange={(event) => updateOffer(offer.key, "discounted_price", event.target.value)} />
                         </div>
-                        <div className="col-6 col-md-2">
+                        <div className="col-6 col-md-1">
                           <label className="form-label" htmlFor={`offer-currency-${offer.key}`}>Moeda *</label>
                           <input id={`offer-currency-${offer.key}`} className="form-control" maxLength={3} value={offer.currency} onChange={(event) => updateOffer(offer.key, "currency", event.target.value.toUpperCase())} />
                         </div>
-                        <div className="col-6 col-md-2 d-flex align-items-end">
+                        <div className="col-6 col-md-1 d-flex align-items-end">
                           <div className="form-check mb-2">
                             <input id={`offer-active-${offer.key}`} className="form-check-input" type="checkbox" checked={offer.is_active} onChange={(event) => updateOffer(offer.key, "is_active", event.target.checked)} />
                             <label className="form-check-label" htmlFor={`offer-active-${offer.key}`}>Ativa</label>
