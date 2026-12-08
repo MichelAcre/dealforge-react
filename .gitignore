@@ -25,3 +25,6 @@
 *.swp
 *.swo
 *~
+
+# Supabase CLI local state
+supabase/.temp/

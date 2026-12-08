@@ -173,22 +173,6 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
                       <i className="bi bi-person" /> Meu Perfil
                     </Link>
                     <Link
-                      to="/points"
-                      onClick={() => setShowProfile(false)}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.5rem",
-                        padding: "0.5rem 1rem",
-                        color: "var(--df-text-secondary)",
-                        textDecoration: "none",
-                        fontSize: "0.85rem",
-                      }}
-                    >
-                      <i className="bi bi-coin" />{" "}
-                      {profile?.points?.toLocaleString?.() ?? "-"} pontos
-                    </Link>
-                    <Link
                       to="/settings"
                       onClick={() => setShowProfile(false)}
                       style={{

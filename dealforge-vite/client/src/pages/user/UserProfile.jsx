@@ -2,18 +2,34 @@ import { useAuth } from "../../context/AuthContext";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useFavorites } from "../../context/FavoritesContext";
-import { useCart } from "../../context/CartContext";
 import ProfileBadges from "../../components/ProfileBadges/ProfileBadges";
+import GameDetailModal from "../../components/GameDetailModal/GameDetailModal";
+import { api } from "../../services/api";
 import { useBadges } from "../../context/BadgesContext";
 
 const UserProfile = () => {
   const DEFAULT_AVATAR =
     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOFQKU46GDzMUf8QTw2-wBM18tj39pY3x0X2JGisTWpw&s";
 
-  const { user, setUser, profile, refreshProfile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const { favorites, loading, error, removeFromFavorites } = useFavorites();
-  const { addToCart } = useCart();
   const { unlockBadge } = useBadges();
+  const [selectedGame, setSelectedGame] = useState(null);
+  const [openingGameId, setOpeningGameId] = useState(null);
+
+  const openGame = async (game) => {
+    if (!game?.id) return;
+    setOpeningGameId(game.id);
+
+    try {
+      setSelectedGame((await api.getGameById(game.id)) ?? game);
+    } catch (loadError) {
+      console.error("Erro ao carregar detalhes do jogo:", loadError);
+      setSelectedGame(game);
+    } finally {
+      setOpeningGameId(null);
+    }
+  };
 
   const [editingProfile, setEditingProfile] = useState(false);
 
@@ -105,11 +121,9 @@ const UserProfile = () => {
       const fileExt = file.name.split(".").pop() || "png";
       const filePath = `${user.id}/avatar.${fileExt}`;
 
-      const { data: uploadData, error: uploadError } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from("avatars")
         .upload(filePath, file, { upsert: true });
-
-      console.log("UPLOAD RESULT:", { filePath, uploadData, uploadError });
 
       if (uploadError) throw uploadError;
 
@@ -128,9 +142,7 @@ const UserProfile = () => {
 
       setPreviewUrl(finalUrl);
 
-      setUser?.((prev) =>
-        prev ? { ...prev, profile_image_url: finalUrl } : prev,
-      );
+      await refreshProfile(user.id);
 
       // Desbloquear badge Estiloso!
       try {
@@ -198,7 +210,7 @@ const UserProfile = () => {
                         "Usuário"}
                     </h1>
                   )}
-                  <p>{user.email}</p>
+                  <p>{user?.email}</p>
                 </div>
 
                 <ProfileBadges editingProfile={editingProfile} />
@@ -288,7 +300,7 @@ const UserProfile = () => {
                     style={{
                       fontFamily: "var(--df-font-display)",
                       fontWeight: 900,
-                      color: "white",
+                      color: "var(--df-text-primary)",
                     }}
                   >
                     {item.game?.title}
@@ -306,17 +318,22 @@ const UserProfile = () => {
 
                   <button
                     className="btn-df-ghost"
-                    onClick={() => removeFromFavorites(item.game)}
+                    onClick={() => {
+                      removeFromFavorites(item.game);
+                    }}
                   >
                     Remover
                   </button>
                   <button
                     className="btn-df-ghost"
+                    disabled={openingGameId === item.game?.id}
                     onClick={() => {
-                      addToCart({ game: item.game });
+                      openGame(item.game);
                     }}
                   >
-                    +Carrinho
+                    {openingGameId === item.game?.id
+                      ? "Carregando..."
+                      : "+Carrinho"}
                   </button>
                 </div>
               </div>
@@ -339,7 +356,7 @@ const UserProfile = () => {
           style={{
             position: "fixed",
             inset: 0,
-            backgroundColor: "rgba(0, 0, 0, 0.65)",
+            backgroundColor: "var(--df-overlay)",
             display: "grid",
             placeItems: "center",
             zIndex: 9999,
@@ -347,8 +364,8 @@ const UserProfile = () => {
         >
           <div
             style={{
-              background: "#1e1e24",
-              color: "#fff",
+              background: "var(--df-bg-card)",
+              color: "var(--df-text-primary)",
               padding: "24px",
               borderRadius: "12px",
               width: "100%",
@@ -403,6 +420,13 @@ const UserProfile = () => {
             </button>
           </div>
         </div>
+      )}
+
+      {selectedGame && (
+        <GameDetailModal
+          game={selectedGame}
+          onClose={() => setSelectedGame(null)}
+        />
       )}
     </>
   );

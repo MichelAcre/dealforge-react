@@ -1,5 +1,5 @@
 import { getAuthErrorMessage } from "../utils/authErrors";
-import { createContext, useState, useContext, useEffect } from "react";
+import { createContext, useState, useContext } from "react";
 
 const NotificationContext = createContext();
 
@@ -20,7 +20,6 @@ export const NotificationProvider = ({ children }) => {
   };
 
   const showError = (error) => {
-    console.log("Supabase Error:", error.code, error.message, error);
     const message = getAuthErrorMessage(error);
 
     showNotification({
@@ -75,6 +74,9 @@ export const NotificationProvider = ({ children }) => {
   );
 };
 
+// O hook e o provider compartilham o mesmo contexto; separá-los não melhora
+// o fast refresh desta aplicação.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useNotification = () => {
   return useContext(NotificationContext);
 };

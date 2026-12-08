@@ -1,44 +1,123 @@
-import {
-  Button,
-  Group,
-  IconButton,
-  Menu,
-  Flex,
-  ButtonGroup,
-} from "@chakra-ui/react";
-import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+import { useState } from "react";
 import styles from "./ModalInfo.module.css";
 import { useCart } from "../../context/CartContext";
+import { useNotification } from "../../context/NotificationContext";
+import { getCartPlatformLabel } from "../../services/cartUtils";
+
+const safeOfferUrl = (value) => {
+  const url = typeof value === "string" ? value.trim() : "";
+  return url && url !== "#" ? url : "";
+};
+
+const OPERATING_SYSTEMS = [
+  { key: "windows", label: "Windows" },
+  { key: "macos", label: "macOS" },
+  { key: "linux", label: "Linux" },
+  { key: "steamos", label: "SteamOS" },
+];
+
+const REQUIREMENT_TYPES = [
+  { key: "minimum", label: "Mínimos" },
+  { key: "recommended", label: "Recomendados" },
+];
+
+const formatCurrency = (value, currency) => {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "—";
+  const code = /^[A-Z]{3}$/.test(String(currency || "").toUpperCase())
+    ? String(currency).toUpperCase()
+    : "BRL";
+
+  try {
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: code,
+    }).format(amount);
+  } catch {
+    return `${code} ${amount.toFixed(2)}`;
+  }
+};
+
+const formatExpiry = (value) => {
+  if (!value) return "Sem validade informada";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Validade inválida"
+    : `Válida até ${date.toLocaleDateString("pt-BR")}`;
+};
+
+function OfferLink({ href, className, children }) {
+  if (!href) {
+    return (
+      <span
+        className={`${className} ${styles.platformButtonDisabled}`}
+        aria-disabled="true"
+        title="Link da oferta não cadastrado"
+      >
+        {children}
+      </span>
+    );
+  }
+
+  return (
+    <a
+      className={className}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {children}
+    </a>
+  );
+}
 
 export default function ModalInfo({
   game,
-  bestPlatformKey,
-  bestPlatformInfo,
   sortedPlatforms,
-  showAllPlatforms,
-  setShowAllPlatforms,
+  platforms = [],
   expiraEm,
-  dragStyle,
+  onRequestAdd,
 }) {
-  const { cart, addToCart, increaseQuantity, decreaseQuantity } = useCart();
+  const {
+    cart,
+    increaseQuantity,
+    decreaseQuantity,
+    removeFromCart,
+  } = useCart();
+  const { showWarning } = useNotification();
+  const [selectedOs, setSelectedOs] = useState("windows");
+
+  const requirementsByOs = game.requirementsByOs ?? {};
+  const availableOperatingSystems = OPERATING_SYSTEMS.filter(
+    (system) => requirementsByOs[system.key],
+  );
+  const selectedOsKey = requirementsByOs[selectedOs]
+    ? selectedOs
+    : availableOperatingSystems[0]?.key;
+  const selectedRequirements = requirementsByOs[selectedOsKey] ?? {};
   const bestOffer = sortedPlatforms[0]?.[1];
-  const bestStoreName =
-    bestPlatformInfo?.label ||
-    bestOffer?.store?.name ||
-    game.bestPrice?.platform ||
-    "Oferta";
-  const cartItem = cart.find((item) => item.game?.id === game.id);
+  const gameCartItems = cart.filter((item) => item.game?.id === game.id);
+  const canAdd = platforms.length > 0;
+
+  const runCartAction = async (action, message) => {
+    try {
+      await action();
+    } catch (error) {
+      console.error("Erro ao atualizar o carrinho:", error);
+      showWarning(error?.message || message);
+    }
+  };
 
   return (
-    <div
-      className={styles.modalInfo}
-      onClick={(e) => e.stopPropagation()}
-      style={dragStyle}
-    >
+    <div className={styles.modalInfo}>
       <div className={styles.priceCard}>
         <div className={styles.priceCardHeader}>
-          <div className={styles.priceLabel}>Melhor Preço</div>
-          <div className={styles.priceExpire}>• Expira em: {expiraEm} •</div>
+          <div className={styles.priceLabel}>
+            {bestOffer
+              ? `Menor oferta em ${bestOffer.currency}`
+              : "Ofertas cadastradas"}
+          </div>
+          <div className={styles.priceExpire}>Expira em: {expiraEm}</div>
         </div>
 
         <div className={styles.priceRow}>
@@ -48,231 +127,241 @@ export default function ModalInfo({
                 -{bestOffer.discount}%
               </div>
             )}
-            <div>
-              R${" "}
-              {bestOffer?.price?.toFixed?.(2) ||
-              (typeof game.best_price === "number" ? game.best_price.toFixed(2) : null) ||
-              game.bestPrice?.value?.toFixed?.(2) ||
-              "-"}
-            </div>
+            <div>{formatCurrency(bestOffer?.price, bestOffer?.currency)}</div>
           </div>
 
           <div className={styles.priceMeta}>
-            <div className={styles.pricePlatform}>{bestStoreName}</div>
+            <div className={styles.pricePlatform}>
+              {bestOffer?.store?.name || "Loja não informada"}
+            </div>
 
-            {bestOffer?.discount > 0 && (
+            {bestOffer?.discount > 0 && Number.isFinite(bestOffer.originalPrice) && (
               <div className={styles.priceOriginal}>
-                R$ {bestOffer.originalPrice?.toFixed?.(2) || "-"}
+                {formatCurrency(bestOffer.originalPrice, bestOffer.currency)}
               </div>
             )}
           </div>
         </div>
 
-        <a
+        <OfferLink
           className={styles.platformButton}
-          href={bestOffer?.url || bestOffer?.affiliateUrl || "#"}
+          href={safeOfferUrl(bestOffer?.url || bestOffer?.affiliateUrl)}
         >
-          <i className={`bi ${bestPlatformInfo?.icon || "bi-controller"}`} />{" "}
-          Disponível via {bestStoreName}
-          <i className="bi bi-box-arrow-up-right" />
-        </a>
+          <i className="bi bi-shop" aria-hidden="true" /> Comprar na{" "}
+          {bestOffer?.store?.name || "loja"}
+          <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
+        </OfferLink>
       </div>
 
-      <div className={styles.platformComparison}>
-        {sortedPlatforms
-          .slice(1, showAllPlatforms ? sortedPlatforms.length : 1)
-          .map(([key, value]) => (
-            <div key={key}>
-              <div className={styles.priceRowOthers}>
-                <div className={styles.priceValueOthers}>
-                  {value.discount > 0 && (
-                    <div className={styles.discountPercentageOthers}>
-                      -{value.discount}%
-                    </div>
-                  )}
-                  R$ {value.price.toFixed(2)}
-                </div>
+      <section className={styles.offerList} aria-label="Ofertas cadastradas">
+        <h2 className={styles.sectionTitle}>Comparar ofertas</h2>
 
-                <div className={styles.priceOriginal}>
-                  R$ {value.originalPrice.toFixed(2)}
+        {sortedPlatforms.length === 0 ? (
+          <p className={styles.emptyOffers}>
+            Nenhuma oferta ativa cadastrada para este jogo.
+          </p>
+        ) : (
+          sortedPlatforms.map(([key, offer], index) => (
+            <article className={styles.offerRow} key={key}>
+              <div className={styles.offerStore}>
+                <i className="bi bi-shop" aria-hidden="true" />
+                <div>
+                  <div className={styles.offerStoreName}>
+                    {offer.store?.name || "Loja não informada"}
+                    {index === 0 && (
+                      <span className={styles.bestOfferTag}>
+                        Menor desta moeda
+                      </span>
+                    )}
+                  </div>
+                  <div className={styles.offerExpiry}>
+                    {formatExpiry(offer.expiresAt)}
+                  </div>
                 </div>
               </div>
 
-              <a
-                className={styles.platformButton}
-                href={value.url || value.affiliateUrl || "#"}
-              >
-                <i className="bi bi-controller" /> Disponível via{" "}
-                {value.store?.name || key}
-                <i className="bi bi-box-arrow-up-right" />
-              </a>
-            </div>
-          ))}
+              <div className={styles.offerPrices}>
+                {offer.discount > 0 && (
+                  <span className={styles.offerDiscount}>
+                    -{offer.discount}%
+                  </span>
+                )}
+                <div className={styles.offerPriceBlock}>
+                  <span className={styles.offerPrice}>
+                    {formatCurrency(offer.price, offer.currency)}
+                  </span>
+                  <span className={styles.offerCurrency}>{offer.currency}</span>
+                  {offer.discount > 0 && Number.isFinite(offer.originalPrice) && (
+                    <span className={styles.offerOriginal}>
+                      {formatCurrency(offer.originalPrice, offer.currency)}
+                    </span>
+                  )}
+                </div>
+              </div>
 
-        {sortedPlatforms.length > 1 && (
-          <div className={styles.moreBtn}>
-            <Button
-              borderRadius="15px"
-              _hover={{ bg: "#4e0012", border: "1px solid #fff" }}
-              alignItems="center"
-              variant="ghost"
-              p="5px"
-              onClick={() => setShowAllPlatforms((v) => !v)}
-            >
-              {!showAllPlatforms ? (
-                <p>
-                  outros <i className="bi bi-arrow-down-short" />
-                </p>
-              ) : (
-                <p>
-                  menos <i className="bi bi-arrow-up-short" />
-                </p>
-              )}
-            </Button>
-          </div>
+              <OfferLink
+                className={styles.offerLink}
+                href={safeOfferUrl(offer.url || offer.affiliateUrl)}
+              >
+                Ver oferta <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
+              </OfferLink>
+            </article>
+          ))
         )}
-      </div>
+      </section>
 
-      <div className={styles.systemReqs}>
-        <h1>Requisitos {game.sysReqs?.requirementType || "Mínimos"}</h1>
-
-        <div className={styles.pcReqs}>
-          {game.sysReqs?.os}
-          <p>Sistema</p>
-
-          {game.sysReqs?.cpu}
-          <p>Processador</p>
-
-          {game.sysReqs?.ram}
-          <p>Memória RAM</p>
-
-          {game.sysReqs?.gpu}
-          <p>Placa de Vídeo</p>
-
-          {game.sysReqs?.storage}
-          <p>Armazenamento</p>
-        </div>
-
-        <a className={styles.addInfo} href="#">
-          <div>
-            Informações Adicionais
-            <p>acesse a página da desenvolvedora</p>
-          </div>
-          <i className="bi bi-box-arrow-up-right" />
-        </a>
-      </div>
-
-      <div className={styles.actionButtons}>
-        <Menu.Root positioning={{ placement: "top-end" }}>
-          <Group attached>
-            <Button
-              roundedBottomLeft="15px"
-              roundedTopLeft="15px"
-              bg="#D20751"
-              color="white"
-              fontWeight="800"
-              p={{ base: "30px 40px", md: "30px 50px" }}
-              onClick={() => addToCart({ game })}
-            >
-              Comprar
-            </Button>
+      <section className={styles.systemReqs} aria-label="Requisitos de sistema">
+        <h2 className={styles.sectionTitle}>Requisitos de sistema</h2>
+        {availableOperatingSystems.length === 0 ? (
+          <p className={styles.noRequirements}>Requisitos não cadastrados.</p>
+        ) : (
+          <>
             <div
-              style={{ height: "100%", width: "3px", background: "#300006" }}
-            />
-            <Menu.Trigger asChild>
-              <IconButton
-                aria-label="Adicionar ao carrinho"
-                roundedBottomRight="15px"
-                roundedTopRight="15px"
-                bg="#D20751"
-                color="white"
-                p={{ base: "30px 25px", md: "30px 15px" }}
-              >
-                <AddShoppingCartIcon fontSize="60pt" onClick={() => addToCart({ game })} />
-              </IconButton>
-            </Menu.Trigger>
-          </Group>
-          <Menu.Positioner>
-            <Menu.Content bg="#300006" borderRadius="15px" p="6px" gap="5">
-              {sortedPlatforms.map(([key, value], index) => {
-                const isBestDeal = index === 0;
-                const isCarted = Boolean(cartItem);
+              className={styles.requirementTabs}
+              role="tablist"
+              aria-label="Sistema operacional"
+            >
+              {availableOperatingSystems.map((system) => (
+                <button
+                  key={system.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedOsKey === system.key}
+                  className={
+                    selectedOsKey === system.key
+                      ? styles.requirementTabActive
+                      : styles.requirementTab
+                  }
+                  onClick={() => setSelectedOs(system.key)}
+                >
+                  {system.label}
+                </button>
+              ))}
+            </div>
+            <div className={styles.requirementTypes}>
+              {REQUIREMENT_TYPES.map((type) => {
+                const requirement = selectedRequirements[type.key];
+                if (!requirement) return null;
+                const values = [
+                  ["Versão do sistema", requirement.osVersion],
+                  ["Processador", requirement.processor],
+                  ["Memória RAM", requirement.memory],
+                  ["Placa de vídeo", requirement.graphicsCard],
+                  ["Armazenamento", requirement.storage],
+                  [
+                    "Informação adicional",
+                    requirement.additionalInformation,
+                  ],
+                ].filter(([, value]) => String(value ?? "").trim());
 
                 return (
-                  <Flex
-                    key={key}
-                    bg={isBestDeal ? "#D20751" : "transparent"}
-                    border={isBestDeal ? "2px solid gold" : "2px solid silver"}
-                    borderRadius="20px"
-                    fontSize="1rem"
-                    px="5px"
-                    py="3px"
-                    gap="1"
-                    alignItems="center"
-                    justifyContent="space-between"
-                  >
-                    <div className="d-flex gap-2 align-items-center">
-                      <i className="bi bi-controller fs-4 ms-1" />
-                      {isBestDeal && (
-                        <span className={styles.bestOffer}>
-                          🔥 Melhor Oferta
-                        </span>
-                      )}
-                      {value.store?.name || key} {" R$ "}
-                      {value.price.toFixed(2)}
-                    </div>
-                    {isCarted ? (
-                      <ButtonGroup
-                        variant="ghost"
-                        size="xs"
-                        _hover={{ bg: "#4e0012", border: "1px solid #fff" }}
-                        borderRadius="15px"
-                      >
-                        <Button
-                          borderTopLeftRadius="15px"
-                          borderBottomLeftRadius="15px"
-                          _hover={{
-                            bg: "#76001c",
-                            borderEnd: "1px solid #fff",
-                          }}
-                          onClick={() => decreaseQuantity({ game })}
-                        >
-                          <i className="bi bi-dash" />
-                        </Button>
-                        <span>{cartItem.quantity}</span>
-                        <Button
-                          borderTopRightRadius="15px"
-                          borderBottomRightRadius="15px"
-                          _hover={{
-                            bg: "#76001c",
-                            borderStart: "1px solid #fff",
-                          }}
-                          onClick={() => increaseQuantity({ game })}
-                        >
-                          <i className="bi bi-plus" />
-                        </Button>
-                      </ButtonGroup>
+                  <div className={styles.pcReqs} key={type.key}>
+                    <h3>{type.label}</h3>
+                    {values.length === 0 ? (
+                      <p>Sem detalhes informados.</p>
                     ) : (
-                      <Button
-                        borderRadius="15px"
-                        _hover={{ bg: "#76001c", border: "1px solid #fff" }}
-                        size="sm"
-                        bg="transparent"
-                        color="#fff"
-                        px="1"
-
-                        onClick={() => addToCart({ game })}
-                      >
-                        <i className="bi bi-plus text-center lh-sm">Carrinho</i>
-                      </Button>
+                      values.map(([label, value]) => (
+                        <div className={styles.requirementField} key={label}>
+                          <span className={styles.requirementLabel}>
+                            {label}
+                          </span>
+                          <span>{value}</span>
+                        </div>
+                      ))
                     )}
-                  </Flex>
+                  </div>
                 );
               })}
-            </Menu.Content>
-          </Menu.Positioner>
-        </Menu.Root>
-      </div>
+            </div>
+          </>
+        )}
+      </section>
+
+      <section className={styles.cartSection} aria-label="Carrinho">
+        <h2 className={styles.sectionTitle}>Carrinho</h2>
+
+        {gameCartItems.length === 0 ? (
+          <p className={styles.cartEmpty}>
+            Este jogo ainda não está no seu carrinho.
+          </p>
+        ) : (
+          <div className={styles.cartLines}>
+            {gameCartItems.map((item) => (
+              <div className={styles.cartLine} key={item.id}>
+                <div className={styles.cartLineInfo}>
+                  <i className="bi bi-controller" aria-hidden="true" />
+                  <div>
+                    <span className={styles.cartLinePlatform}>
+                      {getCartPlatformLabel(item, platforms)}
+                    </span>
+                    <span className={styles.cartLineQuantity}>
+                      Quantidade: {item.quantity}
+                    </span>
+                  </div>
+                </div>
+
+                <div className={styles.quantityControls}>
+                  <button
+                    type="button"
+                    className={styles.qtyButton}
+                    aria-label="Diminuir quantidade"
+                    onClick={() =>
+                      runCartAction(
+                        () => decreaseQuantity({ item }),
+                        "Não foi possível diminuir a quantidade.",
+                      )
+                    }
+                  >
+                    <i className="bi bi-dash" />
+                  </button>
+                  <span className={styles.qtyValue}>{item.quantity}</span>
+                  <button
+                    type="button"
+                    className={styles.qtyButton}
+                    aria-label="Aumentar quantidade"
+                    onClick={() =>
+                      runCartAction(
+                        () => increaseQuantity({ item }),
+                        "Não foi possível aumentar a quantidade.",
+                      )
+                    }
+                  >
+                    <i className="bi bi-plus" />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.removeButton}
+                    onClick={() =>
+                      runCartAction(
+                        () => removeFromCart({ item }),
+                        "Não foi possível remover o item.",
+                      )
+                    }
+                  >
+                    Remover
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <button
+          type="button"
+          className={styles.actionButton}
+          onClick={onRequestAdd}
+          disabled={!canAdd}
+        >
+          <i className="bi bi-cart-plus" aria-hidden="true" />
+          {canAdd ? "Adicionar ao carrinho" : "Plataformas não cadastradas"}
+        </button>
+
+        <p className={styles.actionHint}>
+          {canAdd
+            ? "Você escolherá a plataforma antes de adicionar."
+            : "Cadastre as plataformas do jogo para habilitar o carrinho."}
+        </p>
+      </section>
     </div>
   );
 }

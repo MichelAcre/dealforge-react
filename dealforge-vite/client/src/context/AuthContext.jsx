@@ -2,11 +2,11 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   useCallback,
 } from "react";
 import { supabase } from "../lib/supabaseClient";
-import { useNotification } from "../context/NotificationContext";
 const AuthContext = createContext(null);
 
 const PROFILE_FIELDS =
@@ -17,7 +17,7 @@ export const AuthProvider = ({ children }) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const { showError } = useNotification();
+  const authTimerRef = useRef(null);
 
   const refreshProfile = useCallback(async (userId) => {
     if (!userId) {
@@ -81,12 +81,27 @@ export const AuthProvider = ({ children }) => {
     loadSession();
 
     // 👂 escuta mudanças de login/logout
+    // TOKEN_REFRESHED é disparado quando o navegador volta a ficar ativo e o
+    // Supabase renova a sessão. Não alternamos o estado global de loading nesse
+    // evento: isso remontava toda a árvore de rotas e parecia um recarregamento
+    // completo da página. INITIAL_SESSION é ignorado porque loadSession acima
+    // já trata a sessão inicial.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_, session) => {
-      setTimeout(async () => {
-        setLoading(true);
-        setError(null);
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return;
+
+      if (event === "TOKEN_REFRESHED") {
+        setUser(session?.user ?? null);
+        return;
+      }
+
+      if (authTimerRef.current) {
+        clearTimeout(authTimerRef.current);
+      }
+
+      authTimerRef.current = setTimeout(async () => {
+        if (!mounted) return;
 
         try {
           const sessionUser = session?.user ?? null;
@@ -111,6 +126,9 @@ export const AuthProvider = ({ children }) => {
 
     return () => {
       mounted = false;
+      if (authTimerRef.current) {
+        clearTimeout(authTimerRef.current);
+      }
       subscription.unsubscribe();
     };
   }, [refreshProfile]);

@@ -1,10 +1,12 @@
 import { useState, useEffect, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import { api } from "../services/api";
 import GameCard from "../components/GameCard/GameCard";
 import GameDetailModal from "../components/GameDetailModal/GameDetailModal";
 import PromoCard from "../components/PromoCard/PromoCard";
 import Footer from "../components/Footer/Footer";
 import { useAuth } from "../context/AuthContext";
+import { useNotification } from "../context/NotificationContext";
 import Chat from "../components/Chat/Chat";
 import { createSupportSocket, supportRoomFor } from "../services/supportSocket";
 
@@ -19,6 +21,8 @@ const PLATFORMS = [
 
 export default function HomePage() {
   const { user, loading: authLoading } = useAuth();
+  const { showWarning } = useNotification();
+  const location = useLocation();
 
   const [allGames, setAllGames] = useState([]);
   const [search, setSearch] = useState("");
@@ -36,6 +40,15 @@ export default function HomePage() {
 
   const [selectedGame, setSelectedGame] = useState(null);
   const [copiedCode, setCopiedCode] = useState("");
+
+  // Links do rodapé usam hash (#jogos) e precisam rolar até a seção.
+  useEffect(() => {
+    if (!location.hash) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [location.hash]);
 
   // Carregar jogos, destaques e códigos promocionais
   useEffect(() => {
@@ -98,13 +111,14 @@ export default function HomePage() {
 
         const now = Date.now();
         const ativas = codigos.filter((promo) => {
-          if (promo.isActive === false) return false;
+          // Status ausente significa desconhecido, não ativo.
+          if (promo.isActive !== true) return false;
 
           const expiryDate = promo.expiresAt || promo.expiry;
           if (!expiryDate) return true;
 
           const parsedExpiry = new Date(expiryDate).getTime();
-          return Number.isNaN(parsedExpiry) || parsedExpiry >= now;
+          return Number.isFinite(parsedExpiry) && parsedExpiry >= now;
         });
 
         setPromos(ativas);
@@ -182,18 +196,30 @@ export default function HomePage() {
   }, [user, authLoading]);
 
   // Copiar código promocional
-  const copyCode = (code) => {
-    navigator.clipboard.writeText(code).catch(() => {});
+  const copyCode = async (code) => {
+    if (!navigator.clipboard?.writeText) {
+      showWarning(
+        "Não foi possível copiar automaticamente. Selecione o código e copie manualmente.",
+      );
+      return;
+    }
 
-    setCopiedCode(code);
-
-    setTimeout(() => setCopiedCode(""), 2000);
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      window.setTimeout(() => setCopiedCode(""), 2000);
+    } catch (clipboardError) {
+      console.error("Erro ao copiar código promocional:", clipboardError);
+      showWarning(
+        "Não foi possível copiar automaticamente. Selecione o código e copie manualmente.",
+      );
+    }
   };
 
   const activePromos = promos.slice(0, 6);
 
   return (
-    <div>
+    <div id="inicio">
       {/* Hero */}
       <div className="df-hero">
         <div className="position-relative" style={{ zIndex: 1 }}>
@@ -254,17 +280,14 @@ export default function HomePage() {
                 style={{ paddingRight: "3rem" }}
               />
 
-              <button
-                type="button"
-                onClick={() => {}}
+              <span
+                aria-hidden="true"
                 style={{
                   position: "absolute",
                   right: 8,
                   top: "50%",
                   transform: "translateY(-50%)",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
+                  pointerEvents: "none",
                 }}
               >
                 <i
@@ -274,7 +297,7 @@ export default function HomePage() {
                     fontSize: "1.1rem",
                   }}
                 />
-              </button>
+              </span>
             </div>
 
             {/* Botão do filtro avançado */}
@@ -435,7 +458,7 @@ export default function HomePage() {
           )}
 
         {/* All Games */}
-        <div className="mb-4">
+        <div className="mb-4" id="jogos" style={{ scrollMarginTop: "88px" }}>
           <div className="d-flex justify-content-between align-items-center mb-3">
             <div className="df-section-title">
               🎮 <span>Todos</span> os Jogos

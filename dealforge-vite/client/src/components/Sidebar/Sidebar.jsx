@@ -7,7 +7,7 @@ const adminNav = [
   { icon: "bi-tools", label: "Suporte", to: "/admin/support" },
   { icon: "bi-ticket-perforated", label: "Códigos Promo", to: "/admin/codes" },
   { icon: "bi-people", label: "Usuários", to: "/admin/users" },
-  { icon: "bi-building", label: "Parceiros", to: "/admin/partners" },
+  { icon: "bi-shop", label: "Lojas", to: "/admin/partners" },
   { icon: "bi-bar-chart", label: "Relatórios", to: "/admin/reports" },
   { icon: "bi-gear", label: "Configurações", to: "/admin/settings" },
 ];
@@ -22,6 +22,7 @@ const partnerNav = [
 
 const userNav = [
   { icon: "bi-person", label: "Perfil", to: "/profile" },
+  { icon: "bi-people", label: "Jogar com Amigos", to: "/jogar-com-amigos" },
   { icon: "bi-controller", label: "Lista de Desejos", to: "/wishlist" },
   { icon: "bi-cart", label: "Carrinho", to: "/cart" },
   {
@@ -29,7 +30,6 @@ const userNav = [
     label: "Acessibilidade",
     to: "/accessibility",
   },
-  { icon: "bi-bar-chart-fill", label: "Seus Pontos", to: "/points" },
   { icon: "bi-gear", label: "Configurações", to: "/settings" },
 ];
 
@@ -81,7 +81,7 @@ export default function Sidebar({ isOpen, onClose, onBack }) {
                   fontFamily: "var(--df-font-display)",
                   fontWeight: 900,
                   fontSize: "1rem",
-                  color: "white",
+                  color: "var(--df-sidebar-text)",
                   lineHeight: 1,
                 }}
               >
@@ -157,7 +157,7 @@ export default function Sidebar({ isOpen, onClose, onBack }) {
                   fontFamily: "var(--df-font-display)",
                   fontWeight: 700,
                   fontSize: "0.82rem",
-                  color: "white",
+                  color: "var(--df-sidebar-text)",
                   whiteSpace: "nowrap",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
@@ -193,7 +193,7 @@ export default function Sidebar({ isOpen, onClose, onBack }) {
         <div
           style={{
             padding: "1rem 1.5rem",
-            borderTop: "1px solid var(--df-border)",
+            borderTop: "1px solid var(--df-sidebar-border)",
             marginTop: "auto",
           }}
         >
@@ -207,36 +207,34 @@ export default function Sidebar({ isOpen, onClose, onBack }) {
               display: "flex",
               alignItems: "center",
               gap: "0.5rem",
-              color: "var(--df-text-muted)",
+              color: "var(--df-sidebar-muted)",
               textDecoration: "none",
               fontSize: "0.85rem",
             }}
           >
             <i className="bi bi-box-arrow-left" /> Voltar ao site
           </Link>
-          {(role === "admin" || role === "partner") && (
-            <button
-              type="button"
-              onClick={() => {
-                onClose?.();
-                logout();
-              }}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "0.5rem",
-                color: "var(--df-text-muted)",
-                fontSize: "0.85rem",
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                marginTop: "0.75rem",
-                padding: 0,
-              }}
-            >
-              <i className="bi bi-box-arrow-right" /> Sair
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              onClose?.();
+              logout();
+            }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              color: "var(--df-sidebar-muted)",
+              fontSize: "0.85rem",
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              marginTop: "0.75rem",
+              padding: 0,
+            }}
+          >
+            <i className="bi bi-box-arrow-right" /> Sair
+          </button>
         </div>
       </aside>
     </>

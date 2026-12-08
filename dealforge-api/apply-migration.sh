@@ -1,16 +1,22 @@
-#!/bin/bash
-# Script para aplicar as migrations no banco de dados SQL Server
-# Execute este script no seu ambiente local onde o SQL Server é acessível
+#!/usr/bin/env bash
+set -euo pipefail
 
-echo "Aplicando migration CreateSchema no SQL Server..."
-dotnet ef database update --context AppDbContext --project dealforge-api.csproj --startup-project dealforge-api.csproj
+# Script legado da API .NET.
+#
+# A connection string NÃO deve ser armazenada neste arquivo. Configure
+# `ConnectionStrings:DefaultConnection` via .NET User Secrets ou pela
+# variável de ambiente `ConnectionStrings__DefaultConnection`.
+#
+# A migration `InitialBaseline` está vazia. Executar este comando não cria
+# o schema principal do Supabase nem aplica a migration SQL do servidor de
+# suporte. Revise qualquer migration antes de executar.
+#
+# Uso manual, a partir de qualquer diretório:
+#   ./dealforge-api/apply-migration.sh
 
-if [ $? -eq 0 ]; then
-    echo "✅ Migration aplicada com sucesso!"
-    echo "As tabelas foram criadas no banco de dados."
-else
-    echo "❌ Erro ao aplicar migration. Verifique:"
-    echo "  - Se o SQL Server está rodando"
-    echo "  - Se a connection string em appsettings.json está correta"
-    echo "  - Se os dados de acesso (sa/senai790) estão corretos"
-fi
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+dotnet ef database update \
+  --context AppDbContext \
+  --project "$SCRIPT_DIR/dealforge-api.csproj" \
+  --startup-project "$SCRIPT_DIR/dealforge-api.csproj"

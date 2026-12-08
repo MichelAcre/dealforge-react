@@ -4,6 +4,7 @@ import {
   useEffect,
   useState,
   useCallback,
+  useRef,
 } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "./AuthContext";
@@ -16,6 +17,8 @@ const { user, refreshProfile } = useAuth();
   const [badges, setBadges] = useState([]);
   const [defaultBadge, setDefaultBadge] = useState(null);
   const [error, setError] = useState(null);
+  const [selectingBadge, setSelectingBadge] = useState(false);
+  const selectingBadgeRef = useRef(false);
   const userId = user?.id;
 
   // Atualiza as badges do usuário
@@ -40,8 +43,7 @@ const { user, refreshProfile } = useAuth();
         )
       `,
       )
-      .eq("user_id", user.id);
-      
+      .eq("user_id", userId);
 
     if (fetchError) {
       setError(fetchError);
@@ -50,20 +52,32 @@ const { user, refreshProfile } = useAuth();
 
     setBadges(data || []);
     setError(null);
-  }, [user?.id]);
+  }, [userId]);
 
-  const selectBadge = async (badgeId) => {
-if (!userId) return;
+  const selectBadge = useCallback(
+    async (badgeId) => {
+      if (!userId || !badgeId || selectingBadgeRef.current) return false;
 
-const { error } = await supabase
-.from("profiles")
-.update({ selected_badge: badgeId })
-.eq("id", userId);
+      selectingBadgeRef.current = true;
+      setSelectingBadge(true);
 
-if (error) throw error;
+      try {
+        const { error: updateError } = await supabase
+          .from("profiles")
+          .update({ selected_badge_id: badgeId })
+          .eq("id", userId);
 
-  await refreshProfile(userId);
-};
+        if (updateError) throw updateError;
+
+        await refreshProfile(userId);
+        return true;
+      } finally {
+        selectingBadgeRef.current = false;
+        setSelectingBadge(false);
+      }
+    },
+    [userId, refreshProfile],
+  );
   // Carrega a badge padrão e as badges do usuário
   useEffect(() => {
     if (!user?.id) return;
@@ -183,6 +197,7 @@ if (error) throw error;
         badges,
         defaultBadge,
         error,
+        selectingBadge,
         unlockBadge,
         refreshBadges,
         selectBadge,
