@@ -45,44 +45,54 @@ function AdminPanel({ onBack }) {
   const [view, setView] = useState(role === "user" ? "profile" : "dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const partnerView = (tab) => (
+    <PartnerDashboard activeTab={tab} onNavigate={setView} />
+  );
+
   const views = {
-    dashboard: role === "admin" ? <AdminDashboard /> : <PartnerDashboard />,
+    dashboard:
+      role === "admin" ? <AdminDashboard /> : partnerView("dashboard"),
+    promotions: partnerView("promotions"),
     games: <AdminGames />,
     support: <AdminSupport />,
-    codes: <AdminCodes />,
+    codes: role === "partner" ? partnerView("codes") : <AdminCodes />,
     users: <AdminUsers />,
     partners: <AdminPartners />,
-    reports: <AdminReports />,
+    reports:
+      role === "partner" ? partnerView("reports") : <AdminReports />,
     profile: <UserProfile />,
     wishlist: <UserWishlist />,
     cart: <UserCart />,
     accessibility: <UserAccessibility />,
     points: <UserPoints />,
-    settings: (
-      <div
-        style={{
-          textAlign: "center",
-          padding: "3rem",
-          color: "var(--df-text-muted)",
-        }}
-      >
-        <i
-          className="bi bi-gear"
-          style={{ fontSize: "3rem", display: "block", marginBottom: "1rem" }}
-        />
+    settings:
+      role === "partner" ? (
+        partnerView("settings")
+      ) : (
         <div
           style={{
-            fontFamily: "var(--df-font-display)",
-            fontWeight: 700,
-            fontSize: "1.1rem",
-            marginBottom: "0.5rem",
+            textAlign: "center",
+            padding: "3rem",
+            color: "var(--df-text-muted)",
           }}
         >
-          Configurações
+          <i
+            className="bi bi-gear"
+            style={{ fontSize: "3rem", display: "block", marginBottom: "1rem" }}
+          />
+          <div
+            style={{
+              fontFamily: "var(--df-font-display)",
+              fontWeight: 700,
+              fontSize: "1.1rem",
+              marginBottom: "0.5rem",
+            }}
+          >
+            Configurações
+          </div>
+          <div style={{ fontSize: "0.85rem" }}>Em desenvolvimento.</div>
         </div>
-        <div style={{ fontSize: "0.85rem" }}>Em desenvolvimento.</div>
-      </div>
-    ),
+      ),
   };
 
   return (
@@ -124,6 +134,7 @@ function AdminPanel({ onBack }) {
 export default function App() {
   const { user, role, loading } = useAuth();
   const [currentScreen, setCurrentScreen] = useState("home");
+  const [search, setSearch] = useState("");
 
   if (loading) {
     return <div style={{ minHeight: "100vh" }} />;
@@ -151,10 +162,14 @@ export default function App() {
     <>
       <Notification />
       <Navbar
-        onMenuToggle={() => {}}
-        onProfileClick={() => setCurrentScreen("panel")}
+          onProfileClick={() => setCurrentScreen("panel")}
+          search={search}
+          onSearchChange={setSearch}
       />
-      <HomePage />
+      <HomePage
+          search={search}
+          setSearch={setSearch}
+      />
       <BottomNav />
     </>
   );

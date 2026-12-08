@@ -1154,3 +1154,203 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   font-family: 'Unown';
   src: url(../assets/fonts/annon/unown.ttf) format('truetype');
 }
+
+
+/* Indicador de filtros ativos */
+.df-filter-count {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--df-orange);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Fundo da janela */
+.df-filter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* Janela */
+.df-filter-modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--df-bg-card, #242424);
+  color: var(--df-text, #fff);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  animation: df-filter-appear 0.2s ease;
+}
+
+@keyframes df-filter-appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Cabeçalho */
+.df-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.df-filter-header h5 {
+  margin: 0 0 5px;
+  font-weight: 800;
+  font-family: var(--df-font-display);
+}
+
+.df-filter-header span {
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+.df-filter-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* Conteúdo */
+.df-filter-content {
+  padding: 20px;
+}
+
+.df-filter-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  opacity: 0.65;
+  margin-bottom: 14px;
+}
+
+.df-genre-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.df-genre-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: 0.2s;
+  user-select: none;
+}
+
+.df-genre-option:hover {
+  border-color: var(--df-orange);
+  background: rgba(255, 80, 0, 0.08);
+}
+
+.df-genre-option.selected {
+  border-color: var(--df-orange);
+  background: rgba(255, 80, 0, 0.13);
+  color: var(--df-orange);
+  font-weight: 700;
+}
+
+.df-genre-option input {
+  display: none;
+}
+
+.df-custom-checkbox {
+  width: 19px;
+  height: 19px;
+  border: 1.5px solid rgba(255,255,255,0.35);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.df-genre-option.selected .df-custom-checkbox {
+  background: var(--df-orange);
+  border-color: var(--df-orange);
+  color: white;
+}
+
+.df-genre-option:not(.selected) .df-custom-checkbox i {
+  display: none;
+}
+
+.df-filter-selected {
+  margin-top: 16px;
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+
+/* Rodapé */
+.df-filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.df-filter-clear,
+.df-filter-apply {
+  border: none;
+  border-radius: 9px;
+  padding: 11px 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.df-filter-clear {
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.df-filter-clear:hover {
+  opacity: 1;
+}
+
+.df-filter-apply {
+  background: var(--df-orange);
+  color: white;
+}
+
+.df-filter-apply:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
