@@ -1,13 +1,17 @@
-
 import { useEffect, useState } from "react";
 import styles from "./ModalInfo.module.css";
-import { useCart } from "../../context/CartContext";
-import { useNotification } from "../../context/NotificationContext";
-import { getCartPlatformLabel } from "../../services/cartUtils";
 
 const safeOfferUrl = (value) => {
-  const url = typeof value === "string" ? value.trim() : "";
-  return url && url !== "#" ? url : "";
+  if (typeof value !== "string" || !value.trim()) return "";
+
+  try {
+    const parsed = new URL(value.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:"
+      ? parsed.href
+      : "";
+  } catch {
+    return "";
+  }
 };
 
 const OPERATING_SYSTEMS = [
@@ -86,19 +90,10 @@ function OfferLink({ href, className, children }) {
 export default function ModalInfo({
   game,
   sortedPlatforms,
-  platforms = [],
   expiraEm,
-  onRequestAdd,
+  onRequestBuy,
+  onRequestCart,
 }) {
-  const {
-    cart,
-    increaseQuantity,
-    decreaseQuantity,
-    removeFromCart,
-  } = useCart();
-
-  const { showWarning } = useNotification();
-
   const [selectedOs, setSelectedOs] = useState("windows");
   const [showAllOffers, setShowAllOffers] = useState(false);
 
@@ -127,21 +122,6 @@ export default function ModalInfo({
     : availableOperatingSystems[0]?.key;
 
   const selectedRequirements = requirementsByOs[selectedOsKey] ?? {};
-
-  const gameCartItems = cart.filter(
-    (item) => item.game?.id === game.id,
-  );
-
-  const canAdd = platforms.length > 0;
-
-  const runCartAction = async (action, message) => {
-    try {
-      await action();
-    } catch (error) {
-      console.error("Erro ao atualizar o carrinho:", error);
-      showWarning(error?.message || message);
-    }
-  };
 
   return (
     <div className={styles.modalInfo}>
@@ -226,10 +206,7 @@ export default function ModalInfo({
 
                         <div className={styles.offerPriceBlock}>
                           <span className={styles.offerPrice}>
-                            {formatCurrency(
-                              offer.price,
-                              offer.currency,
-                            )}
+                            {formatCurrency(offer.price, offer.currency)}
                           </span>
 
                           {offer.discount > 0 &&
@@ -368,102 +345,26 @@ export default function ModalInfo({
         )}
       </section>
 
-      {/* Carrinho */}
-      <section className={styles.cartSection} aria-label="Carrinho">
-        <h2 className={styles.sectionTitle}>Carrinho</h2>
-
-        {gameCartItems.length === 0 ? (
-          <p className={styles.cartEmpty}>
-            Este jogo ainda não está no seu carrinho.
-          </p>
-        ) : (
-          <div className={styles.cartLines}>
-            {gameCartItems.map((item) => (
-              <div className={styles.cartLine} key={item.id}>
-                <div className={styles.cartLineInfo}>
-                  <i className="bi bi-controller" aria-hidden="true" />
-
-                  <div>
-                    <span className={styles.cartLinePlatform}>
-                      {getCartPlatformLabel(item, platforms)}
-                    </span>
-
-                    <span className={styles.cartLineQuantity}>
-                      Quantidade: {item.quantity}
-                    </span>
-                  </div>
-                </div>
-
-                <div className={styles.quantityControls}>
-                  <button
-                    type="button"
-                    className={styles.qtyButton}
-                    aria-label="Diminuir quantidade"
-                    onClick={() =>
-                      runCartAction(
-                        () => decreaseQuantity({ item }),
-                        "Não foi possível diminuir a quantidade.",
-                      )
-                    }
-                  >
-                    <i className="bi bi-dash" />
-                  </button>
-
-                  <span className={styles.qtyValue}>
-                    {item.quantity}
-                  </span>
-
-                  <button
-                    type="button"
-                    className={styles.qtyButton}
-                    aria-label="Aumentar quantidade"
-                    onClick={() =>
-                      runCartAction(
-                        () => increaseQuantity({ item }),
-                        "Não foi possível aumentar a quantidade.",
-                      )
-                    }
-                  >
-                    <i className="bi bi-plus" />
-                  </button>
-
-                  <button
-                    type="button"
-                    className={styles.removeButton}
-                    onClick={() =>
-                      runCartAction(
-                        () => removeFromCart({ item }),
-                        "Não foi possível remover o item.",
-                      )
-                    }
-                  >
-                    Remover
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      {/* Ações principais, mantendo a composição visual da branch Michel. */}
+      <div className={styles.actionButtons} aria-label="Ações do jogo">
+        <button
+          type="button"
+          className={styles.buyActionButton}
+          onClick={onRequestBuy}
+        >
+          Comprar
+        </button>
 
         <button
           type="button"
-          className={styles.actionButton}
-          onClick={onRequestAdd}
-          disabled={!canAdd}
+          className={styles.cartActionButton}
+          aria-label="Abrir opções do carrinho"
+          title="Adicionar ao carrinho"
+          onClick={onRequestCart}
         >
           <i className="bi bi-cart-plus" aria-hidden="true" />
-
-          {canAdd
-            ? "Adicionar ao carrinho"
-            : "Plataformas não cadastradas"}
         </button>
-
-        <p className={styles.actionHint}>
-          {canAdd
-            ? "Você escolherá a plataforma antes de adicionar."
-            : "Cadastre as plataformas do jogo para habilitar o carrinho."}
-        </p>
-      </section>
+      </div>
     </div>
   );
 }
