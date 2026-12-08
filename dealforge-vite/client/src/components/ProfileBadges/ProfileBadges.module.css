@@ -47,6 +47,13 @@
   width: fit-content;
 }
 
+.selectionError {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffb3b3;
+}
+
 .badgeDropdown {
   margin-top: 8px;
   background: transparent;

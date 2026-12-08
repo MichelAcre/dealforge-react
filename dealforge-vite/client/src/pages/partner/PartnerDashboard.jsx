@@ -1,5 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { api } from "../../services/api";
+import { filterPromoCodesByCreator } from "../../services/promoCodeUtils";
 import PartnerOverview from "./PartnerOverview";
 import PartnerPromotions from "./PartnerPromotions";
 import PartnerCodes from "./PartnerCodes";
@@ -13,31 +15,55 @@ const getArray = (response) => {
 };
 
 export default function PartnerDashboard({ activeTab = "dashboard", onNavigate }) {
+  const { user } = useAuth();
   const [codes, setCodes] = useState([]);
   const [games, setGames] = useState([]);
   const [stores, setStores] = useState([]);
+  const [platforms, setPlatforms] = useState([]);
+  const [loadingCodes, setLoadingCodes] = useState(true);
+  const [codesError, setCodesError] = useState("");
+  const [codesRequestId, setCodesRequestId] = useState(0);
   const [loadingStores, setLoadingStores] = useState(true);
   const [storeError, setStoreError] = useState("");
-
-  const loadCodes = useCallback(async () => {
-    const response = await api.getPromoCodes();
-    setCodes(getArray(response));
-  }, []);
+  const [loadingPlatforms, setLoadingPlatforms] = useState(true);
+  const [platformError, setPlatformError] = useState("");
 
   useEffect(() => {
-    const loadData = async () => {
-      const [codesResult, gamesResult, storesResult] =
-        await Promise.allSettled([
-          api.getPromoCodes(),
-          api.getGames(),
-          api.getStores(),
-        ]);
+    let active = true;
 
-      if (codesResult.status === "fulfilled") {
-        setCodes(getArray(codesResult.value));
-      } else {
-        console.error("Erro ao carregar Promo Codes:", codesResult.reason);
-      }
+    api
+      .getMyPromoCodes()
+      .then((response) => {
+        if (active) setCodes(getArray(response));
+      })
+      .catch((error) => {
+        if (!active) return;
+        console.error("Erro ao carregar Promo Codes:", error);
+        setCodesError(
+          error?.message ||
+            "Não foi possível carregar seus códigos promocionais.",
+        );
+      })
+      .finally(() => {
+        if (active) setLoadingCodes(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [codesRequestId]);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadCatalog = async () => {
+      const [gamesResult, storesResult, platformsResult] = await Promise.allSettled([
+        api.getGames(),
+        api.getStores(),
+        api.getPlatforms(),
+      ]);
+
+      if (!active) return;
 
       if (gamesResult.status === "fulfilled") {
         setGames(getArray(gamesResult.value));
@@ -61,40 +87,83 @@ export default function PartnerDashboard({ activeTab = "dashboard", onNavigate }
       } else {
         console.error("Erro ao carregar lojas:", storesResult.reason);
         setStoreError(
-          storesResult.reason?.message || "Não foi possível carregar as lojas."
+          storesResult.reason?.message || "Não foi possível carregar as lojas.",
+        );
+      }
+
+      if (platformsResult.status === "fulfilled") {
+        setPlatforms(
+          getArray(platformsResult.value).map((platform) => ({
+            ...platform,
+            id: Number(platform.id),
+          })),
+        );
+        setPlatformError("");
+      } else {
+        console.error("Erro ao carregar plataformas:", platformsResult.reason);
+        setPlatformError(
+          platformsResult.reason?.message ||
+            "Não foi possível carregar as plataformas.",
         );
       }
 
       setLoadingStores(false);
+      setLoadingPlatforms(false);
     };
 
-    loadData();
+    loadCatalog();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
+  const reloadCodes = () => {
+    setLoadingCodes(true);
+    setCodesError("");
+    setCodesRequestId((value) => value + 1);
+  };
+
+  const myCodes = useMemo(
+    () => filterPromoCodesByCreator(codes, user?.id),
+    [codes, user?.id],
+  );
+
+  const sharedProps = {
+    codes: myCodes,
+    loadingCodes,
+    codesError,
+    onReloadCodes: reloadCodes,
+  };
+
   if (activeTab === "promotions") {
-    return <PartnerPromotions codes={codes} />;
+    return <PartnerPromotions {...sharedProps} />;
   }
 
   if (activeTab === "codes") {
     return (
       <PartnerCodes
-        codes={codes}
+        {...sharedProps}
         games={games}
         stores={stores}
+        platforms={platforms}
         loadingStores={loadingStores}
         storeError={storeError}
-        onReloadCodes={loadCodes}
+        loadingPlatforms={loadingPlatforms}
+        platformError={platformError}
       />
     );
   }
 
   if (activeTab === "reports") {
-    return <PartnerReports codes={codes} />;
+    return <PartnerReports {...sharedProps} />;
   }
 
   if (activeTab === "settings") {
     return <PartnerSettings />;
   }
 
-  return <PartnerOverview codes={codes} onNavigate={onNavigate} />;
+  return (
+    <PartnerOverview {...sharedProps} onNavigate={onNavigate} />
+  );
 }

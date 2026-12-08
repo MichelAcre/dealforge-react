@@ -1,47 +1,40 @@
+import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 const adminNav = [
-  { icon: "bi-speedometer2", label: "Dashboard", view: "dashboard" },
-  { icon: "bi-controller", label: "Jogos", view: "games" },
-  { icon: "bi-tools", label: "Suporte", view: "support" },
-  { icon: "bi-ticket-perforated", label: "Códigos Promo", view: "codes" },
-  { icon: "bi-people", label: "Usuários", view: "users" },
-  { icon: "bi-building", label: "Parceiros", view: "partners" },
-  { icon: "bi-bar-chart", label: "Relatórios", view: "reports" },
-  { icon: "bi-gear", label: "Configurações", view: "settings" },
+  { icon: "bi-speedometer2", label: "Dashboard", to: "/admin", end: true },
+  { icon: "bi-controller", label: "Jogos", to: "/admin/games" },
+  { icon: "bi-tools", label: "Suporte", to: "/admin/support" },
+  { icon: "bi-ticket-perforated", label: "Códigos Promo", to: "/admin/codes" },
+  { icon: "bi-people", label: "Usuários", to: "/admin/users" },
+  { icon: "bi-shop", label: "Lojas", to: "/admin/partners" },
+  { icon: "bi-bar-chart", label: "Relatórios", to: "/admin/reports" },
+  { icon: "bi-gear", label: "Configurações", to: "/admin/settings" },
 ];
 
 const partnerNav = [
-  { icon: "bi-speedometer2", label: "Dashboard", view: "dashboard" },
-  { icon: "bi-tag", label: "Minhas Promoções", view: "promotions" },
-  { icon: "bi-ticket-perforated", label: "Meus Códigos", view: "codes" },
-  { icon: "bi-bar-chart", label: "Relatórios", view: "reports" },
-  { icon: "bi-gear", label: "Configurações", view: "settings" },
+  { icon: "bi-speedometer2", label: "Dashboard", to: "/admin", end: true },
+  { icon: "bi-tag", label: "Minhas Promoções", to: "/admin/promotions" },
+  { icon: "bi-ticket-perforated", label: "Meus Códigos", to: "/admin/codes" },
+  { icon: "bi-bar-chart", label: "Relatórios", to: "/admin/reports" },
+  { icon: "bi-gear", label: "Configurações", to: "/admin/settings" },
 ];
 
 const userNav = [
-  { icon: "bi-person", label: "Perfil", view: "profile" },
-  { icon: "bi-controller", label: "Lista de Desejos", view: "wishlist" },
-  { icon: "bi-cart", label: "Carrinho", view: "cart" },
+  { icon: "bi-person", label: "Perfil", to: "/profile" },
+  { icon: "bi-people", label: "Jogar com Amigos", to: "/jogar-com-amigos" },
+  { icon: "bi-controller", label: "Lista de Desejos", to: "/wishlist" },
+  { icon: "bi-cart", label: "Carrinho", to: "/cart" },
   {
     icon: "bi-person-standing",
     label: "Acessibilidade",
-    view: "accessibility",
+    to: "/accessibility",
   },
-  { icon: "bi-bar-chart-fill", label: "Seus Pontos", view: "points" },
-  { icon: "bi-gear", label: "Configurações", view: "settings" },
+  { icon: "bi-gear", label: "Configurações", to: "/settings" },
 ];
 
-
-
-export default function Sidebar({
-  isOpen,
-  currentView,
-  onViewChange,
-  onClose,
-  onBack,
-}) {
-  const { user, profile, role } = useAuth();
+export default function Sidebar({ isOpen, onClose, onBack }) {
+  const { user, profile, role, logout } = useAuth();
   const navItems =
     role === "admin" ? adminNav : role === "partner" ? partnerNav : userNav;
   const displayName =
@@ -88,7 +81,7 @@ export default function Sidebar({
                   fontFamily: "var(--df-font-display)",
                   fontWeight: 900,
                   fontSize: "1rem",
-                  color: "white",
+                  color: "var(--df-sidebar-text)",
                   lineHeight: 1,
                 }}
               >
@@ -164,7 +157,7 @@ export default function Sidebar({
                   fontFamily: "var(--df-font-display)",
                   fontWeight: 700,
                   fontSize: "0.82rem",
-                  color: "white",
+                  color: "var(--df-sidebar-text)",
                   whiteSpace: "nowrap",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
@@ -184,46 +177,64 @@ export default function Sidebar({
 
         <nav className="df-sidebar-nav flex-grow-1">
           {navItems.map((item) => (
-            <a
-              key={item.view}
-              href="#"
-              className={currentView === item.view ? "active" : ""}
-              onClick={(e) => {
-                e.preventDefault();
-                onViewChange(item.view);
-                onClose();
-              }}
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => (isActive ? "active" : "")}
+              onClick={onClose}
             >
               <i className={`bi ${item.icon}`} />
               {item.label}
-            </a>
+            </NavLink>
           ))}
         </nav>
 
         <div
           style={{
             padding: "1rem 1.5rem",
-            borderTop: "1px solid var(--df-border)",
+            borderTop: "1px solid var(--df-sidebar-border)",
             marginTop: "auto",
           }}
         >
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              onBack();
+          <Link
+            to="/"
+            onClick={() => {
+              onBack?.();
+              onClose?.();
             }}
             style={{
               display: "flex",
               alignItems: "center",
               gap: "0.5rem",
-              color: "var(--df-text-muted)",
+              color: "var(--df-sidebar-muted)",
               textDecoration: "none",
               fontSize: "0.85rem",
             }}
           >
             <i className="bi bi-box-arrow-left" /> Voltar ao site
-          </a>
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              onClose?.();
+              logout();
+            }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              color: "var(--df-sidebar-muted)",
+              fontSize: "0.85rem",
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              marginTop: "0.75rem",
+              padding: 0,
+            }}
+          >
+            <i className="bi bi-box-arrow-right" /> Sair
+          </button>
         </div>
       </aside>
     </>

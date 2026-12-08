@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 export default function Navbar({ onMenuToggle, onProfileClick }) {
   const { user, profile, role, logout } = useAuth();
@@ -62,13 +62,13 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
       <div className="ms-auto d-flex align-items-center gap-2">
         {user ? (
           <>
-            <a href="#" className="nav-icon-btn position-relative">
+            <NavLink to="/wishlist" className="nav-icon-btn position-relative">
               <i className="bi bi-heart" />
-            </a>
-            <a href="#" className="nav-icon-btn">
+            </NavLink>
+            <NavLink to="/cart" className="nav-icon-btn">
               <i className="bi bi-cart" />
-            </a>
-            <a href="#" className="nav-icon-btn">
+            </NavLink>
+            <button type="button" className="nav-icon-btn">
               <i className="bi bi-bell" />
               <span
                 style={{
@@ -82,7 +82,7 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
                   display: "block",
                 }}
               />
-            </a>
+            </button>
             <div className="position-relative">
               <button
                 onClick={() => setShowProfile(!showProfile)}
@@ -150,11 +150,15 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
                     </div>
                   </div>
                   <div style={{ padding: "0.5rem 0" }}>
-                    <a
-                      href="#"
+                    <Link
+                      to="/profile"
                       onClick={(e) => {
-                        e.preventDefault();
-                        onProfileClick();
+                        if (onProfileClick) {
+                          e.preventDefault();
+                          onProfileClick();
+                        } else {
+                          setShowProfile(false);
+                        }
                       }}
                       style={{
                         display: "flex",
@@ -167,24 +171,10 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
                       }}
                     >
                       <i className="bi bi-person" /> Meu Perfil
-                    </a>
-                    <a
-                      href="#"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.5rem",
-                        padding: "0.5rem 1rem",
-                        color: "var(--df-text-secondary)",
-                        textDecoration: "none",
-                        fontSize: "0.85rem",
-                      }}
-                    >
-                      <i className="bi bi-coin" />{" "}
-                      {profile?.points?.toLocaleString?.() ?? "-"} pontos
-                    </a>
-                    <a
-                      href="#"
+                    </Link>
+                    <Link
+                      to="/settings"
+                      onClick={() => setShowProfile(false)}
                       style={{
                         display: "flex",
                         alignItems: "center",
@@ -196,7 +186,7 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
                       }}
                     >
                       <i className="bi bi-gear" /> Configurações
-                    </a>
+                    </Link>
                     <hr
                       style={{
                         margin: "0.25rem 0",
@@ -204,7 +194,10 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
                       }}
                     />
                     <button
-                      onClick={logout}
+                      onClick={() => {
+                        setShowProfile(false);
+                        logout();
+                      }}
                       style={{
                         display: "flex",
                         alignItems: "center",
@@ -226,12 +219,13 @@ export default function Navbar({ onMenuToggle, onProfileClick }) {
             </div>
           </>
         ) : (
-          <button
+          <Link
+            to="/login"
             className="btn-df-primary"
             style={{ fontSize: "0.85rem", padding: "0.5rem 1.25rem" }}
           >
             <i className="bi bi-person" /> Entrar
-          </button>
+          </Link>
         )}
       </div>
     </nav>

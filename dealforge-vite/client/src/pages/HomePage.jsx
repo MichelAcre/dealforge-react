@@ -1,12 +1,14 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import { api } from "../services/api";
 import GameCard from "../components/GameCard/GameCard";
 import GameDetailModal from "../components/GameDetailModal/GameDetailModal";
 import PromoCard from "../components/PromoCard/PromoCard";
 import Footer from "../components/Footer/Footer";
-import { io } from "socket.io-client";
 import { useAuth } from "../context/AuthContext";
+import { useNotification } from "../context/NotificationContext";
 import Chat from "../components/Chat/Chat";
+import { createSupportSocket, supportRoomFor } from "../services/supportSocket";
 
 const PLATFORMS = [
   "Todos",
@@ -17,11 +19,13 @@ const PLATFORMS = [
   "gog",
 ];
 
-export default function HomePage({ search, setSearch }) {
-  const { user, profile } = useAuth();
+export default function HomePage() {
+  const { user, loading: authLoading } = useAuth();
+  const { showWarning } = useNotification();
+  const location = useLocation();
 
   const [allGames, setAllGames] = useState([]);
-  const [games, setGames] = useState([]);
+  const [search, setSearch] = useState("");
   const [featured, setFeatured] = useState([]);
   const [promos, setPromos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,6 +41,15 @@ export default function HomePage({ search, setSearch }) {
   const [selectedGame, setSelectedGame] = useState(null);
   const [copiedCode, setCopiedCode] = useState("");
 
+  // Links do rodapé usam hash (#jogos) e precisam rolar até a seção.
+  useEffect(() => {
+    if (!location.hash) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [location.hash]);
+
   // Carregar jogos, destaques e códigos promocionais
   useEffect(() => {
     const load = async () => {
@@ -51,7 +64,6 @@ export default function HomePage({ search, setSearch }) {
             : [];
 
         setAllGames(lista);
-        setGames(lista);
       } catch (err) {
         console.error("Erro ao carregar jogos:", err);
       } finally {
@@ -97,7 +109,17 @@ export default function HomePage({ search, setSearch }) {
             ? promoRes.data
             : [];
 
-        const ativas = codigos.filter((promo) => promo.isActive !== false);
+        const now = Date.now();
+        const ativas = codigos.filter((promo) => {
+          // Status ausente significa desconhecido, não ativo.
+          if (promo.isActive !== true) return false;
+
+          const expiryDate = promo.expiresAt || promo.expiry;
+          if (!expiryDate) return true;
+
+          const parsedExpiry = new Date(expiryDate).getTime();
+          return Number.isFinite(parsedExpiry) && parsedExpiry >= now;
+        });
 
         setPromos(ativas);
       } catch (err) {
@@ -108,11 +130,10 @@ export default function HomePage({ search, setSearch }) {
     load();
   }, []);
 
-  // Aplicar filtros de busca, plataforma e gênero
-  useEffect(() => {
+  const games = useMemo(() => {
     const termo = (search || "").trim().toLowerCase();
 
-    const filtrados = allGames.filter((game) => {
+    return allGames.filter((game) => {
       const nomeJogo = (game.title || game.name || "").toLowerCase();
 
       const bateBusca =
@@ -152,63 +173,53 @@ export default function HomePage({ search, setSearch }) {
 
       return bateBusca && batePlataforma && bateGenero;
     });
-
-    setGames(filtrados);
   }, [search, platform, selectedGenres, allGames]);
 
-  // Configuração do Socket.IO
-  const socketRef = useRef(null);
-  const [roomId, setRoomId] = useState(null);
+  const [supportSocket, setSupportSocket] = useState(null);
 
   useEffect(() => {
-    socketRef.current = io("http://192.168.1.171:3001/");
+    if (authLoading || !user) return;
 
-    if (user) {
-      const username =
-        [profile?.first_name, profile?.last_name]
-          .filter(Boolean)
-          .join(" ") ||
-        user.email ||
-        "Anônimo";
+    const socket = createSupportSocket();
 
-      socketRef.current.emit("set_username", username);
-    }
+    const handleConnect = () => setSupportSocket(socket);
+    const handleDisconnect = () => setSupportSocket(null);
 
-    socketRef.current.on("connect", () => {
-      const id = `private-${socketRef.current.id}`;
-      setRoomId(id);
-    });
+    socket.on("connect", handleConnect);
+    socket.on("disconnect", handleDisconnect);
 
     return () => {
-      if (socketRef.current) {
-        socketRef.current.off("connect");
-        socketRef.current.disconnect();
-      }
+      socket.off("connect", handleConnect);
+      socket.off("disconnect", handleDisconnect);
+      socket.disconnect();
     };
-  }, [user, profile]);
+  }, [user, authLoading]);
 
   // Copiar código promocional
-  const copyCode = (code) => {
-    navigator.clipboard.writeText(code).catch(() => {});
+  const copyCode = async (code) => {
+    if (!navigator.clipboard?.writeText) {
+      showWarning(
+        "Não foi possível copiar automaticamente. Selecione o código e copie manualmente.",
+      );
+      return;
+    }
 
-    setCopiedCode(code);
-
-    setTimeout(() => setCopiedCode(""), 2000);
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      window.setTimeout(() => setCopiedCode(""), 2000);
+    } catch (clipboardError) {
+      console.error("Erro ao copiar código promocional:", clipboardError);
+      showWarning(
+        "Não foi possível copiar automaticamente. Selecione o código e copie manualmente.",
+      );
+    }
   };
 
-  const now = Date.now();
-  const activePromos = promos
-    .filter((promo) => {
-      if (promo.isActive === false) return false;
-      const expiryDate = promo.expiresAt || promo.expiry;
-      if (!expiryDate) return true;
-      const parsedExpiry = new Date(expiryDate).getTime();
-      return Number.isNaN(parsedExpiry) || parsedExpiry >= now;
-    })
-    .slice(0, 6);
+  const activePromos = promos.slice(0, 6);
 
   return (
-    <div>
+    <div id="inicio">
       {/* Hero */}
       <div className="df-hero">
         <div className="position-relative" style={{ zIndex: 1 }}>
@@ -269,17 +280,14 @@ export default function HomePage({ search, setSearch }) {
                 style={{ paddingRight: "3rem" }}
               />
 
-              <button
-                type="button"
-                onClick={() => {}}
+              <span
+                aria-hidden="true"
                 style={{
                   position: "absolute",
                   right: 8,
                   top: "50%",
                   transform: "translateY(-50%)",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
+                  pointerEvents: "none",
                 }}
               >
                 <i
@@ -289,7 +297,7 @@ export default function HomePage({ search, setSearch }) {
                     fontSize: "1.1rem",
                   }}
                 />
-              </button>
+              </span>
             </div>
 
             {/* Botão do filtro avançado */}
@@ -316,7 +324,17 @@ export default function HomePage({ search, setSearch }) {
       </div>
 
       <div style={{ padding: "1.5rem" }}>
-        {/* Promo Codes - logo acima de Plataforma e Gênero */}
+        {supportSocket && user && (
+          <div className="col-12">
+            <Chat
+              socket={supportSocket}
+              roomId={supportRoomFor(user.id)}
+              currentUserId={user.id}
+            />
+          </div>
+        )}
+
+        {/* Promo Codes */}
         {activePromos.length > 0 && (
           <div className="mb-4">
             <div className="df-section-title">
@@ -334,12 +352,6 @@ export default function HomePage({ search, setSearch }) {
                 </div>
               ))}
             </div>
-          </div>
-        )}
-
-        {socketRef.current && (
-          <div className="mb-4">
-            <Chat socket={socketRef.current} roomId={roomId} />
           </div>
         )}
 
@@ -446,7 +458,7 @@ export default function HomePage({ search, setSearch }) {
           )}
 
         {/* All Games */}
-        <div className="mb-4">
+        <div className="mb-4" id="jogos" style={{ scrollMarginTop: "88px" }}>
           <div className="d-flex justify-content-between align-items-center mb-3">
             <div className="df-section-title">
               🎮 <span>Todos</span> os Jogos

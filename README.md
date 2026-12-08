@@ -144,8 +144,6 @@ O sistema possui três níveis hierárquicos de acesso.
 ## User (Baixo)
 
 Usuário comum da plataforma.
-E-mail teste: teste_user@dealforge.com
-Senha teste: Teste_123
 
 ### Permissões
 
@@ -162,8 +160,6 @@ Senha teste: Teste_123
 ## Partner (Médio)
 
 Parceiros comerciais da plataforma.
-E-mail teste: teste_partner@dealforge.com
-Senha teste: Teste_123
 
 ### Permissões
 
@@ -180,8 +176,6 @@ Todas as permissões do usuário comum, além de:
 ## Admin (Alto)
 
 Maior nível de autorização do sistema.
-E-mail teste: teste_admin@dealforge.com
-Senha teste: Teste_123
 
 ### Permissões
 
@@ -282,12 +276,43 @@ npm run dev
 
 # 🔧 Variáveis de Ambiente
 
-Exemplo:
+### Front-end
 
-```env
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
+Crie `dealforge-vite/client/.env` com os valores públicos necessários para o Supabase e o servidor Socket.IO. Use `dealforge-vite/client/.env.example` como referência. A chave `anon`/publishable é destinada ao cliente e deve ser protegida por políticas RLS; nunca coloque chaves `service_role` ou secret no front-end.
+
+### API .NET e PostgreSQL
+
+Para desenvolvimento local, configure a connection string via User Secrets, a partir da raiz do repositório:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<CONNECTION_STRING>" --project dealforge-api
 ```
+
+O `UserSecretsId` já está configurado no projeto. Não salve a connection string em `appsettings.json` ou em arquivos versionados.
+
+Em ambientes de implantação, defina a variável de ambiente `ConnectionStrings__DefaultConnection` no gerenciador de segredos/plataforma de hospedagem. A API encerra a inicialização com uma mensagem clara se `DefaultConnection` não estiver configurada; o conteúdo da conexão não é incluído na mensagem.
+
+> **Atenção:** a API .NET ainda não está integrada ao frontend e não possui autenticação/autorização. Ela não deve ser publicada publicamente nesta etapa. Consulte [`dealforge-api/SECURITY.md`](dealforge-api/SECURITY.md) antes de expô-la.
+
+### Servidor Socket.IO
+
+Configure localmente as variáveis indicadas em `dealforge-vite/server/.env.example`. Mantenha a chave `SUPABASE_SERVICE_ROLE_KEY` somente no servidor e forneça seu valor por um mecanismo local ou de segredos de implantação, nunca no front-end ou no repositório. A variável `CORS_ORIGIN` deve conter as origens HTTP autorizadas, separadas por vírgula.
+
+### API administrativa de usuários
+
+O servidor Node expõe endpoints administrativos para o painel `/admin/users`:
+
+* `GET /api/admin/users?page=&perPage=&search=&role=` lista contas do Supabase Auth, combina os dados de `profiles` e aceita busca por nome, sobrenome, e-mail ou UUID.
+* `PATCH /api/admin/users/:id` atualiza nome, sobrenome, papel e e-mail.
+* `DELETE /api/admin/users/:id` exclui a conta do Supabase Auth.
+
+Todos exigem `Authorization: Bearer <access_token>` de uma sessão Supabase cujo `profiles.role` seja `admin`. A autorização é validada no servidor; esconder itens na interface não concede nem substitui permissão. O frontend acessa o servidor pela variável `VITE_API_URL` ou, na ausência dela, por `VITE_SOCKET_URL`.
+
+A atualização entre `auth.users` e `profiles` não é atômica. Quando o perfil é salvo e o e-mail falha, a API responde com `partial: true` para que a interface recarregue os dados. A mudança de e-mail depende da configuração de confirmação do projeto Supabase e pode ficar pendente. A exclusão usa `supabase.auth.admin.deleteUser`; dependências e triggers do banco podem impedir a remoção ou deixar um perfil remanescente, situações informadas pela API.
+
+A busca e o filtro por papel percorrem as páginas do Supabase Auth no servidor, com limite de 20.000 contas por consulta; acima disso a API responde com erro controlado. Como a fonte da listagem é o Auth, perfis sem conta de autenticação não aparecem na tela.
+
+Testes automatizados do servidor: em `dealforge-vite/server`, execute `npm test`. Os testes usam um Supabase simulado e não alteram contas reais.
 
 ---
 

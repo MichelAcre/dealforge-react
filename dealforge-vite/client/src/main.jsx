@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-// import { BrowserRouter } from 'react-router';
+import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from "./context/AuthContext";
 import { WishlistProvider } from "./context/WishlistContext";
 import { FavoritesProvider } from "./context/FavoritesContext";
@@ -14,8 +14,7 @@ import { Provider } from "./components/ui/provider";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    {/* <BrowserRouter> */}
-    {/* <BrowserRouter> */}
+    <BrowserRouter>
     <NotificationProvider>
       <AuthProvider>
         <BadgesProvider>
@@ -33,6 +32,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         </BadgesProvider>
       </AuthProvider>
     </NotificationProvider>
-    {/* </BrowserRouter> */}
+    </BrowserRouter>
   </React.StrictMode>,
 );

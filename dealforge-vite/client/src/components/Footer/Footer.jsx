@@ -1,9 +1,8 @@
+import { Link } from "react-router-dom";
 import styles from "./Footer.module.css";
 
 import HomeIcon from "@mui/icons-material/Home";
-import GroupsIcon from "@mui/icons-material/Groups";
 import SportsEsportsIcon from "@mui/icons-material/SportsEsports";
-import SupportAgentIcon from "@mui/icons-material/SupportAgent";
 
 import EmailIcon from "@mui/icons-material/Email";
 import PhoneIcon from "@mui/icons-material/Phone";
@@ -12,9 +11,6 @@ import LocationOnIcon from "@mui/icons-material/LocationOn";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import YouTubeIcon from "@mui/icons-material/YouTube";
-
-import DescriptionIcon from "@mui/icons-material/Description";
-import GavelIcon from "@mui/icons-material/Gavel";
 
 import logo from "../../../assets/img/deal-forgelogo.png";
 
@@ -26,25 +22,15 @@ export default function Footer() {
         <div className={styles.column}>
           <h2 className={styles.heading}>Navegue</h2>
 
-          <a href="#inicio" className={styles.item}>
+          <Link to="/" className={styles.item}>
             <HomeIcon />
             <span>Início</span>
-          </a>
+          </Link>
 
-          <a href="#sobre" className={styles.item}>
-            <GroupsIcon />
-            <span>Sobre Nós</span>
-          </a>
-
-          <a href="#jogos" className={styles.item}>
+          <Link to="/#jogos" className={styles.item}>
             <SportsEsportsIcon />
             <span>Voltar aos Jogos</span>
-          </a>
-
-          <a href="#suporte" className={styles.item}>
-            <SupportAgentIcon />
-            <span>Suporte</span>
-          </a>
+          </Link>
         </div>
 
         <div className={styles.divider} />
@@ -78,7 +64,7 @@ export default function Footer() {
 
         <div className={styles.divider} />
 
-        {/* Coluna 4: Redes Sociais e Legal */}
+        {/* Coluna 4: Redes Sociais */}
         <div className={styles.column}>
           <h2 className={styles.heading}>Siga-Nos!</h2>
 
@@ -111,19 +97,6 @@ export default function Footer() {
             </a>
           </div>
 
-          <h2 className={`${styles.heading} ${styles.linksTitle}`}>
-            Legal
-          </h2>
-
-          <a href="#privacidade" className={styles.item}>
-            <DescriptionIcon />
-            <span>Política de Privacidade</span>
-          </a>
-
-          <a href="#termos" className={styles.item}>
-            <GavelIcon />
-            <span>Termos de Uso</span>
-          </a>
         </div>
       </div>
 

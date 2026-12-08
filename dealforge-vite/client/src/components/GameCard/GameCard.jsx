@@ -19,8 +19,9 @@ export default function GameCard({
 
   const [flipped, setFlipped] = useState(startFlipped);
 
-  const platforms = Array.isArray(game.offers) ? game.offers : [];
+  const offers = Array.isArray(game.offers) ? game.offers : [];
   const bestPrice = game.bestPrice || {};
+  const bestBrlPrice = game.bestPrice?.value ?? game.best_price ?? null;
 
   const stopProp = (e) => e.stopPropagation();
 
@@ -99,22 +100,21 @@ export default function GameCard({
             <div>
               <div className={style.priceLabel}>Melhor preço</div>
                 <div className={style.priceCurrent}>
-                R$ {(game.best_price ?? game.bestPrice?.value)?.toFixed(2)}
-                </div> 
+                  {bestBrlPrice === null || !Number.isFinite(Number(bestBrlPrice))
+                    ? "Sem oferta BRL"
+                    : `R$ ${Number(bestBrlPrice).toFixed(2)}`}
+                </div>
 
-              {bestPrice?.discount > 0 && bestPrice?.value && (
+              {bestPrice?.discount > 0 && Number.isFinite(Number(bestPrice?.originalValue)) && (
                 <div className={style.priceOriginal}>
-                  R${" "}
-                  {(bestPrice.value / (1 - bestPrice.discount / 100)).toFixed(
-                    2,
-                  )}
+                  R$ {Number(bestPrice.originalValue).toFixed(2)}
                 </div>
               )}
             </div>
 
             <div className={style.priceRight}>
-              <div className={style.pricePlatform}>{bestPrice?.platform}</div>
-              {platforms.slice(0, 3).map((offer) => (
+              <div className={style.pricePlatform}>{bestPrice?.platform ? `Loja: ${bestPrice.platform}` : ""}</div>
+              {offers.slice(0, 3).map((offer) => (
                 <div key={offer.id} className={style.platformText}>
                   {offer.store?.name || offer.platform || "Oferta"}
                 </div>

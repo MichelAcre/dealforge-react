@@ -33,14 +33,4 @@ const SearchBar = ({ search = "", onSearchChange, onSearchSubmit }) => {
   );
 };
 
-<<<<<<< HEAD
 export default SearchBar;
-=======
-export default SearchBar;
-
-
-
-
-
-
->>>>>>> 3d25a4a10650c0dbd089d12b2eb97304a350af38

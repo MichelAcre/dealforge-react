@@ -1,11 +1,5 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import Usuario from "@mui/icons-material/Person";
-import Email from "@mui/icons-material/Mail";
-import Senha from "@mui/icons-material/Lock";
-import Google from "@mui/icons-material/Google";
-import Facebook from "@mui/icons-material/Facebook";
-import Apple from "@mui/icons-material/Apple";
 import { useNotification } from "../context/NotificationContext";
 
 export default function LoginPage({ onClose }) {
@@ -17,8 +11,7 @@ export default function LoginPage({ onClose }) {
   const [loading, setLoading] = useState(false);
 
   const { login, signUp } = useAuth();
-  const { showError, showSuccess, showWarning, showNotification } =
-    useNotification();
+  const { showError, showSuccess, showWarning } = useNotification();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -108,27 +101,6 @@ export default function LoginPage({ onClose }) {
           </span>
         </p>
 
-        <div className="login-socials">
-          <div className="btn-socials p-2 pe-lg-3">
-            <div className="icon-socials">
-              <Google />
-            </div>
-            <span className="d-none d-lg-block">Google</span>
-          </div>
-          <div className="btn-socials p-2 pe-lg-3">
-            <div className="icon-socials">
-              <Facebook />
-            </div>
-            <span className="d-none d-lg-block">Facebook</span>
-          </div>
-          <div className="btn-socials p-2 pe-lg-3">
-            <div className="icon-socials">
-              <Apple />
-            </div>
-            <span className="d-none d-lg-block">Apple</span>
-          </div>
-        </div>
-
         <div
           className="text-center mt-3"
           style={{ fontSize: "0.85rem", color: "var(--df-text-muted)" }}
@@ -137,6 +109,7 @@ export default function LoginPage({ onClose }) {
             <>
               Não possui uma conta?{" "}
               <button
+                type="button"
                 onClick={() => setMode("register")}
                 style={{
                   background: "none",
@@ -154,6 +127,7 @@ export default function LoginPage({ onClose }) {
             <>
               Já possui uma conta?{" "}
               <button
+                type="button"
                 onClick={() => setMode("login")}
                 style={{
                   background: "none",
@@ -174,19 +148,26 @@ export default function LoginPage({ onClose }) {
         <hr style={{ color: "black", margin: "5px 0", opacity: 0.5 }} />
         <hr style={{ color: "black", margin: "5px 0", opacity: 0.5 }} />
 
-        <div>
+        <form
+          id="dealforge-auth-form"
+          onSubmit={mode === "login" ? handleLogin : handleRegister}
+        >
           <div className="d-flex row mb-3">
             {mode === "register" && (
               <div className={`${mode === "register" ? "col-6" : "col-12"}`}>
                 <label
                   className="df-form-label"
+                  htmlFor="auth-username"
                   style={{ fontFamily: "Host-Grotesk, sans serif" }}
                 >
                   NOME DE USUÁRIO
                 </label>
                 <input
+                  id="auth-username"
                   className="df-form-control"
                   placeholder="Seu nome..."
+                  autoComplete="name"
+                  required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                 />
@@ -196,14 +177,18 @@ export default function LoginPage({ onClose }) {
             <div className={`${mode === "register" ? "col-6" : "col-12"}`}>
               <label
                 className="df-form-label"
+                htmlFor="auth-email"
                 style={{ fontFamily: "Host-Grotesk, sans serif" }}
               >
                 E-MAIL
               </label>
               <input
+                id="auth-email"
                 className="df-form-control"
                 type="email"
                 placeholder="seu@email.com"
+                autoComplete="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -213,14 +198,20 @@ export default function LoginPage({ onClose }) {
             <div className={`${mode === "register" ? "col-6" : "col-12"} mb-3`}>
               <label
                 className="df-form-label"
+                htmlFor="auth-password"
                 style={{ fontFamily: "Host-Grotesk, sans serif" }}
               >
                 SENHA
               </label>
               <input
+                id="auth-password"
                 className="df-form-control"
                 type="password"
                 placeholder="••••••••"
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -231,14 +222,18 @@ export default function LoginPage({ onClose }) {
                 <div className="mb-3 col-6">
                   <label
                     className="df-form-label"
+                    htmlFor="auth-confirm-password"
                     style={{ fontFamily: "Host-Grotesk, sans serif" }}
                   >
-                    CONFIMAR SENHA
+                    CONFIRMAR SENHA
                   </label>
                   <input
+                    id="auth-confirm-password"
                     className="df-form-control"
                     type="password"
                     placeholder="••••••••"
+                    autoComplete="new-password"
+                    required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                   />
@@ -246,13 +241,14 @@ export default function LoginPage({ onClose }) {
               </>
             )}
           </div>
-        </div>
+        </form>
 
         <div className="btnlogin d-flex align-items-center flex-md-row flex-column">
           <button
+            type="submit"
+            form="dealforge-auth-form"
             className="btn-df-primary w-100 justify-content-center d-flex"
             style={{ borderRadius: "var(--df-radius)" }}
-            onClick={mode === "login" ? handleLogin : handleRegister}
             disabled={loading}
           >
             {loading ? (
@@ -276,9 +272,8 @@ export default function LoginPage({ onClose }) {
               Para informações de contato, dúvidas ou feedbacks, envie um e-mail
               para o nosso time em: <span>dealforge@contato.com</span> <br />
               Quer se tornar um parceiro DealForge? Envie um e-mail para:{" "}
-              <span>dealforge@empresarial.com</span> para receber sua chave de
-              acesso via login empresarial. Venha fazer parte do nosso
-              time!{" "}
+              <span>dealforge@empresarial.com</span> para conversar sobre o
+              cadastro de parceiro. Venha fazer parte do nosso time!{" "}
             </p>
             <h4 className="stafffooter">DealForge staff</h4>
           </div>

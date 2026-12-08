@@ -17,44 +17,80 @@
 }
 
 :root {
-}
-
-[data-theme="dark"] {
-  --df-bg-primary: #212121;
-  --df-bg-secondary: #2a2a2a;
-  --df-text-primary: hsl(0, 0%, 100%);
-  --df-text-secondary: #bbbbbb;
-  --df-surface: rgba(255, 255, 255, 0.08);
-  --df-surface-hover: rgba(255, 255, 255, 0.12);
-  --df-border: rgba(255, 255, 255, 0.1);
-
-}
-[data-theme="light"] {
-  --df-bg-primary: #fbfbfb;
-  --df-bg-secondary: #f1f1f1;
-  --df-text-primary: #000;
-  --df-text-secondary: #444;
-  --df-surface: rgba(0, 0, 0, 0.08);
-  --df-surface-hover: rgba(0, 0, 0, 0.12);
-  --df-border: rgba(0, 0, 0, 0.1);
-}
-
-:root {
-  --df-text-muted: #888888;
-  --df-bg-card: #333333;
   --df-orange: #ff4c00;
   --df-orange-light: #ff8000;
   --df-wine: #7c0e36;
   --df-wine-dark: #420018;
-  --df-wine-pink: #D20751;
+  --df-wine-pink: #d20751;
   --df-wine-mid: #ba4228;
   --df-radius: 20px;
   --df-radius-sm: 10px;
   --df-radius-lg: 30px;
-  --df-shadow: 0 6px 10px 6px rgba(0, 0, 0, 0.32);
   --df-font-display: "Raleway", sans-serif;
   --df-font-body: "Roboto", sans-serif;
   --df-font-main: "Kelvinized";
+  --df-text-on-accent: #ffffff;
+  --df-sidebar-bg: #1a0d13;
+  --df-sidebar-text: #f8f3f5;
+  --df-sidebar-muted: #cbb9c0;
+  --df-sidebar-border: rgba(255, 255, 255, 0.12);
+  --df-success: #2e9d54;
+  --df-warning: #b7791f;
+  --df-danger: #c0392b;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --df-bg-primary: #212121;
+  --df-bg-secondary: #2a2a2a;
+  --df-bg-card: #333333;
+  --df-bg-dark: #171717;
+  --df-text-primary: #ffffff;
+  --df-text-secondary: #bbbbbb;
+  --df-text-muted: #8f8f8f;
+  --df-surface: rgba(255, 255, 255, 0.08);
+  --df-surface-hover: rgba(255, 255, 255, 0.14);
+  --df-border: rgba(255, 255, 255, 0.12);
+  --df-row-border: rgba(255, 255, 255, 0.06);
+  --df-navbar-bg: rgba(33, 33, 33, 0.94);
+  --df-bottom-nav-bg: rgba(26, 26, 26, 0.98);
+  --df-input-bg: #ffffff;
+  --df-input-text: #171717;
+  --df-input-placeholder: #666666;
+  --df-overlay: rgba(0, 0, 0, 0.78);
+  --df-shadow: 0 6px 10px 6px rgba(0, 0, 0, 0.32);
+  --df-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --df-alert-danger-bg: rgba(220, 53, 69, 0.16);
+  --df-alert-danger-text: #ff9f9f;
+  --df-alert-warning-bg: rgba(255, 193, 7, 0.14);
+  --df-alert-warning-text: #ffd66b;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --df-bg-primary: #f7f5f2;
+  --df-bg-secondary: #efece8;
+  --df-bg-card: #ffffff;
+  --df-bg-dark: #241016;
+  --df-text-primary: #201b19;
+  --df-text-secondary: #4b4542;
+  --df-text-muted: #6f6863;
+  --df-surface: rgba(0, 0, 0, 0.045);
+  --df-surface-hover: rgba(0, 0, 0, 0.08);
+  --df-border: rgba(0, 0, 0, 0.14);
+  --df-row-border: rgba(0, 0, 0, 0.08);
+  --df-navbar-bg: rgba(255, 255, 255, 0.92);
+  --df-bottom-nav-bg: rgba(255, 255, 255, 0.98);
+  --df-input-bg: #ffffff;
+  --df-input-text: #1c1917;
+  --df-input-placeholder: #7a736e;
+  --df-overlay: rgba(24, 15, 18, 0.66);
+  --df-shadow: 0 6px 14px rgba(74, 48, 34, 0.12);
+  --df-shadow-soft: 0 10px 28px rgba(74, 48, 34, 0.14);
+  --df-alert-danger-bg: #fdecec;
+  --df-alert-danger-text: #8a1f1f;
+  --df-alert-warning-bg: #fff5d6;
+  --df-alert-warning-text: #6f4b00;
 }
 
 * {
@@ -297,8 +333,15 @@ body {
 .df-sidebar {
   width: 260px;
   min-width: 260px;
-  background: var(--df-bg-dark);
-  border-right: 1px solid var(--df-border);
+  background-color: var(--df-sidebar-bg);
+  background-image: linear-gradient(
+    180deg,
+    var(--df-wine-dark) 0%,
+    #170b10 42%,
+    #12080c 100%
+  );
+  color: var(--df-sidebar-text);
+  border-right: 1px solid var(--df-sidebar-border);
   padding: 1.5rem 0;
   display: flex;
   flex-direction: column;
@@ -309,10 +352,11 @@ body {
   z-index: 900;
   transition: transform 0.3s;
   overflow-y: auto;
+  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.22);
 }
 .df-sidebar-logo {
   padding: 0.5rem 1.5rem 1.5rem;
-  border-bottom: 1px solid var(--df-border);
+  border-bottom: 1px solid var(--df-sidebar-border);
   margin-bottom: 1rem;
 }
 .df-sidebar-nav a {
@@ -320,7 +364,7 @@ body {
   align-items: center;
   gap: 0.75rem;
   padding: 0.7rem 1.5rem;
-  color: var(--df-text-secondary);
+  color: var(--df-sidebar-muted);
   text-decoration: none;
   font-family: var(--df-font-display);
   font-weight: 600;
@@ -345,6 +389,38 @@ body {
   padding: 2rem;
   min-height: 100vh;
   background: var(--df-bg-primary);
+}
+
+/* Área autenticada do usuário comum (sidebar + Navbar + conteúdo) */
+.df-user-layout {
+  min-height: 100vh;
+  background: var(--df-bg-primary);
+}
+
+.df-user-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--df-bg-primary);
+}
+
+.df-user-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.df-user-menu-btn {
+  width: max-content;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 992px) {
+  .df-user-shell.with-user-sidebar {
+    margin-left: 260px;
+  }
 }
 
 /* Stats Cards */
@@ -373,7 +449,7 @@ body {
   font-family: var(--df-font-display);
   font-weight: 900;
   font-size: 2rem;
-  color: white;
+  color: var(--df-text-primary);
   line-height: 1;
 }
 .df-stat-card .stat-label {
@@ -411,7 +487,7 @@ body {
   padding: 0.85rem 1rem;
 }
 .df-table tbody td {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--df-row-border);
   padding: 0.85rem 1rem;
   color: var(--df-text-primary);
   font-size: 0.9rem;
@@ -451,28 +527,34 @@ body {
 
 /* Forms */
 .df-form-control {
-  background: #fff;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  background: var(--df-input-bg);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
   border: 1px solid var(--df-border);
   border-radius: var(--df-radius-sm);
-  color: black;
+  color: var(--df-input-text);
   font-family: var(--df-font-body);
   padding: 0.65rem 1rem;
   width: 100%;
   outline: none;
   transition: all 0.2s;
 }
-.df-form-control:focus { border-color: var(--df-orange); background: rgba(255,76,0,0.05); color: black; box-shadow: none; outline: none; }
-.df-form-control::placeholder { color: black; }
+.df-form-control:focus {
+  border-color: var(--df-orange);
+  background: var(--df-input-bg);
+  color: var(--df-input-text);
+  box-shadow: 0 0 0 3px rgba(255, 76, 0, 0.16);
+  outline: none;
+}
+.df-form-control::placeholder { color: var(--df-input-placeholder); }
 .df-form-label {
   font-family: var(--df-font-display);
   font-weight: 700;
   font-size: 0.85rem;
-  color: black;
+  color: var(--df-text-primary);
   margin-bottom: 0.4rem;
   display: block;
 }
-select.df-form-control option { background: #2a2a2a; color: white; }
+select.df-form-control option { background: var(--df-bg-secondary); color: var(--df-text-primary); }
 
 .login-socials {
   display: flex;
@@ -704,7 +786,7 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(26, 26, 26, 0.97);
+  background: var(--df-bottom-nav-bg);
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
   border-top: 1px solid var(--df-border);
@@ -777,13 +859,26 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 @media (max-width: 991px) {
   .df-sidebar {
     transform: translateX(-100%);
+    z-index: 1200;
+    background-color: var(--df-sidebar-bg);
+    opacity: 1;
+    isolation: isolate;
   }
   .df-sidebar.open {
     transform: translateX(0);
   }
+  .df-overlay {
+    z-index: 1100;
+  }
   .df-main-content {
     margin-left: 0;
     padding: 1.25rem;
+  }
+  .df-user-shell.with-user-sidebar {
+    margin-left: 0;
+  }
+  .df-user-main {
+    padding: 1rem 1rem 6rem;
   }
   .df-bottom-nav {
     display: flex;
@@ -808,14 +903,14 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   background: var(--df-bg-card);
   border: 1px solid var(--df-border);
   border-radius: var(--df-radius-sm);
-  color: white;
+  color: var(--df-text-primary);
 }
 
 /* Overlay */
 .df-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--df-overlay);
   z-index: 800;
   display: none;
 }
@@ -835,6 +930,30 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   animation: shimmer 1.5s infinite;
   border-radius: var(--df-radius-sm);
 }
+/* Compact density preference (saved per account in localStorage) */
+[data-density="compact"] .df-main-content {
+  padding: 1.25rem 1.5rem;
+}
+[data-density="compact"] .df-stat-card {
+  padding: 1rem;
+}
+[data-density="compact"] .df-sidebar-nav a {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+[data-density="compact"] .df-table thead th,
+[data-density="compact"] .df-table tbody td {
+  padding: 0.55rem 0.75rem;
+}
+[data-density="compact"] .df-form-control {
+  padding: 0.5rem 0.8rem;
+}
+@media (max-width: 991px) {
+  [data-density="compact"] .df-main-content {
+    padding: 1rem;
+  }
+}
+
 @keyframes shimmer {
   0% {
     background-position: 200% 0;
@@ -880,28 +999,6 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   font-weight: 700;
   font-size: 24px;
 }
-
-/* Wallet / Points */
-.df-wallet-card {
-  background: linear-gradient(135deg, var(--df-orange) 0%, var(--df-wine) 100%);
-  border-radius: var(--df-radius);
-  padding: 1.5rem;
-  position: relative;
-  overflow: hidden;
-}
-.df-wallet-card::before {
-  content: "";
-  position: absolute;
-  top: -30px;
-  right: -30px;
-  width: 120px;
-  height: 120px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 50%;
-}
-
-
-
 
 
 /* Perfil */
@@ -1190,12 +1287,12 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 .df-filter-modal {
   width: 100%;
   max-width: 400px;
-  background: var(--df-bg-card, #242424);
-  color: var(--df-text, #fff);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--df-bg-card);
+  color: var(--df-text-primary);
+  border: 1px solid var(--df-border);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  box-shadow: var(--df-shadow-soft);
   animation: df-filter-appear 0.2s ease;
 }
 
@@ -1216,7 +1313,7 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   align-items: center;
   justify-content: space-between;
   padding: 20px;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  border-bottom: 1px solid var(--df-border);
 }
 
 .df-filter-header h5 {
@@ -1262,7 +1359,7 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   align-items: center;
   gap: 10px;
   padding: 12px;
-  border: 1px solid rgba(255,255,255,0.12);
+  border: 1px solid var(--df-border);
   border-radius: 10px;
   cursor: pointer;
   font-size: 0.9rem;
@@ -1289,7 +1386,7 @@ select.df-form-control option { background: #2a2a2a; color: white; }
 .df-custom-checkbox {
   width: 19px;
   height: 19px;
-  border: 1.5px solid rgba(255,255,255,0.35);
+  border: 1.5px solid var(--df-border);
   border-radius: 5px;
   display: flex;
   align-items: center;
@@ -1333,6 +1430,161 @@ select.df-form-control option { background: #2a2a2a; color: white; }
   font-weight: 700;
   cursor: pointer;
   transition: 0.2s;
+}
+
+/* Bootstrap and legacy component alignment with the DealForge themes */
+.form-control,
+.form-select,
+.input-group-text {
+  background-color: var(--df-input-bg);
+  color: var(--df-input-text);
+  border-color: var(--df-border);
+}
+
+.form-control::placeholder {
+  color: var(--df-input-placeholder);
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--df-input-bg);
+  color: var(--df-input-text);
+  border-color: var(--df-orange);
+  box-shadow: 0 0 0 0.2rem rgba(255, 76, 0, 0.18);
+}
+
+.form-select option,
+select option {
+  background: var(--df-bg-secondary);
+  color: var(--df-text-primary);
+}
+
+.form-check-input {
+  background-color: var(--df-input-bg);
+  border-color: var(--df-border);
+}
+
+.form-check-input:checked {
+  background-color: var(--df-orange);
+  border-color: var(--df-orange);
+}
+
+.form-label,
+.form-text,
+.col-form-label {
+  color: var(--df-text-primary);
+}
+
+.dropdown-menu,
+.popover,
+.tooltip-inner {
+  background: var(--df-bg-card);
+  color: var(--df-text-primary);
+  border-color: var(--df-border);
+}
+
+[data-theme="light"] .dropdown-item {
+  color: var(--df-text-primary);
+}
+
+[data-theme="light"] .dropdown-item:hover,
+[data-theme="light"] .dropdown-item:focus {
+  background: var(--df-surface-hover);
+  color: var(--df-text-primary);
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--df-text-primary);
+  --bs-table-border-color: var(--df-border);
+  color: var(--df-text-primary);
+}
+
+.card,
+.list-group-item,
+.modal-content,
+.offcanvas {
+  background-color: var(--df-bg-card);
+  color: var(--df-text-primary);
+  border-color: var(--df-border);
+}
+
+.modal-header,
+.modal-footer,
+.list-group-item {
+  border-color: var(--df-border);
+}
+
+.btn-close {
+  filter: var(--df-btn-close-filter, none);
+}
+
+[data-theme="light"] {
+  --df-btn-close-filter: invert(1) grayscale(100%) brightness(0.2);
+}
+
+.alert-danger {
+  background: var(--df-alert-danger-bg);
+  border-color: rgba(192, 57, 43, 0.45);
+  color: var(--df-alert-danger-text);
+}
+
+.alert-warning {
+  background: var(--df-alert-warning-bg);
+  border-color: rgba(183, 121, 31, 0.45);
+  color: var(--df-alert-warning-text);
+}
+
+[data-theme="light"] .alert-link {
+  color: var(--df-alert-danger-text);
+}
+
+[data-theme="light"] .text-white,
+[data-theme="light"] .df-stat-card .text-white {
+  color: var(--df-text-primary) !important;
+}
+
+[data-theme="light"] .text-muted {
+  color: var(--df-text-muted) !important;
+}
+
+[data-theme="light"] .bg-dark {
+  background-color: var(--df-bg-secondary) !important;
+}
+
+/* Keep brand surfaces readable when they intentionally use dark colors */
+.df-badge,
+.badge-admin,
+.badge-partner,
+.badge-user,
+.btn-df-primary,
+.df-sidebar,
+.df-sidebar a,
+.df-sidebar button,
+.df-sidebar .df-badge {
+  --df-text-on-accent: #ffffff;
+}
+
+.df-sidebar .df-badge {
+  color: var(--df-text-on-accent);
+}
+
+[data-theme="light"] .df-sidebar .df-badge.badge-user {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+}
+
+[data-theme="light"] .df-sidebar .df-badge.badge-admin {
+  background: rgba(255, 76, 0, 0.24);
+  color: #ffd5c2;
+  border-color: rgba(255, 76, 0, 0.5);
+}
+
+[data-theme="light"] .df-sidebar .df-badge.badge-partner {
+  background: rgba(255, 107, 157, 0.18);
+  color: #ffd0e0;
+  border-color: rgba(255, 107, 157, 0.4);
 }
 
 .df-filter-clear {

@@ -1,18 +1,23 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import style from "./Navbar.module.css";
 import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
 import { useTheme } from "../../context/ThemeContext";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import {
+  getProfilePathForRole,
+  getSettingsPathForRole,
+} from "../../services/routeAccess";
 
-export default function Navbar({
-  onProfileClick,
-  search = "",
-  onSearchChange,
-  onSearchSubmit
-}) {
+export default function Navbar({ onProfileClick }) {
   const { user, profile, role, logout } = useAuth();
+  const navigate = useNavigate();
   const [showProfile, setShowProfile] = useState(false);
+  const profileWrapRef = useRef(null);
+  const isUser = role === "user";
+  const profilePath = getProfilePathForRole(role);
+  const settingsPath = getSettingsPathForRole(role);
   const { wishlist } = useWishlist();
   const { cart } = useCart();
   const gamesWishlisted = wishlist.length;
@@ -23,37 +28,40 @@ export default function Navbar({
     user?.email ||
     "Usuário";
 
+  useEffect(() => {
+    if (!showProfile) return undefined;
+
+    const handlePointerDown = (event) => {
+      if (!profileWrapRef.current?.contains(event.target)) {
+        setShowProfile(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setShowProfile(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showProfile]);
+
   return (
     <nav className={style.navbar}>
       <div className={style.leftGroup}>
-        <div className={style.brand}>
+        <Link to="/" className={style.brand}>
           <div className={style.brandMark}>DF</div>
           <span className={style.brandText}>
             Deal<span className={style.brandAccent}>Forge</span>
           </span>
-        </div>
+        </Link>
       </div>
-
-      <div className={style.searchArea}>
-  <form
-    className={style.searchBox}
-    onSubmit={(e) => {
-      e.preventDefault();
-      onSearchSubmit?.();
-    }}
-  >
-    <input
-      className={style.searchInput}
-      placeholder="Seu próximo jogo..."
-      value={search}
-      onChange={(e) => onSearchChange?.(e.target.value)}
-    />
-
-    <button type="submit" className={style.searchIcon}>
-      <i className="bi bi-search" />
-    </button>
-  </form>
-</div>
 
       <div className={style.actions}>
         {user ? (
@@ -61,52 +69,64 @@ export default function Navbar({
             <button
               type="button"
               className={style.iconButton}
-              aria-label="Tema"
+              aria-label={
+                theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"
+              }
+              title={
+                theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"
+              }
               onClick={() => toggleTheme()}
             >
-              {theme === "dark" ? "🌙" : "☀️"}
+              {theme === "dark" ? "☀️" : "🌙"}
             </button>
 
-            <button
-              type="button"
-              className={style.iconButton}
-              aria-label="Favoritos"
-            >
-              <i className="bi bi-heart" />
-              {gamesWishlisted > 0 && (
-                <span className={style.count}>
-                  {gamesWishlisted > 99 ? "99+" : gamesWishlisted}
-                </span>
-              )}
-            </button>
+            {isUser && (
+              <>
+                <NavLink
+                  to="/jogar-com-amigos"
+                  className={style.iconButton}
+                  aria-label="Jogar com Amigos"
+                  title="Jogar com Amigos"
+                  onClick={() => setShowProfile(false)}
+                >
+                  <i className="bi bi-people" />
+                </NavLink>
+                <NavLink
+                  to="/wishlist"
+                  className={style.iconButton}
+                  aria-label="Favoritos"
+                  onClick={() => setShowProfile(false)}
+                >
+                  <i className="bi bi-heart" />
+                  {gamesWishlisted > 0 && (
+                    <span className={style.count}>
+                      {gamesWishlisted > 99 ? "99+" : gamesWishlisted}
+                    </span>
+                  )}
+                </NavLink>
 
-            <button
-              type="button"
-              className={style.iconButton}
-              aria-label="Carrinho"
-            >
-              <i className="bi bi-cart" />
-              {gamesCarted > 0 && (
-                <span className={style.count}>
-                  {gamesCarted > 99 ? "99+" : gamesCarted}
-                </span>
-              )}
-            </button>
+                <NavLink
+                  to="/cart"
+                  className={style.iconButton}
+                  aria-label="Carrinho"
+                  onClick={() => setShowProfile(false)}
+                >
+                  <i className="bi bi-cart" />
+                  {gamesCarted > 0 && (
+                    <span className={style.count}>
+                      {gamesCarted > 99 ? "99+" : gamesCarted}
+                    </span>
+                  )}
+                </NavLink>
+              </>
+            )}
 
-            <button
-              type="button"
-              className={style.iconButton}
-              aria-label="Notificações"
-            >
-              <i className="bi bi-bell" />
-              <span className={style.notificationDot} />
-            </button>
-
-            <div className={style.profileWrap}>
+            <div className={style.profileWrap} ref={profileWrapRef}>
               <button
                 type="button"
                 className={style.avatarButton}
                 onClick={() => setShowProfile(!showProfile)}
+                aria-label="Abrir menu do perfil"
                 aria-haspopup="menu"
                 aria-expanded={showProfile}
               >
@@ -144,7 +164,7 @@ export default function Navbar({
               </button>
 
               {showProfile && (
-                <div className={style.profileMenu}>
+                <div className={style.profileMenu} role="menu">
                   <div className={style.profileHeader}>
                     <div className={style.profileName}>{displayName}</div>
                     <div className={style.profileEmail}>{user.email}</div>
@@ -169,39 +189,40 @@ export default function Navbar({
                   </div>
 
                   <div className={style.profileList}>
-                    <a
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onProfileClick();
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setShowProfile(false);
+                        if (onProfileClick) {
+                          onProfileClick();
+                        } else {
+                          navigate(profilePath);
+                        }
                       }}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.5rem",
-                        padding: "0.5rem 1rem",
-                        color: "var(--df-text-secondary)",
-                        textDecoration: "none",
-                        fontSize: "0.85rem",
-                      }}
+                      className={style.profileItem}
                     >
                       <i className="bi bi-person" /> Meu Perfil
-                    </a>
+                    </button>
 
-                    <a href="#" className={style.profileItem}>
-                      <i className="bi bi-coin" />{" "}
-                      {profile?.points?.toLocaleString?.() ?? "-"} pontos
-                    </a>
-
-                    <a href="#" className={style.profileItem}>
+                    <Link
+                      to={settingsPath}
+                      role="menuitem"
+                      className={style.profileItem}
+                      onClick={() => setShowProfile(false)}
+                    >
                       <i className="bi bi-gear" /> Configurações
-                    </a>
+                    </Link>
 
                     <hr className={style.profileDivider} />
 
                     <button
                       type="button"
-                      onClick={logout}
+                      role="menuitem"
+                      onClick={() => {
+                        setShowProfile(false);
+                        logout();
+                      }}
                       className={`${style.profileItem} ${style.logoutItem}`}
                     >
                       <i className="bi bi-box-arrow-right" /> Sair
@@ -212,10 +233,10 @@ export default function Navbar({
             </div>
           </>
         ) : (
-          <button type="button" className={style.loginButton}>
+          <Link to="/login" className={style.loginButton}>
             <i className="bi bi-person" />
             <span>Entrar</span>
-          </button>
+          </Link>
         )}
       </div>
     </nav>

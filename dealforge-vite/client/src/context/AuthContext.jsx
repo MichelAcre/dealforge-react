@@ -2,11 +2,11 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   useCallback,
 } from "react";
 import { supabase } from "../lib/supabaseClient";
-import { useNotification } from "../context/NotificationContext";
 const AuthContext = createContext(null);
 
 const PROFILE_FIELDS =
@@ -17,7 +17,7 @@ export const AuthProvider = ({ children }) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const { showError } = useNotification();
+  const authTimerRef = useRef(null);
 
   const refreshProfile = useCallback(async (userId) => {
     if (!userId) {
@@ -81,12 +81,27 @@ export const AuthProvider = ({ children }) => {
     loadSession();
 
     // 👂 escuta mudanças de login/logout
+    // TOKEN_REFRESHED é disparado quando o navegador volta a ficar ativo e o
+    // Supabase renova a sessão. Não alternamos o estado global de loading nesse
+    // evento: isso remontava toda a árvore de rotas e parecia um recarregamento
+    // completo da página. INITIAL_SESSION é ignorado porque loadSession acima
+    // já trata a sessão inicial.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_, session) => {
-      setTimeout(async () => {
-        setLoading(true);
-        setError(null);
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return;
+
+      if (event === "TOKEN_REFRESHED") {
+        setUser(session?.user ?? null);
+        return;
+      }
+
+      if (authTimerRef.current) {
+        clearTimeout(authTimerRef.current);
+      }
+
+      authTimerRef.current = setTimeout(async () => {
+        if (!mounted) return;
 
         try {
           const sessionUser = session?.user ?? null;
@@ -111,6 +126,9 @@ export const AuthProvider = ({ children }) => {
 
     return () => {
       mounted = false;
+      if (authTimerRef.current) {
+        clearTimeout(authTimerRef.current);
+      }
       subscription.unsubscribe();
     };
   }, [refreshProfile]);
@@ -127,11 +145,26 @@ export const AuthProvider = ({ children }) => {
     return { data, error: signInError };
   };
 
-  // 🆕 SIGNUP + CRIA OU ATUALIZA PROFILE COMO USER
+  // 🆕 SIGNUP + CRIA PROFILE
+
   const signUp = async (email, password, name) => {
+    const names = String(name || "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const first_name = names[0] ?? "";
+    const last_name = names.length > 1 ? names.slice(1).join(" ") : "";
+
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        data: {
+          first_name,
+          last_name,
+        },
+      },
     });
 
     if (signUpError) {
@@ -149,36 +182,15 @@ export const AuthProvider = ({ children }) => {
       };
     }
 
-    const names = String(name || "")
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean);
-
-    const first_name = names[0] ?? "";
-    const last_name = names.length > 1 ? names.slice(1).join(" ") : "";
-
-    const { error: profileError } = await supabase
-      .from("profiles")
-      .upsert(
-        {
-          id: createdUser.id,
-          first_name,
-          last_name,
-          role: "user",
-          profile_image_url: null,
-        },
-        {
-          onConflict: "id",
-        },
-      );
-
-    console.log("PROFILE ERROR:", profileError);
-
-    if (profileError) {
-      return { error: profileError };
+    // Só consulta o perfil se houver uma sessão ativa.
+    // Com confirmação de e-mail ativada, normalmente não haverá sessão ainda.
+    if (data.session) {
+      try {
+        await refreshProfile(createdUser.id);
+      } catch (profileError) {
+        return { data, error: profileError };
+      }
     }
-
-    await refreshProfile(createdUser.id);
 
     return { data, error: null };
   };

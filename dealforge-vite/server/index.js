@@ -1,121 +1,197 @@
-// ====================================
-// SERVIDOR DE CHAT EM TEMPO REAL
-// ====================================
-// Este servidor gerencia as conexões de usuários e distribui mensagens
-// Tecnologias:
-// - Express: Framework web para HTTP
-// - Socket.io: Comunicação bidirecional em tempo real via WebSocket
+require("dotenv").config();
 
-const app = require("express")(); // Importa a biblioteca Express
-const server = require("http").createServer(app); // Importa módulo HTTP nativo do Node.js (necessário para o Socket.io)
-const io = require("socket.io")(server, {
-  // Importa Socket.io e configura para o servidor HTTP
-  // CORS (Cross-Origin Resource Sharing): permite que clientes de outros domínios/IPs se conectem
-  // Altere o IP para o IP da máquina onde o servidor está rodando
-  cors: { origin: "*" },
-  // Exemplo: "http://localhost:5173" para desenvolvimento local
-  // Exemplo: "http://seu.ip.aqui:5173" para rede
-});
+const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
+const { createClient } = require("@supabase/supabase-js");
+const { createAdminUsersRouter } = require("./adminUsers");
+const {
+  ROOM_PREFIX,
+  ADMIN_ROOM,
+  registerSupportHandlers,
+} = require("./supportSocketHandlers");
 
-const PORT = 3001; // Porta na qual o servidor irá escutar conexões
+const app = express();
+const server = http.createServer(app);
 
-// =============================================
-// EVENT LISTENER: Quando um cliente se conecta
-// =============================================
-io.on("connection", (socket) => {
-    socket.data.username = "Anônimo";
-  // "socket" representa a conexão de um único cliente
-  // Cada cliente que se conecta recebe um novo objeto "socket"
-  // socket.id: ID único do c liente (gerado automaticamente)
-  // socket.data: Objeto para armazenar dados do cliente (username, etc)
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const PORT = Number(process.env.PORT) || 3001;
 
-  // ==================================
-  // EVENTO: Usuário define seu nome
-  // ==================================
-  socket.on("set_username", (username) => {
-    // Armazena o nome de usuário no objeto socket para uso posterior
-    socket.data.username = username || "Anônimo";
-    // Registra no console que um usuário conectou
-    userName(username, socket.id, socket.data.email || "Convidado");
-  });
+if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+  console.error(
+    "Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no ambiente do servidor.",
+  );
+  process.exit(1);
+}
 
-    socket.on("set_email", (email) => {
-    // Armazena o email de usuário no objeto socket para uso posterior
-    socket.data.email = email || "Convidado";
-    // Registra no console que um usuário conectou
-    userName(socket.data.username || "Anônimo", socket.id, email);
-  });
-
-  // ==================================
-  // EVENTO: Usuário desconecta
-  // ==================================
-  socket.on("disconnect", (reason) => {
-    // Registra informação sobre desconexão
-    console.log(
-      `Usuário ${socket.data.username} desconetado! Sua id era ${socket.id}`,
+const describeKey = (key) => {
+  if (key.startsWith("sb_publishable_")) return "publishable";
+  if (key.startsWith("sb_secret_")) return "secret";
+  try {
+    const payload = JSON.parse(
+      Buffer.from(key.split(".")[1], "base64url").toString(),
     );
-    // Motivo da desconexão. Motivos comuns: "client namespace disconnect", "client left", etc
-    console.log(`Motivo: ${reason}`);
-  });
-
-  // ==================================
-  // EVENTO: Usuário entra em uma room privada
-  // ==================================
-
-  socket.on("join_room", (roomId) => {
-    if (!roomId) return;
-    socket.join(roomId);
-    socket.data.roomId = roomId;
-  });
-
-  socket.on("leave_room", (roomId) => {
-    if (!roomId) return;
-    socket.leave(roomId);
-    if (socket.data.roomId === roomId) {
-      socket.data.roomId = null;
-    }
-  });
-
-  // ==================================
-  // EVENTO: Servidor recebe mensagem privada
-  // ==================================
-
-  socket.on("send_message", ({ roomId, text }) => {
-    if (!roomId || !text) return;
-
-    const message = {
-      roomId,
-      text,
-      authorId: socket.id,
-      author: socket.data.username,
-      receivedAt: new Date().toISOString(),
-    };
-
-    io.to(roomId).emit("receive_message", message);
-    io.emit("admin_room_message", message);
-    console.log(`Mensagem privada enviada para room ${roomId} por ${socket.data.username}`);
-  });
-
-  socket.on("message", (text) => {
-    io.emit("receive_message", {
-      text,
-      authorId: socket.id,
-      author: socket.data.username,
-      receivedAt: new Date().toISOString(),
-    });
-    console.log(`Usuário ${socket.data.username} enviou uma mensagem pública!`);
-  });
-});
-
-// Registra no console quando um novo usuário se conecta
-const userName = (username, id, email) => {
-  console.log(`Usuário ${username} (${email}) conectado com o seguinte id: ${id}`);
+    return payload.role || "jwt-sem-role";
+  } catch (error) {
+    return "formato-desconhecido";
+  }
 };
 
-// ==================================
-// INICIAR O SERVIDOR
-// ==================================
+const keyKind = describeKey(SERVICE_ROLE_KEY);
+
+if (keyKind === "publishable" || keyKind === "anon") {
+  console.error(
+    `SUPABASE_SERVICE_ROLE_KEY está configurada como chave ${keyKind}. ` +
+      "Ela está sujeita ao RLS e não consegue ler profiles nem gravar mensagens. " +
+      "Use a chave secreta do servidor (sb_secret_... ou service_role JWT).",
+  );
+  process.exit(1);
+}
+
+console.log(`Chave do servidor Supabase: ${keyKind}`);
+
+const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:3000")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.disable("x-powered-by");
+
+const applyHttpCors = (req, res, next) => {
+  const origin = req.get("origin");
+
+  if (origin && allowedOrigins.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+  }
+
+  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+  res.setHeader("Access-Control-Allow-Methods", "GET, PATCH, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Max-Age", "600");
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+
+  return next();
+};
+
+app.use(applyHttpCors);
+app.use(express.json({ limit: "32kb" }));
+app.use("/api/admin", createAdminUsersRouter({ supabase }));
+
+const io = new Server(server, {
+  cors: { origin: allowedOrigins, credentials: true },
+});
+
+const roomFor = (userId) => `${ROOM_PREFIX}${userId}`;
+
+const displayName = (profile, fallback = "Consumidor") =>
+  [profile?.first_name, profile?.last_name].filter(Boolean).join(" ").trim() ||
+  fallback;
+
+io.use(async (socket, next) => {
+  const headerToken = (socket.handshake.headers.authorization || "").replace(
+    /^Bearer\s+/i,
+    "",
+  );
+  const token = socket.handshake.auth?.token || headerToken;
+
+  if (!token) {
+    return next(new Error("Autenticação necessária para usar o suporte."));
+  }
+
+  try {
+    const { data, error } = await supabase.auth.getUser(token);
+
+    if (error || !data?.user) {
+      console.error("Falha ao validar token:", error?.message || "sem dados de usuário");
+      return next(new Error("Sessão inválida ou expirada."));
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id, first_name, last_name, role")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error("Falha ao consultar profiles:", {
+        code: profileError.code,
+        message: profileError.message,
+        userId: data.user.id,
+      });
+      return next(new Error("Não foi possível consultar o perfil do usuário."));
+    }
+
+    if (!profile) {
+      console.error("Nenhum perfil retornado para o usuário autenticado:", {
+        userId: data.user.id,
+        keyKind,
+      });
+      return next(new Error("Perfil do usuário não encontrado."));
+    }
+
+    if (profile.role !== "user" && profile.role !== "admin") {
+      return next(new Error("Este perfil não possui acesso ao suporte."));
+    }
+
+    socket.data.user = {
+      id: data.user.id,
+      role: profile.role,
+      name: displayName(profile),
+    };
+
+    console.log(`Conexão autenticada: ${data.user.id} (${profile.role})`);
+
+    return next();
+  } catch (err) {
+    console.error("Falha ao autenticar conexão do suporte:", err);
+    return next(new Error("Não foi possível validar a sessão."));
+  }
+});
+
+io.on("connection", (socket) => {
+  const { id, role } = socket.data.user;
+
+  if (role === "admin") socket.join(ADMIN_ROOM);
+  else socket.join(roomFor(id));
+
+  registerSupportHandlers({ socket, io, supabase });
+});
+
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "Rota não encontrada." });
+});
+
+app.use((error, _req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  if (error instanceof SyntaxError && error.status === 400) {
+    return res.status(400).json({ error: "JSON inválido." });
+  }
+
+  if (error?.type === "entity.too.large") {
+    return res.status(413).json({ error: "Payload muito grande." });
+  }
+
+  console.error("Erro HTTP não tratado:", error?.message || error);
+  return res.status(500).json({ error: "Erro interno do servidor." });
+});
+
 server.listen(PORT, () => {
-  console.log(`Servidor está rodando na porta ${PORT}...`);
-  console.log(`Cliente deve conectar em http://seu-ip:${PORT}`);
+  console.log(`Servidor de suporte rodando na porta ${PORT}`);
+  console.log(`Origens permitidas: ${allowedOrigins.join(", ")}`);
 });

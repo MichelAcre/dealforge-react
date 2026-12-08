@@ -5,11 +5,18 @@ using EFCore.NamingConventions;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Connection string 'DefaultConnection' is not configured. Set it with .NET User Secrets or the ConnectionStrings__DefaultConnection environment variable.");
+}
+
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection")).UseSnakeCaseNamingConvention());
+        connectionString).UseSnakeCaseNamingConvention());
 
 builder.Services.AddOpenApi();
 

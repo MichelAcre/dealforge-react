@@ -1,0 +1,273 @@
+.page {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: var(--df-text-primary, #fff);
+}
+
+.pageHeader {
+  margin-bottom: 1.25rem;
+}
+
+.pageHeader h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.pageHeader p,
+.explanation p,
+.sectionHeading p {
+  margin: 0.35rem 0 0;
+  color: var(--df-text-muted);
+}
+
+.explanation,
+.planner,
+.gameResult,
+.unknownSection {
+  border: 1px solid var(--df-border);
+  border-radius: 14px;
+  color: #f5f5f5;
+  background: var(--df-bg-card, rgba(33, 22, 27, 0.92));
+}
+
+.explanation {
+  margin-bottom: 1rem;
+  padding: 1rem 1.1rem;
+  border-left: 4px solid var(--df-orange);
+}
+
+.explanation strong {
+  color: var(--df-orange);
+}
+
+.planner {
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.sectionHeading,
+.participantHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sectionHeading {
+  margin-bottom: 1rem;
+}
+
+.sectionHeading h2,
+.results > h2,
+.unknownSection h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.participantList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 0.75rem;
+}
+
+.participantCard {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--df-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.participantHeader {
+  margin-bottom: 0.75rem;
+}
+
+.participantHeader legend {
+  width: auto;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.platformOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.platformOptions .form-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.platformIcon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  object-fit: contain;
+}
+
+.participantPlatform {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.platformChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.platformChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--df-border);
+  border-radius: 999px;
+  color: var(--df-text-muted);
+  font-size: 0.75rem;
+}
+
+.results {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.gameResult {
+  overflow: hidden;
+}
+
+.gameHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: linear-gradient(90deg, rgba(210, 7, 81, 0.16), transparent);
+}
+
+.gameHeader img {
+  width: 112px;
+  height: 74px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.gameHeader h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.modeBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.modeBadges span {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--df-orange);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.resultDetails {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.resultDetails > div {
+  min-width: 0;
+}
+
+.resultDetails > div > strong {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--df-orange);
+}
+
+.costList {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.withinBudget,
+.overBudget {
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+}
+
+.withinBudget {
+  color: #71d98b;
+}
+
+.overBudget {
+  color: #ffb36b;
+  font-weight: 700;
+}
+
+.disclaimer {
+  display: block;
+  margin-top: 0.6rem;
+  color: var(--df-text-muted);
+}
+
+.unknownSection {
+  padding: 1rem;
+  border-color: rgba(255, 179, 107, 0.5);
+}
+
+.unknownSection > p {
+  color: var(--df-text-muted);
+}
+
+.unknownRow {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--df-border);
+}
+
+.unknownRow span,
+.emptyState {
+  color: var(--df-text-muted);
+}
+
+.emptyState {
+  padding: 1.5rem;
+  border: 1px dashed var(--df-border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+@media (max-width: 767.98px) {
+  .sectionHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .resultDetails {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gameHeader img {
+    width: 88px;
+    height: 64px;
+  }
+}

@@ -5,11 +5,13 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test adminUsers.test.js supportChat.test.js"
   },
   "author": "MichelAcre",
   "license": "ISC",
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "dotenv": "^18.0.10",
     "express": "^4.18.2",
     "lowdb": "^7.0.1",
     "socket.io": "^4.7.2"
